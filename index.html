@@ -112,7 +112,8 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 .footer-install-actions .btn{min-width:0;min-height:34px;padding:8px 13px;border:1px solid #625234;background:transparent;color:#cdbb8b;border-radius:3px;font-size:9px;letter-spacing:.5px;font-weight:600;text-transform:none;box-shadow:none}
 .footer-install-actions .btn.gold{background:transparent;color:#d9c18a;border:1px solid #80683c}
 .footer-install-actions .btn:hover{background:#211c13;filter:none;border-color:#b39557}
-@media(max-width:650px){.footer-install{padding:14px}.footer-install-copy b{font-size:12px}.footer-install-actions{display:flex;justify-content:center}.footer-install-actions .btn{font-size:8px;padding:8px 10px}}\n.admin-entry{color:#8e7950;text-decoration:underline;text-underline-offset:3px;font-size:9px;letter-spacing:1px}.admin-entry:hover{color:#e0c17a}
+@media(max-width:650px){.footer-install{padding:14px}.footer-install-copy b{font-size:12px}.footer-install-actions{display:flex;justify-content:center}.footer-install-actions .btn{font-size:8px;padding:8px 10px}}
+.admin-entry{color:#8e7950;text-decoration:underline;text-underline-offset:3px;font-size:9px;letter-spacing:1px}.admin-entry:hover{color:#e0c17a}
 
 
 .registration-card{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;padding:30px}
@@ -245,7 +246,8 @@ const europeanCountries=['Albania','Andorra','Austria','Belarus','Belgium','Bosn
 function populateRegistrationCountries(){const select=document.getElementById('registrationCountry');if(!select||select.options.length>1)return;europeanCountries.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.appendChild(o)})}
 function applyCountryLanguage(country){const name=String(country||'').trim().toLowerCase();if(!name)return;let lang='en';if(name==='belgium'||name==='netherlands')lang='nl';else if(name==='spain')lang='es';else if(name==='france')lang='fr';else if(name==='portugal'||name==='brazil')lang='pt';const picker=document.getElementById('language');if(picker)picker.value=lang;setLanguage(lang)}
 populateRegistrationCountries();
-\nlet currentLanguage=localStorage.getItem("sp_language")||"en";
+
+let currentLanguage=localStorage.getItem("sp_language")||"en";
 function setLanguage(lang){
  const t=translations[lang]||translations.en;currentLanguage=lang;document.documentElement.lang=lang;
  const put=(sel,val,html=false)=>{const el=document.querySelector(sel);if(el){if(html)el.innerHTML=val;else el.textContent=val}};
