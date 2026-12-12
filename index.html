@@ -250,6 +250,54 @@ html:not([lang="pt"]) .hero-copy{
   }
 }
 
+
+/* Homepage hero: desktop composition inspired by the approved reference */
+.hero{
+ min-height:560px;
+ padding:72px clamp(24px,6vw,92px) 100px;
+ align-items:center;
+ background-image:
+  linear-gradient(90deg,rgba(5,5,5,.98) 0%,rgba(5,5,5,.91) 34%,rgba(5,5,5,.52) 57%,rgba(5,5,5,.08) 100%),
+  linear-gradient(0deg,#080807 0%,transparent 25%),
+  url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=2200&q=90');
+ background-position:center center;
+ background-size:cover;
+}
+.hero-copy{width:min(54%,620px);max-width:620px;margin-right:auto;z-index:1}
+.hero .kicker{margin-bottom:4px}
+.hero h1{
+ max-width:620px;
+ font-size:clamp(29px,3.35vw,47px);
+ line-height:1.13;
+ text-align:left;
+ text-align-last:auto;
+ letter-spacing:-.8px;
+ margin:22px 0 18px;
+}
+.hero h1 .headline-line{display:block}
+.hero p{max-width:490px;font-size:17px;line-height:1.55}
+.hero .sub{max-width:490px;line-height:1.6}
+@media(max-width:1000px){
+ .hero{min-height:540px;padding:64px 6vw 90px;background-position:66% center}
+ .hero-copy{width:60%;max-width:560px}
+ .hero h1{font-size:clamp(27px,4vw,39px)}
+}
+@media(max-width:650px){
+ .hero{
+  min-height:560px;
+  padding:58px 22px 92px;
+  background-position:69% center;
+  background-image:
+   linear-gradient(90deg,rgba(5,5,5,.96) 0%,rgba(5,5,5,.82) 43%,rgba(5,5,5,.42) 78%,rgba(5,5,5,.18) 100%),
+   linear-gradient(0deg,#080807 0%,transparent 35%),
+   url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1100&q=85');
+ }
+ .hero-copy{width:76%;max-width:430px}
+ .hero h1{font-size:clamp(23px,6vw,30px);line-height:1.17;margin:18px 0 15px}
+ .hero p{font-size:15px;line-height:1.5;max-width:390px}
+ .hero .sub{font-size:9px;letter-spacing:1.3px;max-width:360px}
+}
+
 </style>
 
 </head>
