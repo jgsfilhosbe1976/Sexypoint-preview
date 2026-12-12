@@ -94,7 +94,7 @@ app.get('/api/config', (req,res) => res.json({ registrationEnabled: Boolean(proc
 
 app.post('/api/auth/register', asyncRoute(async (req,res) => {
   if (!requireConfig(res)) return;
-  const { email, password, fullName, dateOfBirth, phone='', countryCode, city, role='client', consents=[] } = req.body || {};
+  const { email, password, fullName, dateOfBirth, phone='', countryCode, city, role='client', consents=[], professionalDetails={} } = req.body || {};
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return res.status(400).json({ error: 'Enter a valid email address.' });
   if (typeof password !== 'string' || password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return res.status(400).json({ error: 'Password must be at least 12 characters and include letters and numbers.' });
@@ -108,8 +108,8 @@ app.post('/api/auth/register', asyncRoute(async (req,res) => {
   try {
     await client.query('BEGIN');
     const inserted = await client.query(
-      'INSERT INTO users(email,password_hash,full_name,date_of_birth,phone,country_code,city,role,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id,email',
-      [normalizedEmail, await bcrypt.hash(password, 12), String(fullName).trim(), dateOfBirth, String(phone).trim(), String(countryCode).toUpperCase(), String(city).trim(), role, 'pending_email']
+      'INSERT INTO users(email,password_hash,full_name,date_of_birth,phone,country_code,city,professional_details,role,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,email',
+      [normalizedEmail, await bcrypt.hash(password, 12), String(fullName).trim(), dateOfBirth, String(phone).trim(), String(countryCode).toUpperCase(), String(city).trim(), role === 'professional' ? JSON.stringify({ displayName:String(professionalDetails.displayName || '').slice(0,100), category:String(professionalDetails.category || '').slice(0,30), businessNumber:String(professionalDetails.businessNumber || '').slice(0,80), profileCity:String(professionalDetails.profileCity || '').slice(0,100) }) : '{}', role, 'pending_email']
     );
     const user = inserted.rows[0];
     await client.query('INSERT INTO email_verification_tokens(user_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL \'30 minutes\')', [user.id, hash(token)]);
@@ -212,6 +212,18 @@ app.post('/api/reports', authenticate, asyncRoute(async (req,res) => {
   if (!String(reason || '').trim()) return res.status(400).json({ error: 'A report reason is required.' });
   const result = await pool.query('INSERT INTO safety_reports(reporter_id,profile_id,booking_id,reason,details) VALUES($1,$2,$3,$4,$5) RETURNING id,status,created_at', [req.user.id,profileId || null,bookingId || null,String(reason).slice(0,200),String(details).slice(0,2000)]);
   res.status(201).json({ report: result.rows[0] });
+}));
+app.get('/api/admin/users', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,email,full_name,role,status,email_verified_at,age_verified_at,identity_verified_at,created_at FROM users ORDER BY created_at DESC LIMIT 300');
+  res.json({ users: result.rows });
+}));
+app.patch('/api/admin/users/:id/verification', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { ageVerified, identityVerified } = req.body || {};
+  if (typeof ageVerified !== 'boolean' || typeof identityVerified !== 'boolean') return res.status(400).json({ error: 'Both verification decisions must be explicit booleans.' });
+  const result = await pool.query("UPDATE users SET age_verified_at=CASE WHEN $1 THEN COALESCE(age_verified_at,NOW()) ELSE NULL END,identity_verified_at=CASE WHEN $2 THEN COALESCE(identity_verified_at,NOW()) ELSE NULL END,status=CASE WHEN email_verified_at IS NOT NULL AND $1 AND $2 THEN 'active' WHEN email_verified_at IS NOT NULL THEN 'pending_verification' ELSE 'pending_email' END,updated_at=NOW() WHERE id=$3 RETURNING id,email,role,status,age_verified_at,identity_verified_at", [ageVerified,identityVerified,req.params.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'User not found.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'user.verification_reviewed','user',$2,$3)", [req.user.id,req.params.id,JSON.stringify({ageVerified,identityVerified})]);
+  res.json({ user: result.rows[0] });
 }));
 app.get('/api/admin/overview', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
   const [users,profiles,bookings,reports] = await Promise.all([
