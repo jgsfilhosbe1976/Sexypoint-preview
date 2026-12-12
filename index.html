@@ -167,13 +167,36 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 
 /* Editorial text standard: align paragraph text evenly on both margins */
 p{text-align:justify;text-justify:inter-word}
+
+/* Final hero layout: readable copy on the dark left side, portrait clear on the right */
+.hero{background-position:center,center,right center;background-size:100% 100%,100% 100%,auto 118%}
+.hero-copy{width:min(48%,590px);max-width:590px;margin:0 auto 0 0;padding:clamp(12px,1.8vw,22px) clamp(14px,2vw,24px) clamp(12px,1.8vw,22px) 0;text-align:justify;text-justify:inter-word}
+.hero .kicker{display:block;text-align:left;margin-bottom:8px}
+.hero h1{text-align:left;max-width:590px}
+.hero p,.hero .sub{text-align:justify;text-justify:inter-word;hyphens:auto}
+.hero p{max-width:560px}
+.hero .sub{max-width:560px}
+@media(min-width:651px) and (max-width:1000px){
+ .hero{min-height:600px;padding-left:5vw;padding-right:4vw}
+ .hero-copy{width:50%;max-width:500px;padding-right:14px}
+ .hero h1{font-size:clamp(35px,4.6vw,48px)}
+ .hero p{font-size:13px}
+}
+@media(max-width:650px){
+ .hero{min-height:640px;padding:48px 18px 78px;background-position:center,center,right center;background-size:100% 100%,100% 100%,auto 108%}
+ .hero-copy{width:min(79%,390px);max-width:390px;padding:12px 12px 14px 0;margin-right:auto;background:linear-gradient(90deg,rgba(4,7,15,.34),rgba(4,7,15,.08));}
+ .hero h1{font-size:clamp(30px,8vw,41px);line-height:1.07;letter-spacing:-1.1px}
+ .hero p{font-size:12px;line-height:1.55;padding:10px 11px}
+ .hero .sub{font-size:8px;line-height:1.65;letter-spacing:.8px}
+}
+
 </style>
 
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false"><b>SEXY</b>POINT<small>.EU</small></a><nav><a href="#" onclick="showPublic();return false">Home</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><div class="actions"><select id="language" aria-label="Language" onchange="setLanguage(this.value)" style="background:#151515;color:#ead9ad;border:1px solid #66532f;border-radius:7px;padding:9px"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option></select><button class="btn" onclick="openAccount()">My account</button><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
-<div class="hero"><div class="hero-copy"><div class="kicker">Descoberta privada para adultos</div><h1>Descubra perfis privados<br>para a realização do seu <span>prazer</span></h1><p>Perfis somente para maiores de 18 anos.<br>Reservas de acomodações privadas para seu conforto e segurança.<br>A discrição e a privacidade dos nossos serviços vêm em primeiro lugar.</p><div class="sub">Para uma experiência com privacidade, onde ambos possam explorar os desejos e prazeres que queiram partilhar.</div></div></div>
+<div class="hero"><div class="hero-copy"><div class="kicker">Descoberta privada para adultos</div><h1>Descubra perfis privados<br>para a realização do seu <span>prazer</span></h1><p>Perfis somente para maiores de 18 anos. Reservas de acomodações privadas para seu conforto e segurança. A discrição e a privacidade dos nossos serviços vêm em primeiro lugar.</p><div class="sub">Para uma experiência com privacidade, onde ambos possam explorar os desejos e prazeres que queiram partilhar.</div></div></div>
 <div class="search-shell">
 <div class="search-heading"><div><span class="search-eyebrow">PERSONALIZE YOUR DISCOVERY</span><h2>Find the right profile</h2><p>Choose your destination and the category you are interested in.</p></div><span class="search-18">18+ <i>PRIVATE & DISCREET</i></span></div>
 <div class="search-panel">
