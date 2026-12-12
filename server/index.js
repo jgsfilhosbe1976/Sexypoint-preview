@@ -241,7 +241,7 @@ app.use((req,res) => res.status(404).json({ error: 'Route not found.' }));
 
 async function start() {
   if (process.env.DATABASE_URL) await migrate();
-  if (production && !SESSION_SECRET) throw new Error('SESSION_SECRET must be configured in production.');
+  if (production && process.env.DATABASE_URL && !SESSION_SECRET) throw new Error('SESSION_SECRET must be configured in production when the database is enabled.');
   app.listen(PORT, () => console.log('SexyPoint API listening on ' + PORT));
 }
 start().catch(error => { console.error('Startup failed:',error); process.exit(1); });
