@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   full_name TEXT NOT NULL,
-  date_of_birth DATE NOT NULL,
+  date_of_birth DATE,
   phone TEXT,
   country_code CHAR(2) NOT NULL,
   city TEXT NOT NULL,
@@ -85,3 +85,6 @@ CREATE TABLE IF NOT EXISTS audit_events (
   metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE users ALTER COLUMN date_of_birth DROP NOT NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS professional_details JSONB NOT NULL DEFAULT '{}'::jsonb;
