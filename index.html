@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SexyPoint"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>SexyPoint.eu — Private profiles</title>
 <style>
 :root{--bg:#080807;--panel:#12110f;--gold:#d8b96f;--gold2:#f2dfa9;--muted:#b7ad9a;--line:#55452b}
@@ -54,11 +54,15 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 @media(max-width:850px){.search-panel{grid-template-columns:1fr 1fr}.search-submit{grid-column:1/-1;min-height:58px;flex-direction:row}.search-submit>span{font-size:18px}.popular{grid-template-columns:1fr;gap:15px}}
 @media(max-width:650px){.search-shell{margin:-42px 12px 0;padding:19px 15px 17px}.search-heading{margin-bottom:14px;padding-bottom:13px}.search-heading h2{font-size:24px}.search-heading p{font-size:11px;max-width:230px}.search-18{font-size:17px;padding:7px 9px;gap:5px}.search-18 i{font-size:7px}.search-panel{grid-template-columns:1fr;gap:10px}.search-submit{grid-column:auto;min-height:54px}.popular{margin-top:16px}.chip{padding:8px 10px}.category-chip{min-width:82px}}
 
+
+.install-app{border-color:#b99654;color:#f4dfaa}.install-app:before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#d8b96f;box-shadow:0 0 9px #d8b96f}
+#installModal .modal-card{border-radius:5px}#installSteps ol{padding-left:20px;margin:12px 0}#installSteps li{margin:6px 0}
+@media(max-width:650px){.actions .install-app{display:inline-flex!important;align-items:center;padding:9px 10px;font-size:8px}.actions .btn:first-of-type{display:none}}
 </style>
 
 </head>
 <body>
-<header><a class="logo" href="#" onclick="showPublic();return false"><b>SEXY</b>POINT<small>.EU</small></a><nav><a href="#" onclick="showPublic();return false">Home</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><div class="actions"><select id="language" aria-label="Language" onchange="setLanguage(this.value)" style="background:#151515;color:#ead9ad;border:1px solid #66532f;border-radius:7px;padding:9px"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option></select><button class="btn" onclick="showDashboard()">Client demo</button><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
+<header><a class="logo" href="#" onclick="showPublic();return false"><b>SEXY</b>POINT<small>.EU</small></a><nav><a href="#" onclick="showPublic();return false">Home</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><div class="actions"><select id="language" aria-label="Language" onchange="setLanguage(this.value)" style="background:#151515;color:#ead9ad;border:1px solid #66532f;border-radius:7px;padding:9px"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option></select><button class="btn install-app" id="installAppBtn" onclick="installApp()">↓ Install app</button><button class="btn" onclick="showDashboard()">Client demo</button><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
 <div class="hero"><div class="hero-copy"><div class="kicker">Private discovery · Netherlands & Belgium</div><h1>Discover private profiles<br>across the <span>Netherlands & Belgium</span></h1><p>18+ profiles. Private booking requests.<br>Discreet by design.</p><div class="sub">A refined discovery experience for adults.</div></div></div>
 <div class="search-shell">
@@ -80,7 +84,7 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 <section class="dashboard" id="dashboard"><div class="dash-top"><button class="active">⌂ &nbsp;Overview</button><button>⌕ &nbsp;Browse profiles</button><button>▣ &nbsp;My requests</button><button>▤ &nbsp;Accommodation</button><button>⚙ &nbsp;Account</button><span style="margin-left:auto;white-space:nowrap"><button onclick="showPublic()">Sign out</button></span></div><div class="dash-wrap"><div class="welcome"><div><h2>Welcome back, Alex</h2><p>Browse profiles, send booking requests and manage your reservations.</p></div><span class="status">● &nbsp;Demo account</span></div><div class="dash-grid"><div class="box"><h3>Browse profiles</h3><div class="field" style="display:flex;gap:8px;margin-bottom:12px"><select><option>All cities</option><option>Amsterdam</option><option>Rotterdam</option></select><select><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div><div class="mini-grid">
 <div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=75')"></div><b>Sophie</b><small>⌖ Amsterdam</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=75')"></div><b>Elise</b><small>⌖ Rotterdam</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=400&q=75')"></div><b>Nadia</b><small>⌖ Antwerp</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=400&q=75')"></div><b>Maya</b><small>⌖ Brussels</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=400&q=75')"></div><b>Luna</b><small>⌖ Eindhoven</small></div></div></div><div class="box"><div class="detail"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80')"></div><div><h3>Sophie <span class="verified">✓ Preview</span></h3><div class="location">⌖ Amsterdam, Netherlands</div><div class="category">Women · 18+</div><hr style="border:0;border-top:1px solid #403725"><b>About Sophie</b><p>A sample profile for preview purposes. Profile descriptions and availability are illustrative only.</p></div></div><div class="request">▣ &nbsp;Availability: <strong>Demo information</strong>　◷ Typical duration: By arrangement</div><button class="btn gold wide" onclick="demoRequest()">▣ &nbsp;Request a booking</button><div class="request">ⓘ &nbsp;Requests are not sent. This is a visual demonstration; no contact or booking is created.</div><div class="request" style="margin-top:16px"><b>Your latest request</b><p>Demo request with Sophie　<span class="verified">Sample status</span></p></div></div></div></div></section>
 <footer>SEXYPOINT.EU · Private discovery · Adults only · Preview interface</footer>
-<div class="modal" id="modal"><div class="modal-card"><h3 id="modalTitle">Welcome back</h3><p id="modalText">This is a non-functional account preview. No account is created.</p><input placeholder="Email address" type="email" disabled><input placeholder="Password" type="password" disabled><button class="btn gold" onclick="closeModal()">Got it</button><button class="btn" onclick="closeModal()">Close</button></div></div>
+<div class="modal" id="installModal"><div class="modal-card"><h3>Install SexyPoint</h3><p id="installHelp">Add SexyPoint to your home screen for quick access.</p><div id="installSteps" style="color:#d8c99e;font-size:13px;line-height:1.8"></div><button class="btn gold" onclick="closeInstallModal()">Got it</button></div></div><div class="modal" id="modal"><div class="modal-card"><h3 id="modalTitle">Welcome back</h3><p id="modalText">This is a non-functional account preview. No account is created.</p><input placeholder="Email address" type="email" disabled><input placeholder="Password" type="password" disabled><button class="btn gold" onclick="closeModal()">Got it</button><button class="btn" onclick="closeModal()">Close</button></div></div>
 <script>
 function filterProfiles(){const c=document.getElementById('city').value,k=document.getElementById('category').value;document.querySelectorAll('.profile').forEach(p=>p.style.display=((c==='All cities'||p.dataset.city===c)&&(k==='All categories'||p.dataset.cat===k))?'':'none')}
 function quickCity(c){document.getElementById('city').value=c;filterProfiles();document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
@@ -118,4 +122,20 @@ function setLanguage(lang){
  put('footer',t.footer);
 }
 setLanguage(document.getElementById('language').value);
+
+let deferredInstallPrompt=null;
+const installBtn=document.getElementById('installAppBtn');
+function isIosDevice(){return /iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream}
+function closeInstallModal(){document.getElementById('installModal').classList.remove('show')}
+async function installApp(){
+ if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){document.getElementById('installHelp').textContent='SexyPoint is already installed on this device.';document.getElementById('installSteps').innerHTML='You can open it from your home screen.'}
+ else if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice&&choice.outcome==='accepted'){installBtn.textContent='✓ App installed'}return}
+ else if(isIosDevice()){document.getElementById('installHelp').textContent='Install SexyPoint on your iPhone or iPad:';document.getElementById('installSteps').innerHTML='<ol><li>Open this website in <b>Safari</b>.</li><li>Tap the <b>Share</b> icon.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'}
+ else{document.getElementById('installHelp').textContent='To install SexyPoint:';document.getElementById('installSteps').innerHTML='<ol><li>Open this website in Chrome or another supported browser.</li><li>Open the browser menu (⋮).</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>'}
+ document.getElementById('installModal').classList.add('show');
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.textContent='↓ Install app'});
+window.addEventListener('appinstalled',()=>{installBtn.textContent='✓ App installed';deferredInstallPrompt=null});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+
 </script></body></html>
