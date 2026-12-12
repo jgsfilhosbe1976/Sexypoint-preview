@@ -1,0 +1,71 @@
+{
+  "siteName": "SexyPoint.eu",
+  "launchMarkets": [
+    {
+      "country": "Netherlands",
+      "code": "NL",
+      "currency": "EUR",
+      "languages": [
+        "en",
+        "nl",
+        "fr",
+        "pt"
+      ],
+      "cities": [
+        "Amsterdam",
+        "Rotterdam",
+        "Eindhoven"
+      ]
+    },
+    {
+      "country": "Belgium",
+      "code": "BE",
+      "currency": "EUR",
+      "languages": [
+        "en",
+        "nl",
+        "fr",
+        "pt"
+      ],
+      "cities": [
+        "Antwerp",
+        "Brussels"
+      ]
+    }
+  ],
+  "supportedLanguages": [
+    {
+      "code": "en",
+      "name": "English",
+      "locale": "en-NL"
+    },
+    {
+      "code": "nl",
+      "name": "Nederlands",
+      "locale": "nl-NL"
+    },
+    {
+      "code": "fr",
+      "name": "Français",
+      "locale": "fr-BE"
+    },
+    {
+      "code": "pt",
+      "name": "Português",
+      "locale": "pt-PT"
+    }
+  ],
+  "defaultLanguage": "en",
+  "currency": "EUR",
+  "ageRequirement": 18,
+  "previewMode": true,
+  "productionRequirements": [
+    "Independent age and identity assurance before any real profile is published",
+    "Consent and right-to-remove workflow for profile owners",
+    "Human moderation and reporting process",
+    "Country-specific legal review for the Netherlands and Belgium",
+    "GDPR privacy notice, lawful basis, retention schedule and data-subject request process",
+    "Secure authentication, access controls and audit logging",
+    "No public display of private contact details"
+  ]
+}
