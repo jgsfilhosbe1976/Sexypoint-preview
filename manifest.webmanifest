@@ -1,0 +1,22 @@
+{
+  "name": "SexyPoint.eu",
+  "short_name": "SexyPoint",
+  "description": "Private adult profile discovery for the Netherlands and Belgium.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080807",
+  "theme_color": "#080808",
+  "orientation": "portrait",
+  "categories": [
+    "lifestyle"
+  ],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
