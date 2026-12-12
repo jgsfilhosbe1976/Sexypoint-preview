@@ -286,6 +286,23 @@ function setLanguage(lang){
  }
 
 }
+// Robust language selector binding for desktop and mobile browsers.
+function bindLanguageSelector(){
+ const selector=document.getElementById('language');
+ if(!selector||selector.dataset.boundLanguage==='yes')return;
+ selector.dataset.boundLanguage='yes';
+ const apply=()=>{
+  const lang=selector.value;
+  try{setLanguage(lang)}catch(error){console.error('Language update error:',error)}
+  try{localStorage.setItem('sp_language',lang)}catch(error){}
+  document.documentElement.lang=lang;
+ };
+ selector.addEventListener('change',apply);
+ selector.addEventListener('input',apply);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindLanguageSelector);
+else bindLanguageSelector();
+
 function updateInstallInstructions(platform){
  const t=translations[currentLanguage]||translations.en;const help=document.getElementById('installHelp'),steps=document.getElementById('installSteps');
  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){help.textContent=t.installDone;steps.textContent=t.installDoneHint;return}
