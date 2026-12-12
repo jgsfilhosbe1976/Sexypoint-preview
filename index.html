@@ -214,7 +214,7 @@ pt:{nav:["Início","Como funciona","Segurança"],actions:["Área de demonstraç�
 };
 const europeanCountries=['Albania','Andorra','Austria','Belarus','Belgium','Bosnia and Herzegovina','Bulgaria','Croatia','Cyprus','Czechia','Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Iceland','Ireland','Italy','Kosovo','Latvia','Liechtenstein','Lithuania','Luxembourg','Malta','Moldova','Monaco','Montenegro','Netherlands','North Macedonia','Norway','Poland','Portugal','Romania','San Marino','Serbia','Slovakia','Slovenia','Spain','Sweden','Switzerland','Ukraine','United Kingdom','Vatican City','Brazil'];
 function populateRegistrationCountries(){const select=document.getElementById('registrationCountry');if(!select||select.options.length>1)return;europeanCountries.forEach(name=>{const o=document.createElement('option');o.value=name;o.textContent=name;select.appendChild(o)})}
-function applyCountryLanguage(country){const name=String(country||'').trim().toLowerCase();if(!name)return;let lang='en';if(name==='belgium'||name==='netherlands')lang='nl';else if(name==='spain')lang='es';else if(name==='portugal'||name==='brazil')lang='pt';const picker=document.getElementById('language');if(picker)picker.value=lang;setLanguage(lang)}
+function applyCountryLanguage(country){const name=String(country||'').trim().toLowerCase();if(!name)return;let lang='en';if(name==='belgium'||name==='netherlands')lang='nl';else if(name==='spain')lang='es';else if(name==='france')lang='fr';else if(name==='portugal'||name==='brazil')lang='pt';const picker=document.getElementById('language');if(picker)picker.value=lang;setLanguage(lang)}
 populateRegistrationCountries();
 \nlet currentLanguage=localStorage.getItem("sp_language")||"en";
 function setLanguage(lang){
