@@ -55,7 +55,7 @@ const authenticate = asyncRoute(async (req,res,next) => {
     const payload = jwt.verify(token, SESSION_SECRET, { issuer: 'sexypoint-api', audience: 'sexypoint-web' });
     const result = await pool.query('SELECT id,email,full_name,role,status,email_verified_at,age_verified_at,identity_verified_at FROM users WHERE id=$1', [payload.sub]);
     const user = result.rows[0];
-    if (!user || user.status !== 'active' || !user.email_verified_at) return res.status(401).json({ error: 'Account is not active.' });
+    if (!user || !['active','pending_verification'].includes(user.status) || !user.email_verified_at) return res.status(401).json({ error: 'Account is not available. Verify your email first.' });
     req.user = user;
     next();
   } catch { return res.status(401).json({ error: 'Session expired. Please sign in again.' }); }
@@ -153,7 +153,6 @@ app.post('/api/auth/login', asyncRoute(async (req,res) => {
   if (!user || !(await bcrypt.compare(password, user.password_hash))) return res.status(401).json({ error: 'Email or password is incorrect.' });
   if (!user.email_verified_at) return res.status(403).json({ error: 'Verify your email address before signing in.' });
   if (user.status === 'suspended' || user.status === 'closed') return res.status(403).json({ error: 'This account is unavailable.' });
-  if (user.status !== 'active') return res.status(403).json({ error: 'Your account is awaiting age and identity verification.' });
   res.cookie('sp_session', signSession(user), cookieOptions);
   res.json({ user: { id:user.id,email:user.email,fullName:user.full_name,role:user.role } });
 }));
