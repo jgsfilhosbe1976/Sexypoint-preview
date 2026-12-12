@@ -168,6 +168,15 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 /* Editorial text standard: align paragraph text evenly on both margins */
 p{text-align:justify;text-justify:inter-word}
 
+
+/* Increase the hero eyebrow label for clearer visual hierarchy */
+.hero-copy .kicker{font-size:13px;letter-spacing:2.8px;line-height:1.5}
+.hero-copy .kicker:before{width:42px}
+@media(max-width:650px){
+ .hero-copy .kicker{font-size:11px;letter-spacing:1.8px;line-height:1.45}
+ .hero-copy .kicker:before{width:26px;margin-right:8px}
+}
+
 /* Final hero layout: readable copy on the dark left side, portrait clear on the right */
 .hero{background-position:center,center,right center;background-size:100% 100%,100% 100%,auto 118%}
 .hero-copy{width:min(48%,590px);max-width:590px;margin:0 auto 0 0;padding:clamp(12px,1.8vw,22px) clamp(14px,2vw,24px) clamp(12px,1.8vw,22px) 0;text-align:justify;text-justify:inter-word}
