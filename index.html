@@ -362,6 +362,64 @@ html:not([lang="pt"]) .hero-copy{
  }
 }
 
+
+/* Premium seamless hero: remove the visible photo rectangle and blue cast */
+.hero{
+  background-color:#050403!important;
+  background-size:100% 100%,100% 100%,cover!important;
+  background-position:center center,center center,72% center!important;
+  background-repeat:no-repeat!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+.hero:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background:
+    linear-gradient(90deg,rgba(4,4,3,.99) 0%,rgba(4,4,3,.92) 31%,rgba(4,4,3,.60) 48%,rgba(4,4,3,.08) 73%,rgba(4,4,3,.04) 100%),
+    linear-gradient(180deg,rgba(4,4,3,.16) 0%,transparent 24%,rgba(4,4,3,.18) 100%);
+}
+.hero>*{position:relative;z-index:1}
+.hero-copy{width:min(60vw,720px)!important;max-width:720px!important}
+.hero-copy h1{
+  max-width:720px!important;
+  font-size:clamp(28px,3.0vw,40px)!important;
+  line-height:1.16!important;
+  letter-spacing:.1px!important;
+  text-wrap:balance;
+}
+.hero-copy h1 .headline-line{white-space:nowrap}
+.hero-copy p{max-width:650px!important}
+.search-panel,.search-shell,.search-box{
+  background:rgba(8,7,5,.84)!important;
+  border-color:rgba(213,174,86,.42)!important;
+  box-shadow:0 18px 55px rgba(0,0,0,.34)!important;
+  backdrop-filter:blur(16px);
+}
+@media(max-width:900px){
+ .hero{background-size:100% 100%,100% 100%,cover!important;background-position:center center,center center,70% center!important}
+ .hero-copy{width:min(66vw,620px)!important;max-width:620px!important}
+ .hero-copy h1{font-size:clamp(24px,4vw,34px)!important}
+}
+@media(max-width:650px){
+ .hero{
+  background-color:#050403!important;
+  background-size:100% 100%,100% 100%,cover!important;
+  background-position:center center,center center,72% center!important;
+  min-height:560px!important;
+ }
+ .hero:before{
+  background:linear-gradient(90deg,rgba(4,4,3,.94) 0%,rgba(4,4,3,.82) 48%,rgba(4,4,3,.24) 100%),linear-gradient(180deg,rgba(4,4,3,.08),rgba(4,4,3,.42));
+ }
+ .hero-copy{width:88%!important;max-width:500px!important}
+ .hero-copy h1{font-size:clamp(20px,5.1vw,28px)!important;line-height:1.18!important}
+ .hero-copy h1 .headline-line{white-space:normal}
+ .hero-copy p{font-size:11px!important}
+}
+
 </style>
 
 </head>
