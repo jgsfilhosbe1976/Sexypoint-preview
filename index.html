@@ -259,8 +259,8 @@ async function installApp(platform){
  else{updateInstallInstructions('android')}
  document.getElementById('installModal').classList.add('show');
 }
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;if(installBtn)installBtn.textContent='Install app'});
-window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent='Installed';deferredInstallPrompt=null});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;});
+window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent=(translations[currentLanguage]||translations.en).android;deferredInstallPrompt=null});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 
 </script></body></html>
