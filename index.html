@@ -217,6 +217,39 @@ p{text-align:justify;text-justify:inter-word}
  .hero{background-size:100% 100%,100% 100%,auto 190%;background-position:center,center,calc(100% - 4vw) 25%}
 }
 
+
+/* Language-aware hero headline: keep Portuguese's approved composition untouched.
+   Other languages use natural wrapping instead of forced justification/nowrap. */
+html:not([lang="pt"]) .hero h1{
+  max-width:560px;
+  text-align:left;
+  text-align-last:auto;
+  text-wrap:pretty;
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:auto;
+  letter-spacing:-.45px;
+}
+html:not([lang="pt"]) .hero h1 .headline-line{
+  display:block;
+  white-space:normal;
+  text-align:left;
+  text-align-last:auto;
+  word-spacing:normal;
+}
+html:not([lang="pt"]) .hero-copy{
+  width:min(48%,590px);
+  max-width:590px;
+}
+@media(max-width:650px){
+  html:not([lang="pt"]) .hero-copy{width:min(82%,420px);max-width:420px}
+  html:not([lang="pt"]) .hero h1{
+    font-size:clamp(20px,5.2vw,30px);
+    line-height:1.16;
+    letter-spacing:-.35px;
+  }
+}
+
 </style>
 
 </head>
