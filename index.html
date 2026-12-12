@@ -284,7 +284,7 @@ verifyEmailFromLink();
 refreshPlatformConfig();
 
 let currentLanguage=localStorage.getItem("sp_language")||"en";
-function setLanguage(lang){
+function setLanguageCore(lang){
  const t=translations[lang]||translations.en;currentLanguage=lang;document.documentElement.lang=lang;
  const put=(sel,val,html=false)=>{const el=document.querySelector(sel);if(el){if(html)el.innerHTML=val;else el.textContent=val}};
  const nav=document.querySelectorAll('nav a');t.nav.forEach((v,i)=>{if(nav[i])nav[i].textContent=v});
@@ -334,6 +334,25 @@ function setLanguage(lang){
  }
 
 }
+function applyExtendedTranslations(lang){
+ const words={
+ en:{consents:['I accept the Terms of Use.','I acknowledge the Privacy Notice.','I accept the Safety and Conduct Rules and confirm that I am at least 18 years old.'],account:'My account',signin:'Sign in',create:'Create account',close:'Close',client:'Client',professional:'Professional',submit:'Submit registration request',demoOnly:'DEMO ONLY: this form does not transmit information or files. Do not enter real personal data or upload real identity documents.'},
+ nl:{consents:['Ik ga akkoord met de gebruiksvoorwaarden.','Ik heb de privacyverklaring gelezen en erken deze.','Ik accepteer de veiligheids- en gedragsregels en bevestig dat ik minstens 18 jaar oud ben.'],account:'Mijn account',signin:'Inloggen',create:'Account aanmaken',close:'Sluiten',client:'Klant',professional:'Professional',submit:'Registratieverzoek verzenden',demoOnly:'ALLEEN DEMO: dit formulier verzendt geen informatie of bestanden. Vul geen echte persoonsgegevens in en upload geen echte identiteitsdocumenten.'},
+ fr:{consents:['J’accepte les conditions d’utilisation.','Je reconnais avoir pris connaissance de la notice de confidentialité.','J’accepte les règles de sécurité et de conduite et confirme avoir au moins 18 ans.'],account:'Mon compte',signin:'Connexion',create:'Créer un compte',close:'Fermer',client:'Client',professional:'Professionnelle',submit:'Envoyer la demande d’inscription',demoOnly:'DÉMONSTRATION UNIQUEMENT : ce formulaire ne transmet aucune information ni aucun fichier. Ne saisissez pas de données personnelles réelles et ne téléversez aucun document réel.'},
+ pt:{consents:['Aceito os Termos de Utilização.','Declaro que li e aceito a Política de Privacidade.','Aceito as regras de segurança e conduta e confirmo que tenho pelo menos 18 anos.'],account:'A minha conta',signin:'Entrar',create:'Criar conta',close:'Fechar',client:'Cliente',professional:'Profissional',submit:'Enviar pedido de registo',demoOnly:'APENAS DEMONSTRAÇÃO: este formulário não transmite informações nem ficheiros. Não introduza dados pessoais reais nem carregue documentos de identidade verdadeiros.'},
+ es:{consents:['Acepto las Condiciones de uso.','Confirmo que he leído el Aviso de privacidad.','Acepto las normas de seguridad y conducta y confirmo que tengo al menos 18 años.'],account:'Mi cuenta',signin:'Iniciar sesión',create:'Crear cuenta',close:'Cerrar',client:'Cliente',professional:'Profesional',submit:'Enviar solicitud de registro',demoOnly:'SOLO DEMOSTRACIÓN: este formulario no transmite información ni archivos. No introduzca datos personales reales ni cargue documentos de identidad reales.'}
+ };
+ const t=words[lang]||words.en;
+ document.querySelectorAll('#registrationForm .consent').forEach((el,i)=>{const input=el.querySelector('input');el.textContent='';if(input)el.append(input);el.append(document.createTextNode(' '+(t.consents[i]||'')))});
+ const buttons=document.querySelectorAll('header .actions .btn');if(buttons[0])buttons[0].textContent=t.account;if(buttons[1])buttons[1].textContent=t.signin;if(buttons[2])buttons[2].textContent=t.create;
+ const close=document.querySelector('#modal > .modal-card > .btn');if(close)close.textContent=t.close;
+ const roleButtons=document.querySelectorAll('.role-choice');if(roleButtons[0])roleButtons[0].textContent=t.client;if(roleButtons[1])roleButtons[1].textContent=t.professional;
+ const country=document.querySelector('#registrationCountry option[value=""]');if(country)country.textContent=({pt:'Selecione o país',nl:'Selecteer een land',fr:'Choisir un pays',es:'Seleccione el país',en:'Select country'}[lang]||'Select country');
+ const city=document.querySelector('#registrationForm input[name="city"]');if(city)city.placeholder=({pt:'A sua cidade',nl:'Uw stad',fr:'Votre ville',es:'Su ciudad',en:'Your city'}[lang]||'Your city');
+ const submit=document.querySelector('#registrationForm button[type="submit"]');if(submit)submit.textContent=t.submit;
+ const warning=document.querySelector('#registrationForm .demo-warning');if(warning)warning.textContent=t.demoOnly;
+}
+function setLanguage(lang){setLanguageCore(lang);applyExtendedTranslations(lang)}
 // Robust language selector binding for desktop and mobile browsers.
 function bindLanguageSelector(){
  const selector=document.getElementById('language');
