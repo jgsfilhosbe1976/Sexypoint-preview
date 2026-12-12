@@ -4,43 +4,35 @@ SexyPoint is an adults-only discovery platform for the Netherlands and Belgium. 
 
 ## Repository layout
 - `index.html`: public site and client account interface
-- `admin.html`: administrator interface preview
+- `control.html`: private Master panel, served only through `/control`
 - `workflow.html`: booking workflow preview
-- `server/index.js`: API, authentication, account, profile, booking and moderation routes
-- `server/schema.sql`: PostgreSQL schema
-- `server/create-admin.js`: one-time initial administrator creation
+- `server/index.js`: API, legacy client/professional authentication and data routes
+- `server/schema.sql`: legacy API PostgreSQL schema
 - `site-config.json`: launch markets and baseline requirements
 
 ## Services
-- Existing Render Static Site: public frontend
-- Render Web Service `sexypoint-api`: Node.js API
-- Render PostgreSQL: required before enabling live accounts and platform data
+- Render Static Site: public frontend and `/control` route
+- Supabase project: Master authentication, phone MFA and platform data with RLS
+- Render Web Service: legacy client/professional API (kept separate from Master access)
 - Transactional email provider (Resend adapter currently): required for email verification
-- Private object storage: still to be connected for profile images; identity documents must be handled by a specialist verification provider, not stored in the public site.
 
-## API configuration
-Set these environment variables on the API service:
-- `DATABASE_URL`: private Render PostgreSQL connection string
-- `SESSION_SECRET`: unique random secret of at least 32 bytes
-- `APP_ORIGIN`: exact public website origin
-- `RESEND_API_KEY`: transactional email API key
-- `EMAIL_FROM`: sender address on a verified domain
-- `NODE_ENV=production`
-- `PGSSLMODE=require` when required by the database connection
+## Master access setup
+1. Open the Supabase Dashboard for project `oiocqwrmnkquitkvqbnc`.
+2. Create the owner's account under Authentication > Users. Do not enable public administrator registration.
+3. In that user's trusted `app_metadata`, set `role` to `master_admin`. Never set this in editable `user_metadata`.
+4. Configure an SMS provider under Authentication > Providers / Phone. Supabase Phone MFA uses the configured phone messaging provider.
+5. Visit `/control`, sign in with the owner's email and password, and enroll/verify the phone factor. The panel and database policies require `aal2` and the trusted `master_admin` role.
+6. Keep the Supabase secret/service-role key out of the frontend. The browser uses only the project's publishable key; RLS is the security boundary for all data operations.
 
-The API exposes `/health`, `/api/config`, `/api/auth/register`, `/api/auth/verify-email`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`, `/api/profiles`, `/api/bookings`, `/api/reports`, and protected `/api/admin/*` routes.
+The Master account is not created by this repository and no credentials are committed. The initial Supabase project has no Auth users yet; the owner account must be provisioned before the panel can be entered.
 
-## Initial administrator
-After the database is provisioned and the schema has been applied, run `npm run admin:create` with `DATABASE_URL`, `ADMIN_EMAIL`, and a unique `ADMIN_PASSWORD` (minimum 16 characters). Do not commit credentials or put them in source files.
+## Public routes
+- `/control` -> Master panel
+- `/admin` -> redirects to the public home page; the old demo panel is removed
 
-## Current implementation boundary
-The API and account interface are being connected in stages. Live registration remains disabled until PostgreSQL, a verified sender domain, and the required environment variables are configured. Profiles cannot be published until independent age and identity checks have been reviewed. Payment processing, profile image storage, automated identity verification, password recovery, and final legal documents are not yet connected. No real identity documents should be uploaded to this prototype.
-
-## Security and launch requirements
-Before accepting real users: complete country-specific legal review, privacy impact assessment, age/identity verification vendor setup, moderation and reporting operations, data retention and deletion workflows, incident response, backup/restore testing, and processor approval for the exact business model. Payment integration must not be enabled until the provider confirms in writing that the business category and platform activity are permitted.
-
-## Local development
-1. Copy `.env.example` to `.env` and set local values.
-2. Install dependencies with `npm install`.
-3. Start the API with `npm run dev`.
-4. The frontend calls `https://sexypoint-api.onrender.com`; set the local API URL in the frontend when developing locally.
+## Security notes
+- Master authorization is checked using Supabase `app_metadata.role = master_admin`.
+- Master RLS authorization also requires JWT `aal = aal2` (verified MFA).
+- SMS delivery depends on the SMS provider being configured in Supabase Auth.
+- Do not expose service-role/secret keys in static frontend code.
+- Complete country-specific legal review, age/identity verification vendor setup, moderation and reporting operations, data retention and deletion workflows, incident response, backup/restore testing, and processor approval before launch.

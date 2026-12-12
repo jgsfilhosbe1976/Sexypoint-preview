@@ -1,1 +1,2 @@
-/admin /admin.html 200
+/control /control.html 200
+/admin / 302
