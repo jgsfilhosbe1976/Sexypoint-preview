@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "description": "SexyPoint web application and API",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "db:check": "node server/db-check.js"
+    "db:check": "node server/db-check.js",
+    "admin:create": "node server/create-admin.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
