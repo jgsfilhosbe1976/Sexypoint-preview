@@ -24,6 +24,36 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;place-items:center;padding:18px}.modal.show{display:grid}.modal-card{width:min(410px,100%);background:#11100e;border:1px solid #8c713e;border-radius:3px;padding:30px}.modal-card h3{font:30px Georgia;color:var(--gold);margin:0 0 8px}.modal-card p{color:#bdb5a8;font-size:13px}.modal-card input{width:100%;padding:12px;margin:7px 0;background:#0d0d0d;border:1px solid #484036;border-radius:2px;color:white}.modal-card .btn{width:100%;margin-top:8px}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}nav{gap:15px}.dash-grid{grid-template-columns:1fr}.hero{min-height:570px;padding-left:7vw}.portrait{height:260px}}
 @media(max-width:650px){header{height:70px;padding:0 15px}.logo{font-size:25px}nav{display:none}.actions{gap:6px}.actions .btn{padding:10px 9px;font-size:9px;letter-spacing:.5px}.actions .btn:first-of-type{display:none}#language{padding:8px!important}.hero{min-height:560px;padding:70px 23px 100px;background-position:61% center;background-image:linear-gradient(90deg,rgba(5,5,5,.95),rgba(5,5,5,.54)),linear-gradient(0deg,#080807 0%,transparent 40%),url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1100&q=85')}h1{font-size:49px;letter-spacing:-1.8px}.hero p{font-size:16px}.search-panel{margin:-42px 12px 0;padding:17px;gap:13px;grid-template-columns:1fr}.search-panel .btn{width:100%}.popular{padding:0 15px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.portrait{height:220px}.profile-info{padding:12px}.profile-name{font-size:20px}main{padding:58px 13px 60px}.section-title h2{font-size:29px}.dash-top{padding:0 12px;gap:15px}.dash-wrap{padding:20px 12px}.welcome{align-items:flex-start;gap:10px;flex-direction:column}.mini-grid{grid-template-columns:repeat(2,1fr)}.detail{grid-template-columns:105px 1fr}.detail .portrait{height:150px}}
+
+/* Premium destination and category selector */
+.search-shell{max-width:1120px;margin:-58px auto 0;position:relative;z-index:3;padding:27px 30px 22px;background:linear-gradient(145deg,rgba(23,21,17,.99),rgba(10,10,9,.99));border:1px solid #8a7040;border-radius:5px;box-shadow:0 28px 75px #000b,inset 0 1px 0 #f4d99b18}
+.search-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid #5b492d}
+.search-eyebrow{font-size:9px;letter-spacing:3px;color:#d9bd7a;font-weight:800}
+.search-heading h2{font:29px Georgia,serif;color:#f0dfb8;text-align:left;margin:5px 0 3px}
+.search-heading p{margin:0;color:#a9a092;font-size:12px}
+.search-18{display:flex;align-items:center;gap:9px;color:#e5c984;font:22px Georgia;border:1px solid #66532f;padding:8px 13px;border-radius:3px}
+.search-18 i{font:8px Arial,sans-serif;letter-spacing:1.3px;color:#c5b99f}
+.search-panel{max-width:none;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;display:grid;grid-template-columns:1fr 1fr 245px;gap:13px}
+.search-field{min-width:0;background:linear-gradient(135deg,#201d17,#15130f);border:1px solid #675332;border-radius:4px;padding:13px 15px 12px;transition:border-color .2s,box-shadow .2s}
+.search-field:focus-within{border-color:#e0c17a;box-shadow:0 0 0 2px #d8b96f20}
+.search-field label{display:flex;align-items:center;gap:11px;margin:0 0 7px;color:#e1c783;letter-spacing:0;text-transform:none}
+.search-field label b{display:block;font-size:9px;letter-spacing:1.8px;color:#e3c77e}
+.search-field label small{display:block;font-size:10px;font-weight:400;color:#938b7c;letter-spacing:.3px;margin-top:2px}
+.field-icon{width:34px;height:34px;display:grid;place-items:center;border:1px solid #705b34;border-radius:50%;font-size:18px;color:#f0d99f;background:#d8b96f0b}
+.search-field select{width:100%;padding:10px 12px;background:#0e0d0b;border:1px solid #4d412d;border-radius:3px;color:#f5ead1;font-size:14px;min-height:43px;outline:none}
+.search-submit{height:auto;min-height:105px;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;border-radius:4px;box-shadow:0 7px 22px #0006}
+.search-submit>span{font-size:22px;line-height:1}
+.search-submit b{font-size:10px;letter-spacing:1.5px}
+.search-submit small{font-size:9px;font-weight:400;letter-spacing:.4px;text-transform:none;opacity:.72}
+.popular{max-width:none;margin:19px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:22px;color:#b9b1a3;font-size:10px}
+.popular-group>b{display:block;color:#bba574;font-size:9px;letter-spacing:1.6px;margin-bottom:9px}
+.quick-options{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid #5c4b30;border-radius:3px;padding:8px 12px;color:#e6d6ae;background:linear-gradient(180deg,#1b1915,#12110e);cursor:pointer;font-size:11px;transition:all .2s}
+.chip:hover,.chip:focus-visible{border-color:#d8b96f;background:#302719;color:#fff0c9;transform:translateY(-1px)}
+.category-chip{min-width:88px;text-align:center}
+@media(max-width:850px){.search-panel{grid-template-columns:1fr 1fr}.search-submit{grid-column:1/-1;min-height:58px;flex-direction:row}.search-submit>span{font-size:18px}.popular{grid-template-columns:1fr;gap:15px}}
+@media(max-width:650px){.search-shell{margin:-42px 12px 0;padding:19px 15px 17px}.search-heading{margin-bottom:14px;padding-bottom:13px}.search-heading h2{font-size:24px}.search-heading p{font-size:11px;max-width:230px}.search-18{font-size:17px;padding:7px 9px;gap:5px}.search-18 i{font-size:7px}.search-panel{grid-template-columns:1fr;gap:10px}.search-submit{grid-column:auto;min-height:54px}.popular{margin-top:16px}.chip{padding:8px 10px}.category-chip{min-width:82px}}
+
 </style>
 
 </head>
@@ -31,8 +61,15 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 <header><a class="logo" href="#" onclick="showPublic();return false"><b>SEXY</b>POINT<small>.EU</small></a><nav><a href="#" onclick="showPublic();return false">Home</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><div class="actions"><select id="language" aria-label="Language" onchange="setLanguage(this.value)" style="background:#151515;color:#ead9ad;border:1px solid #66532f;border-radius:7px;padding:9px"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option></select><button class="btn" onclick="showDashboard()">Client demo</button><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
 <div class="hero"><div class="hero-copy"><div class="kicker">Private discovery · Netherlands & Belgium</div><h1>Discover private profiles<br>across the <span>Netherlands & Belgium</span></h1><p>18+ profiles. Private booking requests.<br>Discreet by design.</p><div class="sub">A refined discovery experience for adults.</div></div></div>
-<div class="search-panel"><div class="field"><label>⌖ &nbsp;City</label><select id="city"><option>All cities</option><option>Amsterdam</option><option>Rotterdam</option><option>Eindhoven</option><option>Antwerp</option><option>Brussels</option></select></div><div class="field"><label>♙ &nbsp;Category</label><select id="category"><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div><button class="btn gold" onclick="filterProfiles()">⌕ &nbsp;Search profiles</button></div>
-<div class="popular"><b>Popular cities:</b><button class="chip" onclick="quickCity('Amsterdam')">Amsterdam</button><button class="chip" onclick="quickCity('Rotterdam')">Rotterdam</button><button class="chip" onclick="quickCity('Eindhoven')">Eindhoven</button><button class="chip" onclick="quickCity('Antwerp')">Antwerp</button><button class="chip" onclick="quickCity('Brussels')">Brussels</button><span style="margin-left:8px">Categories: ♀ Women　♂ Men　⚧ Trans</span></div>
+<div class="search-shell">
+<div class="search-heading"><div><span class="search-eyebrow">PERSONALIZE YOUR DISCOVERY</span><h2>Find the right profile</h2><p>Choose your destination and the category you are interested in.</p></div><span class="search-18">18+ <i>PRIVATE & DISCREET</i></span></div>
+<div class="search-panel">
+<div class="field search-field"><label><span class="field-icon">⌖</span><span><b>DESTINATION</b><small>Select a city</small></span></label><select id="city"><option>All cities</option><option>Amsterdam</option><option>Rotterdam</option><option>Eindhoven</option><option>Antwerp</option><option>Brussels</option></select></div>
+<div class="field search-field"><label><span class="field-icon">♙</span><span><b>PROFILE CATEGORY</b><small>Choose a category</small></span></label><select id="category"><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div>
+<button class="btn gold search-submit" onclick="filterProfiles()"><span>⌕</span><b>EXPLORE PROFILES</b><small>View available previews</small></button>
+</div>
+<div class="popular"><div class="popular-group"><b>POPULAR DESTINATIONS</b><div class="quick-options"><button class="chip" onclick="quickCity('Amsterdam')">Amsterdam</button><button class="chip" onclick="quickCity('Rotterdam')">Rotterdam</button><button class="chip" onclick="quickCity('Eindhoven')">Eindhoven</button><button class="chip" onclick="quickCity('Antwerp')">Antwerp</button><button class="chip" onclick="quickCity('Brussels')">Brussels</button></div></div><div class="popular-group category-shortcuts"><b>BROWSE BY CATEGORY</b><div class="quick-options"><button class="chip category-chip" onclick="quickCategory('Women')">♀ &nbsp;Women</button><button class="chip category-chip" onclick="quickCategory('Men')">♂ &nbsp;Men</button><button class="chip category-chip" onclick="quickCategory('Trans')">⚧ &nbsp;Trans</button></div></div></div>
+</div>
 <main><div class="section-title"><h2>Featured profiles</h2></div><div class="cards" id="profiles">
 <article class="profile" data-city="Amsterdam" data-cat="Women"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80')"></div><div class="profile-info"><span class="verified">✓ Preview</span><div class="profile-name">Sophie</div><div class="location">⌖ Amsterdam</div><div class="category">Women · 18+</div></div></article>
 <article class="profile" data-city="Rotterdam" data-cat="Women"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80')"></div><div class="profile-info"><span class="verified">✓ Preview</span><div class="profile-name">Elise</div><div class="location">⌖ Rotterdam</div><div class="category">Women · 18+</div></div></article>
@@ -47,6 +84,7 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 <script>
 function filterProfiles(){const c=document.getElementById('city').value,k=document.getElementById('category').value;document.querySelectorAll('.profile').forEach(p=>p.style.display=((c==='All cities'||p.dataset.city===c)&&(k==='All categories'||p.dataset.cat===k))?'':'none')}
 function quickCity(c){document.getElementById('city').value=c;filterProfiles();document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
+function quickCategory(c){document.getElementById('category').value=c;filterProfiles();document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
 function openModal(type){document.getElementById('modalTitle').textContent=type==='signin'?'Sign in — preview':'Create account — preview';document.getElementById('modalText').textContent='Account registration and sign-in are not connected in this preview. No personal information is collected.';document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function showPublic(){document.getElementById('public').style.display='block';document.getElementById('dashboard').style.display='none';window.scrollTo(0,0)}
