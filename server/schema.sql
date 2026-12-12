@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   phone TEXT,
   country_code CHAR(2) NOT NULL,
   city TEXT NOT NULL,
+  professional_details JSONB NOT NULL DEFAULT '{}'::jsonb,
   role TEXT NOT NULL CHECK (role IN ('client','professional','admin')),
   status TEXT NOT NULL DEFAULT 'pending_email' CHECK (status IN ('pending_email','pending_verification','active','suspended','closed')),
   email_verified_at TIMESTAMPTZ,
