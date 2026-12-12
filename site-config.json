@@ -9,7 +9,8 @@
         "en",
         "nl",
         "fr",
-        "pt"
+        "pt",
+        "es"
       ],
       "cities": [
         "Amsterdam",
@@ -25,7 +26,8 @@
         "en",
         "nl",
         "fr",
-        "pt"
+        "pt",
+        "es"
       ],
       "cities": [
         "Antwerp",
@@ -53,6 +55,11 @@
       "code": "pt",
       "name": "Português",
       "locale": "pt-PT"
+    },
+    {
+      "code": "es",
+      "name": "Español",
+      "locale": "es-ES"
     }
   ],
   "defaultLanguage": "en",
