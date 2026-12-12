@@ -308,6 +308,19 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 @media(max-width:1050px){.featured-section .cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:650px){.featured-section .cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.featured-section .profile .portrait,.featured-section .profile .ad-slot-art{height:145px!important}.ad-slot .profile-info{min-height:88px!important;padding:8px 6px!important}.profile-pagination{margin-top:22px}}
 
+
+/* Automatic unlimited pagination: 36 listings per page, grouped by gender */
+#profiles{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+#profiles .profile[style*="display: none"]{display:none!important}
+.gender-group-label{grid-column:1/-1;color:#e5c77e;font:600 16px Georgia,serif;letter-spacing:.7px;padding:12px 2px 3px;border-bottom:1px solid rgba(201,161,78,.45);margin-top:5px}
+.profile-pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:28px auto 12px}
+.profile-pagination button{min-width:40px;padding:10px 13px;border:1px solid #9a783b;border-radius:8px;background:#0d0c09;color:#e4c77e;font-weight:700;cursor:pointer}
+.profile-pagination button.active,.profile-pagination button:hover:not(:disabled){background:linear-gradient(135deg,#f3d783,#bd8d2d);color:#171107}
+.profile-pagination button:disabled{opacity:.35;cursor:not-allowed}
+.page-summary{font-size:11px;color:#c5b68f;margin-left:8px}
+@media(max-width:1050px){#profiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:650px){#profiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.gender-group-label{font-size:14px}.profile-pagination{gap:5px}.profile-pagination button{min-width:34px;padding:9px 10px}}
+
 </style>
 
 </head>
@@ -340,7 +353,7 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 <div class="section-title"><h2>Featured profiles</h2></div>
 <div class="listing-toolbar"><div class="listing-tabs"><button class="active" onclick="quickCategory('All categories')">All</button><button onclick="quickCategory('Women')">Women</button><button onclick="quickCategory('Men')">Men</button><button onclick="quickCategory('Trans')">Trans</button></div><span class="demo-label">ILLUSTRATIVE DEMO PROFILES · 18+</span></div>
 <div class="cards" id="profiles">
-<article class="profile ad-slot" data-city="Amsterdam" data-cat="Women"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
+<article class="profile ad-slot" data-city="Amsterdam" data-cat="Women"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Disponível para divulgação</div></div></article>
 <article class="profile ad-slot" data-city="Rotterdam" data-cat="Men"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Eindhoven" data-cat="Trans"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Antwerp" data-cat="Women"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
@@ -376,9 +389,10 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 <article class="profile ad-slot" data-city="Antwerp" data-cat="Women"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Brussels" data-cat="Men"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Amsterdam" data-cat="Trans"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
+
+<article class="profile ad-slot" data-city="Rotterdam" data-cat="Men"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span>
 </div>
-<div class="cards ad-grid" id="profilesPageTwo" hidden>
-<article class="profile ad-slot" data-city="Rotterdam" data-cat="Men"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
+<div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Eindhoven" data-cat="Trans"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Antwerp" data-cat="Women"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Brussels" data-cat="Men"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
@@ -415,11 +429,7 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 <article class="profile ad-slot" data-city="Amsterdam" data-cat="Trans"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 <article class="profile ad-slot" data-city="Rotterdam" data-cat="Women"><div class="ad-slot-art"><span class="ad-slot-icon">＋</span><span class="ad-slot-kicker">18+ · ADVERTISING SPACE</span></div><div class="profile-info"><span class="verified">AVAILABLE SLOT</span><div class="profile-name">Disponível</div><div class="location">para divulgação</div><div class="category">Reserve este espaço</div></div></article>
 </div>
-<nav class="profile-pagination" aria-label="Profile pages">
-<button type="button" class="page-button active" id="pageOneButton" onclick="showProfilePage(1)">1</button>
-<button type="button" class="page-button" id="pageTwoButton" onclick="showProfilePage(2)">2</button>
-<button type="button" class="page-next" onclick="showProfilePage(2)">Next page →</button>
-</nav>
+<nav class="profile-pagination" id="profilePagination" aria-label="Profile pages"></nav>
 </section></main>
 <section class="dashboard" id="dashboard"><div class="dash-top"><button class="active" data-tab="overview" onclick="switchDemoTab('overview')">⌂ &nbsp;Overview</button><button data-tab="profiles" onclick="switchDemoTab('profiles')">⌕ &nbsp;Browse profiles</button><button data-tab="requests" onclick="switchDemoTab('requests')">▣ &nbsp;My requests</button><button data-tab="stay" onclick="switchDemoTab('stay')">▤ &nbsp;Accommodation</button><button data-tab="account" onclick="switchDemoTab('account')">⚙ &nbsp;Account</button><span style="margin-left:auto;white-space:nowrap"><button onclick="signOutAccount()">Sign out</button></span></div><div class="dash-wrap"><div class="welcome"><div><h2>Welcome back, Alex</h2><p>Browse profiles, send booking requests and manage your reservations.</p></div><span class="status">● &nbsp;Demo account</span></div><div class="demo-panel" id="demo-panel-overview"><div class="dash-grid"><div class="box"><h3>Browse profiles</h3><div class="field" style="display:flex;gap:8px;margin-bottom:12px"><select><option>All cities</option><option>Amsterdam</option><option>Rotterdam</option></select><select><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div><div class="mini-grid">
 <div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=75')"></div><b>Sophie</b><small>⌖ Amsterdam</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=75')"></div><b>Elise</b><small>⌖ Rotterdam</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=400&q=75')"></div><b>Nadia</b><small>⌖ Antwerp</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=400&q=75')"></div><b>Maya</b><small>⌖ Brussels</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=400&q=75')"></div><b>Luna</b><small>⌖ Eindhoven</small></div></div></div><div class="box"><div class="detail"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80')"></div><div><h3>Sophie <span class="verified">✓ Preview</span></h3><div class="location">⌖ Amsterdam, Netherlands</div><div class="category">Women · 18+</div><hr style="border:0;border-top:1px solid #403725"><b>About Sophie</b><p>A sample profile for preview purposes. Profile descriptions and availability are illustrative only.</p></div></div><div class="request">▣ &nbsp;Availability: <strong>Demo information</strong>　◷ Typical duration: By arrangement</div><button class="btn gold wide" onclick="createDemoRequest()">▣ &nbsp;Request a booking</button><div class="request">ⓘ &nbsp;Requests are not sent. This is a visual demonstration; no contact or booking is created.</div><div class="request" style="margin-top:16px"><b>Your latest request</b><p id="latestDemoRequest">No request submitted yet. Use the booking preview to try the flow.</p></div></div></div></div></div>
@@ -467,9 +477,71 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 })();
 </script>
 <script>
-function filterProfiles(){const c=document.getElementById('city').value,k=document.getElementById('category').value;document.querySelectorAll('.profile').forEach(p=>p.style.display=((c==='All cities'||p.dataset.city===c)&&(k==='All categories'||p.dataset.cat===k))?'':'none')}
-function quickCity(c){document.getElementById('city').value=c;filterProfiles();document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
-function quickCategory(c){document.getElementById('category').value=c;filterProfiles();const idx=c==='All categories'?0:c==='Women'?1:c==='Men'?2:3;document.querySelectorAll('.listing-tabs button').forEach((b,i)=>b.classList.toggle('active',i===idx));document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
+
+let currentProfilePage=1;
+const PROFILE_PAGE_SIZE=36;
+const PROFILE_GENDERS=["Women","Men","Trans"];
+function getProfileCards(){return Array.from(document.querySelectorAll("#profiles .profile"))}
+function buildProfilePages(cards){
+ const groups=PROFILE_GENDERS.map(g=>({gender:g,items:cards.filter(p=>(p.dataset.cat||"Women")===g)}));
+ const pages=[];
+ while(groups.some(g=>g.items.length)){
+  const pageGroups=groups.map(g=>({gender:g.gender,cards:g.items.splice(0,12)})).filter(g=>g.cards.length);
+  let count=pageGroups.reduce((n,g)=>n+g.cards.length,0);
+  for(const group of groups){
+   if(count>=PROFILE_PAGE_SIZE)break;
+   const existing=pageGroups.find(x=>x.gender===group.gender);
+   const take=Math.min(PROFILE_PAGE_SIZE-count,group.items.length);
+   if(take>0){
+    const extra=group.items.splice(0,take);
+    if(existing)existing.cards.push(...extra);else pageGroups.push({gender:group.gender,cards:extra});
+    count+=take;
+   }
+  }
+  pages.push(pageGroups);
+ }
+ return pages;
+}
+function renderProfilePagination(pages){
+ const nav=document.getElementById("profilePagination");
+ if(!nav)return;
+ nav.innerHTML="";
+ if(pages.length<=1)return;
+ const addButton=(label,page,active=false,disabled=false)=>{
+  const b=document.createElement("button");b.type="button";b.className="page-button"+(active?" active":"");b.textContent=label;b.disabled=disabled;b.addEventListener("click",()=>showProfilePage(page));nav.appendChild(b);
+ };
+ addButton("←",Math.max(1,currentProfilePage-1),false,currentProfilePage===1);
+ pages.forEach((_,i)=>addButton(String(i+1),i+1,i+1===currentProfilePage));
+ addButton("→",Math.min(pages.length,currentProfilePage+1),false,currentProfilePage===pages.length);
+ const summary=document.createElement("span");summary.className="page-summary";summary.textContent="Page "+currentProfilePage+" of "+pages.length;nav.appendChild(summary);
+}
+function filterProfiles(resetPage=true){
+ const city=document.getElementById("city")?.value||"All cities";
+ const category=document.getElementById("category")?.value||"All categories";
+ const all=getProfileCards();
+ const filtered=all.filter(p=>(city==="All cities"||p.dataset.city===city)&&(category==="All categories"||p.dataset.cat===category));
+ const pages=buildProfilePages(filtered);
+ if(resetPage)currentProfilePage=1;
+ currentProfilePage=Math.max(1,Math.min(currentProfilePage,Math.max(1,pages.length)));
+ all.forEach(p=>p.style.display="none");
+ const grid=document.getElementById("profiles");
+ if(grid){
+  grid.querySelectorAll(".gender-group-label").forEach(el=>el.remove());
+  const page=pages[currentProfilePage-1]||[];
+  page.forEach(group=>{
+   const heading=document.createElement("div");
+   heading.className="gender-group-label";
+   heading.textContent=group.gender==="Women"?"Women":group.gender==="Men"?"Men":"Trans";
+   grid.appendChild(heading);
+   group.cards.forEach(card=>{card.style.display="";grid.appendChild(card)});
+  });
+ }
+ renderProfilePagination(pages);
+}
+function refreshProfilePagination(){filterProfiles(true)}
+function showProfilePage(page){currentProfilePage=page;filterProfiles(false);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
+function quickCity(city){const el=document.getElementById("city");if(el)el.value=city;filterProfiles(true);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
+function quickCategory(category){const el=document.getElementById("category");if(el)el.value=category;document.querySelectorAll(".listing-tabs button").forEach(b=>b.classList.toggle("active",b.textContent.trim().toLowerCase()===(category==="All categories"?"all":category.toLowerCase())));filterProfiles(true);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
 function openModal(type){const register=type==='register',signin=type==='signin';document.getElementById('registerPanel').hidden=!register;document.getElementById('signinPanel').hidden=!signin;document.getElementById('adminPanel').hidden=true;document.getElementById('formFeedback').textContent='';if(register){document.getElementById('modalTitle').textContent='Create your SexyPoint account';document.getElementById('modalText').textContent='Choose Client or Professional. Email verification and age checks are required.';selectRegistrationRole('client')}else{updateModalCopy(type)}document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function selectRegistrationRole(role){document.querySelectorAll('.role-choice').forEach(b=>b.classList.toggle('active',b.dataset.role===role));document.getElementById('professionalFields').hidden=role!=='professional';document.getElementById('modalTitle').textContent=role==='professional'?'Professional registration':'Client registration';}
@@ -626,16 +698,7 @@ window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 
 
-function showProfilePage(page){
- const first=document.getElementById('profiles');
- const second=document.getElementById('profilesPageTwo');
- if(!first||!second)return;
- first.hidden=page!==1;
- second.hidden=page!==2;
- document.getElementById('pageOneButton')?.classList.toggle('active',page===1);
- document.getElementById('pageTwoButton')?.classList.toggle('active',page===2);
- document.querySelector('.profile-pagination .page-next').textContent=page===1?'Next page →':'← Previous page';
- document.querySelector('.profile-pagination .page-next').onclick=()=>showProfilePage(page===1?2:1);
- document.getElementById('featuredProfiles')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
+
+
+document.addEventListener("DOMContentLoaded",()=>refreshProfilePagination());
 </script></body></html>
