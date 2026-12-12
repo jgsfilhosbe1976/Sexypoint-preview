@@ -58,11 +58,24 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 .install-app{border-color:#b99654;color:#f4dfaa}.install-app:before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#d8b96f;box-shadow:0 0 9px #d8b96f}
 #installModal .modal-card{border-radius:5px}#installSteps ol{padding-left:20px;margin:12px 0}#installSteps li{margin:6px 0}
 @media(max-width:650px){.actions .install-app{display:inline-flex!important;align-items:center;padding:9px 10px;font-size:8px}.actions .btn:first-of-type{display:none}}
+
+.site-footer{padding:30px clamp(18px,6vw,90px) 20px!important;background:linear-gradient(180deg,#100e0a,#080807);letter-spacing:0!important}
+.footer-brand{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.footer-brand strong{font:24px Georgia,serif;color:#e4c57f;letter-spacing:-.5px}
+.footer-brand span{font-size:10px;color:#938a79;letter-spacing:1px}
+.footer-install{max-width:1080px;margin:0 auto 18px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:22px;text-align:left;background:linear-gradient(110deg,#1d1911,#100f0d 68%);border:1px solid #7a6137;border-radius:5px;box-shadow:0 12px 35px #0008}
+.footer-install-copy b{display:block;color:#e6c982;font:21px Georgia,serif;letter-spacing:0;margin-bottom:5px}
+.footer-install-copy span{display:block;color:#b8ad99;font-size:11px;letter-spacing:.2px}
+.footer-install-actions{display:flex;gap:10px;flex-wrap:wrap}
+.footer-install-actions .btn{min-width:155px;min-height:44px}
+.footer-legal{font-size:9px;color:#776f62;letter-spacing:1.2px}
+@media(max-width:650px){.footer-install{padding:17px;display:block;text-align:center}.footer-install-copy b{font-size:19px}.footer-install-actions{margin-top:14px;display:grid;grid-template-columns:1fr 1fr}.footer-install-actions .btn{min-width:0;padding:11px 8px;font-size:9px}.footer-brand{flex-direction:column;gap:5px}}
+
 </style>
 
 </head>
 <body>
-<header><a class="logo" href="#" onclick="showPublic();return false"><b>SEXY</b>POINT<small>.EU</small></a><nav><a href="#" onclick="showPublic();return false">Home</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><div class="actions"><select id="language" aria-label="Language" onchange="setLanguage(this.value)" style="background:#151515;color:#ead9ad;border:1px solid #66532f;border-radius:7px;padding:9px"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option></select><button class="btn install-app" id="installAppBtn" onclick="installApp()">↓ Install app</button><button class="btn" onclick="showDashboard()">Client demo</button><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
+<header><a class="logo" href="#" onclick="showPublic();return false"><b>SEXY</b>POINT<small>.EU</small></a><nav><a href="#" onclick="showPublic();return false">Home</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><div class="actions"><select id="language" aria-label="Language" onchange="setLanguage(this.value)" style="background:#151515;color:#ead9ad;border:1px solid #66532f;border-radius:7px;padding:9px"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option></select><button class="btn" onclick="showDashboard()">Client demo</button><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
 <div class="hero"><div class="hero-copy"><div class="kicker">Private discovery · Netherlands & Belgium</div><h1>Discover private profiles<br>across the <span>Netherlands & Belgium</span></h1><p>18+ profiles. Private booking requests.<br>Discreet by design.</p><div class="sub">A refined discovery experience for adults.</div></div></div>
 <div class="search-shell">
@@ -83,7 +96,7 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 </div><div class="note" id="safety"><strong>18+ · DEMONSTRATION ONLY</strong><br>All profile names and images are illustrative preview content. This prototype does not provide real listings, direct messaging, bookings, payments, identity verification or collection of personal data. Account screens are simulated.</div></main></section>
 <section class="dashboard" id="dashboard"><div class="dash-top"><button class="active">⌂ &nbsp;Overview</button><button>⌕ &nbsp;Browse profiles</button><button>▣ &nbsp;My requests</button><button>▤ &nbsp;Accommodation</button><button>⚙ &nbsp;Account</button><span style="margin-left:auto;white-space:nowrap"><button onclick="showPublic()">Sign out</button></span></div><div class="dash-wrap"><div class="welcome"><div><h2>Welcome back, Alex</h2><p>Browse profiles, send booking requests and manage your reservations.</p></div><span class="status">● &nbsp;Demo account</span></div><div class="dash-grid"><div class="box"><h3>Browse profiles</h3><div class="field" style="display:flex;gap:8px;margin-bottom:12px"><select><option>All cities</option><option>Amsterdam</option><option>Rotterdam</option></select><select><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div><div class="mini-grid">
 <div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=75')"></div><b>Sophie</b><small>⌖ Amsterdam</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=75')"></div><b>Elise</b><small>⌖ Rotterdam</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=400&q=75')"></div><b>Nadia</b><small>⌖ Antwerp</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=400&q=75')"></div><b>Maya</b><small>⌖ Brussels</small></div><div class="mini"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=400&q=75')"></div><b>Luna</b><small>⌖ Eindhoven</small></div></div></div><div class="box"><div class="detail"><div class="portrait" style="background-image:url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80')"></div><div><h3>Sophie <span class="verified">✓ Preview</span></h3><div class="location">⌖ Amsterdam, Netherlands</div><div class="category">Women · 18+</div><hr style="border:0;border-top:1px solid #403725"><b>About Sophie</b><p>A sample profile for preview purposes. Profile descriptions and availability are illustrative only.</p></div></div><div class="request">▣ &nbsp;Availability: <strong>Demo information</strong>　◷ Typical duration: By arrangement</div><button class="btn gold wide" onclick="demoRequest()">▣ &nbsp;Request a booking</button><div class="request">ⓘ &nbsp;Requests are not sent. This is a visual demonstration; no contact or booking is created.</div><div class="request" style="margin-top:16px"><b>Your latest request</b><p>Demo request with Sophie　<span class="verified">Sample status</span></p></div></div></div></div></section>
-<footer>SEXYPOINT.EU · Private discovery · Adults only · Preview interface</footer>
+<footer class="site-footer"><div class="footer-brand"><strong>SEXYPOINT.EU</strong><span id="footerCopy">Private discovery · Adults only · Preview interface</span></div><div class="footer-install"><div class="footer-install-copy"><b>TAKE SEXYPOINT WITH YOU</b><span>Install our website on your device for quick, convenient access.</span></div><div class="footer-install-actions"><button class="btn gold" id="installAppBtn" onclick="installApp('android')">↓ &nbsp; Android install</button><button class="btn" onclick="installApp('ios')"> &nbsp; iPhone / iPad</button></div></div><div class="footer-legal">© SexyPoint.eu · 18+ · Preview experience</div></footer>
 <div class="modal" id="installModal"><div class="modal-card"><h3>Install SexyPoint</h3><p id="installHelp">Add SexyPoint to your home screen for quick access.</p><div id="installSteps" style="color:#d8c99e;font-size:13px;line-height:1.8"></div><button class="btn gold" onclick="closeInstallModal()">Got it</button></div></div><div class="modal" id="modal"><div class="modal-card"><h3 id="modalTitle">Welcome back</h3><p id="modalText">This is a non-functional account preview. No account is created.</p><input placeholder="Email address" type="email" disabled><input placeholder="Password" type="password" disabled><button class="btn gold" onclick="closeModal()">Got it</button><button class="btn" onclick="closeModal()">Close</button></div></div>
 <script>
 function filterProfiles(){const c=document.getElementById('city').value,k=document.getElementById('category').value;document.querySelectorAll('.profile').forEach(p=>p.style.display=((c==='All cities'||p.dataset.city===c)&&(k==='All categories'||p.dataset.cat===k))?'':'none')}
@@ -119,7 +132,7 @@ function setLanguage(lang){
  put('.welcome h2',t.welcome);put('.welcome p',t.welcomeSub);put('.status',t.demoAccount);put('.box h3',t.browseTitle);put('.detail h3',t.about);put('.request',t.availability+'　◷ '+t.duration);
  const book=document.querySelector('.wide');if(book)book.innerHTML=t.booking;
  const requests=document.querySelectorAll('.request');if(requests[1])requests[1].textContent=t.requestInfo;if(requests[2])requests[2].querySelector('b').textContent=t.latest;
- put('footer',t.footer);
+ put('footerCopy',t.footer);
 }
 setLanguage(document.getElementById('language').value);
 
@@ -127,15 +140,15 @@ let deferredInstallPrompt=null;
 const installBtn=document.getElementById('installAppBtn');
 function isIosDevice(){return /iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream}
 function closeInstallModal(){document.getElementById('installModal').classList.remove('show')}
-async function installApp(){
+async function installApp(platform){
  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){document.getElementById('installHelp').textContent='SexyPoint is already installed on this device.';document.getElementById('installSteps').innerHTML='You can open it from your home screen.'}
- else if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice&&choice.outcome==='accepted'){installBtn.textContent='✓ App installed'}return}
- else if(isIosDevice()){document.getElementById('installHelp').textContent='Install SexyPoint on your iPhone or iPad:';document.getElementById('installSteps').innerHTML='<ol><li>Open this website in <b>Safari</b>.</li><li>Tap the <b>Share</b> icon.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'}
+ else if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice&&choice.outcome==='accepted'){installBtn.textContent='✓ Installed'}return}
+ else if(platform==='ios'||isIosDevice()){document.getElementById('installHelp').textContent='Install SexyPoint on your iPhone or iPad:';document.getElementById('installSteps').innerHTML='<ol><li>Open this website in <b>Safari</b>.</li><li>Tap the <b>Share</b> icon.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol>'}
  else{document.getElementById('installHelp').textContent='To install SexyPoint:';document.getElementById('installSteps').innerHTML='<ol><li>Open this website in Chrome or another supported browser.</li><li>Open the browser menu (⋮).</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>'}
  document.getElementById('installModal').classList.add('show');
 }
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;installBtn.textContent='↓ Install app'});
-window.addEventListener('appinstalled',()=>{installBtn.textContent='✓ App installed';deferredInstallPrompt=null});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;if(installBtn)installBtn.textContent='↓ Install app'});
+window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent='✓ Installed';deferredInstallPrompt=null});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
 
 </script></body></html>
