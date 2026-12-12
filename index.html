@@ -234,6 +234,37 @@ main{max-width:none!important;margin:0!important;padding:57px 5vw 80px!important
  .profile .portrait{height:150px!important}.profile-info{min-height:57px!important;padding:7px 9px!important}
 }
 
+
+/* Refine homepage headline: two lines with metallic gold finish */
+.hero-copy{width:min(80vw,1000px)!important;max-width:1000px!important}
+.hero-copy h1{
+ width:100%!important;max-width:1000px!important;
+ font-size:clamp(29px,2.75vw,42px)!important;
+ line-height:1.13!important;
+ letter-spacing:0!important;
+ color:#f2cc63!important;
+ background:linear-gradient(180deg,#fff1ad 0%,#f6d66e 18%,#c88c21 48%,#ffe48a 67%,#b77a16 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+ filter:drop-shadow(0 1px 1px rgba(0,0,0,.8)) drop-shadow(0 0 7px rgba(224,169,48,.22))!important;
+}
+.hero-copy h1 .headline-line{
+ display:block!important;white-space:nowrap!important;
+ color:#e4b54a!important;
+ background:linear-gradient(180deg,#fff0a8 0%,#f5d36a 24%,#c58a23 53%,#ffdf7b 74%,#b77a16 100%)!important;
+ -webkit-background-clip:text!important;background-clip:text!important;
+ -webkit-text-fill-color:transparent!important;
+}
+@media(max-width:1050px) and (min-width:701px){
+ .hero-copy{width:82vw!important;max-width:920px!important}
+ .hero-copy h1{font-size:clamp(29px,3.2vw,36px)!important}
+}
+@media(max-width:700px){
+ .hero-copy{width:94%!important}
+ .hero-copy h1{font-size:clamp(22px,5.4vw,30px)!important;line-height:1.15!important}
+ .hero-copy h1 .headline-line{white-space:normal!important}
+}
+
 </style>
 
 </head>
