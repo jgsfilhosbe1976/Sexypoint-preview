@@ -208,6 +208,15 @@ p{text-align:justify;text-justify:inter-word}
  .hero{background-position:center,center,calc(100% - 4vw) center}
 }
 
+
+/* Restore the original close-up portrait treatment: face only, no visible torso */
+@media(min-width:651px){
+ .hero{background-size:100% 100%,100% 100%,auto 205%;background-position:center,center,calc(100% - 8vw) 27%}
+}
+@media(max-width:650px){
+ .hero{background-size:100% 100%,100% 100%,auto 190%;background-position:center,center,calc(100% - 4vw) 25%}
+}
+
 </style>
 
 </head>
