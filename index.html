@@ -331,6 +331,15 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 @media(max-width:1050px) and (min-width:651px){.featured-section #profiles{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:650px){.featured-section #profiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.featured-section #profiles .portrait,.featured-section #profiles .ad-slot-art{height:145px!important}}
 
+
+/* Each page contains exactly 36 profile cards: three gender sections, 12 cards each, six columns by two rows. */
+.featured-section #profiles{display:block!important}
+.featured-section #profiles .gender-group-section{display:block!important;width:100%!important;margin:0 0 16px!important}
+.featured-section #profiles .gender-group-label{display:block!important;width:100%!important;grid-column:auto!important;margin:10px 0 8px!important;padding:8px 2px!important;color:#e5c77e;font:600 16px Georgia,serif;letter-spacing:.7px;border-bottom:1px solid rgba(201,161,78,.45)}
+.featured-section #profiles .gender-group-cards{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important;width:100%!important}
+.featured-section #profiles .gender-group-cards .profile{min-width:0!important}
+@media(max-width:1050px) and (min-width:651px){.featured-section #profiles .gender-group-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:650px){.featured-section #profiles .gender-group-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 </style>
 
 </head>
@@ -536,11 +545,17 @@ function filterProfiles(resetPage=true){
   grid.querySelectorAll(".gender-group-label").forEach(el=>el.remove());
   const page=pages[currentProfilePage-1]||[];
   page.forEach(group=>{
-   const heading=document.createElement("div");
+   const section=document.createElement("section");
+   section.className="gender-group-section";
+   const heading=document.createElement("h3");
    heading.className="gender-group-label";
    heading.textContent=group.gender==="Women"?"Women":group.gender==="Men"?"Men":"Trans";
-   grid.appendChild(heading);
-   group.cards.forEach(card=>{card.style.display="";grid.appendChild(card)});
+   const cardsGrid=document.createElement("div");
+   cardsGrid.className="gender-group-cards";
+   group.cards.forEach(card=>{card.style.display="";cardsGrid.appendChild(card)});
+   section.appendChild(heading);
+   section.appendChild(cardsGrid);
+   grid.appendChild(section);
   });
  }
  renderProfilePagination(pages);
