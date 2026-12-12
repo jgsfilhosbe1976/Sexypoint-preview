@@ -190,6 +190,26 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 <div id="adminPanel" hidden><p>Administrator accounts are restricted and cannot be created through public registration. Access requires an invitation issued by the platform owner.</p><form onsubmit="submitAdminPreview(event)"><label>Administrator email<input type="email" required placeholder="Admin email"></label><label>Password<input type="password" required placeholder="Password"></label><label>Invitation code<input type="password" required placeholder="Private invitation code"></label><button class="btn gold wide" type="submit">Continue to admin access</button></form><p class="demo-warning">Preview only. No administrator account or access is created.</p></div>
 <div id="formFeedback" role="status" aria-live="polite"></div><button class="btn" onclick="closeModal()">Close</button></div></div>
 <script>
+/* Core interaction fallback: keeps the preview usable if a later script fails. */
+(function(){
+ function el(id){return document.getElementById(id)}
+ window.filterProfiles=function(){var c=el('city'),k=el('category');document.querySelectorAll('.profile').forEach(function(p){p.style.display=(!c||c.value==='All cities'||p.dataset.city===c.value)&&(!k||k.value==='All categories'||p.dataset.cat===k.value)?'':'none'})};
+ window.quickCity=function(c){if(el('city'))el('city').value=c;window.filterProfiles();if(el('profiles'))el('profiles').scrollIntoView({behavior:'smooth',block:'center'})};
+ window.quickCategory=function(c){if(el('category'))el('category').value=c;window.filterProfiles();var i=c==='All categories'?0:c==='Women'?1:c==='Men'?2:3;document.querySelectorAll('.listing-tabs button').forEach(function(b,n){b.classList.toggle('active',n===i)});if(el('profiles'))el('profiles').scrollIntoView({behavior:'smooth',block:'center'})};
+ window.openModal=function(type){var reg=type==='register';if(el('registerPanel'))el('registerPanel').hidden=!reg;if(el('adminPanel'))el('adminPanel').hidden=true;if(el('formFeedback'))el('formFeedback').textContent='';if(reg){if(el('modalTitle'))el('modalTitle').textContent='Create your SexyPoint account';if(el('modalText'))el('modalText').textContent='Choose Client or Professional. Administrator access is restricted.';window.selectRegistrationRole('client')}else if(window.updateModalCopy){window.updateModalCopy(type)}if(el('modal'))el('modal').classList.add('show')};
+ window.closeModal=function(){if(el('modal'))el('modal').classList.remove('show')};
+ window.selectRegistrationRole=function(role){document.querySelectorAll('.role-choice').forEach(function(b){b.classList.toggle('active',b.dataset.role===role)});if(el('professionalFields'))el('professionalFields').hidden=role!=='professional';if(el('modalTitle'))el('modalTitle').textContent=role==='professional'?'Professional registration':'Client registration'};
+ window.showSelectedFile=function(input){if(el('fileName'))el('fileName').textContent=input.files&&input.files[0]?input.files[0].name:'Choose a file (JPG, PNG or PDF)'};
+ window.submitRegistration=function(e){e.preventDefault();if(el('formFeedback'))el('formFeedback').textContent='Demo only: your details and selected file have not been sent or saved.'};
+ window.submitAdminPreview=function(e){e.preventDefault();if(el('formFeedback'))el('formFeedback').textContent='Administrator access is not enabled in this preview.'};
+ window.showPublic=function(){if(el('public'))el('public').style.display='block';if(el('dashboard'))el('dashboard').style.display='none';window.scrollTo(0,0)};
+ window.showDashboard=function(){if(el('public'))el('public').style.display='none';if(el('dashboard'))el('dashboard').style.display='block';window.scrollTo(0,0)};
+ window.demoRequest=function(){if(el('modalTitle'))el('modalTitle').textContent='Booking request — preview';if(el('modalText'))el('modalText').textContent='Visual demonstration only. No booking request has been submitted.';if(el('registerPanel'))el('registerPanel').hidden=true;if(el('adminPanel'))el('adminPanel').hidden=true;if(el('modal'))el('modal').classList.add('show')};
+ window.closeInstallModal=function(){if(el('installModal'))el('installModal').classList.remove('show')};
+ window.installApp=async function(platform){var box=el('installModal');if(box)box.classList.add('show');if(window.updateInstallInstructions)window.updateInstallInstructions(platform)};
+})();
+</script>
+<script>
 function filterProfiles(){const c=document.getElementById('city').value,k=document.getElementById('category').value;document.querySelectorAll('.profile').forEach(p=>p.style.display=((c==='All cities'||p.dataset.city===c)&&(k==='All categories'||p.dataset.cat===k))?'':'none')}
 function quickCity(c){document.getElementById('city').value=c;filterProfiles();document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
 function quickCategory(c){document.getElementById('category').value=c;filterProfiles();const idx=c==='All categories'?0:c==='Women'?1:c==='Men'?2:3;document.querySelectorAll('.listing-tabs button').forEach((b,i)=>b.classList.toggle('active',i===idx));document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
