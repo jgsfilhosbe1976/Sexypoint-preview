@@ -134,13 +134,17 @@ app.post('/api/auth/verify-email', asyncRoute(async (req,res) => {
   if (token.length < 32) return res.status(400).json({ error: 'Invalid verification link.' });
   const result = await pool.query('SELECT id,user_id FROM email_verification_tokens WHERE token_hash=$1 AND consumed_at IS NULL AND expires_at>NOW()', [hash(token)]);
   if (!result.rowCount) return res.status(400).json({ error: 'Verification link is invalid or expired.' });
-  const userId = result.rows[0].user_id;
-  await pool.query('BEGIN');
+  const client = await pool.connect();
   try {
-    await pool.query('UPDATE email_verification_tokens SET consumed_at=NOW() WHERE id=$1', [result.rows[0].id]);
-    await pool.query("UPDATE users SET email_verified_at=NOW(),status='pending_verification',updated_at=NOW() WHERE id=$1", [userId]);
-    await pool.query('COMMIT');
-  } catch (e) { await pool.query('ROLLBACK'); throw e; }
+    await client.query('BEGIN');
+    const locked = await client.query('SELECT id,user_id FROM email_verification_tokens WHERE id=$1 AND consumed_at IS NULL AND expires_at>NOW() FOR UPDATE', [result.rows[0].id]);
+    if (!locked.rowCount) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Verification link is invalid or expired.' }); }
+    const userId = locked.rows[0].user_id;
+    await client.query('UPDATE email_verification_tokens SET consumed_at=NOW() WHERE id=$1', [locked.rows[0].id]);
+    await client.query("UPDATE users SET email_verified_at=NOW(),status='pending_verification',updated_at=NOW() WHERE id=$1", [userId]);
+    await client.query('COMMIT');
+  } catch (e) { await client.query('ROLLBACK'); throw e; }
+  finally { client.release(); }
   res.json({ message: 'Email verified. Account is awaiting required age and identity checks.' });
 }));
 
