@@ -153,7 +153,7 @@ footer{border-top:1px solid #40331f;text-align:center;padding:34px 20px;color:#9
 <script>
 function filterProfiles(){const c=document.getElementById('city').value,k=document.getElementById('category').value;document.querySelectorAll('.profile').forEach(p=>p.style.display=((c==='All cities'||p.dataset.city===c)&&(k==='All categories'||p.dataset.cat===k))?'':'none')}
 function quickCity(c){document.getElementById('city').value=c;filterProfiles();document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
-function quickCategory(c){document.getElementById('category').value=c;filterProfiles();document.querySelectorAll('.listing-tabs button').forEach(b=>b.classList.toggle('active',b.textContent.trim()===(c==='All categories'?'All':c)));document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
+function quickCategory(c){document.getElementById('category').value=c;filterProfiles();const idx=c==='All categories'?0:c==='Women'?1:c==='Men'?2:3;document.querySelectorAll('.listing-tabs button').forEach((b,i)=>b.classList.toggle('active',i===idx));document.getElementById('profiles').scrollIntoView({behavior:'smooth',block:'center'})}
 function openModal(type){updateModalCopy(type);document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function showPublic(){document.getElementById('public').style.display='block';document.getElementById('dashboard').style.display='none';window.scrollTo(0,0)}
@@ -187,6 +187,9 @@ function setLanguage(lang){
  document.querySelectorAll('.profile').forEach(el=>{const badge=el.querySelector('.verified');if(badge)badge.textContent='★ '+t.preview;const cat=el.dataset.cat;const age=(el.querySelector('.category')?.textContent.match(/\d+/)||[""])[0];const line=el.querySelector('.category');if(line){const key=cat==="Women"?"womanAge":cat==="Men"?"manAge":"transAge";line.textContent=t[key].replace("{age}",age)}});
  const note=document.querySelector('.note');if(note)note.innerHTML='<strong>'+t.safetyTitle+'</strong><br>'+t.note;
  const db=document.querySelectorAll('.dash-top button');t.dash.forEach((v,i)=>{if(db[i])db[i].textContent=v});
+ const dashSelects=document.querySelectorAll('.dash-grid .field select');if(dashSelects[0]){dashSelects[0].options[0].text=t.allCities}if(dashSelects[1]){dashSelects[1].options[0].text=t.allCategories;dashSelects[1].options[1].text=t.women;dashSelects[1].options[2].text=t.men;dashSelects[1].options[3].text=t.trans}
+ document.querySelectorAll('.mini').forEach((el,i)=>{const small=el.querySelector('small');if(small){const city=small.textContent.replace('⌖ ','');small.textContent='⌖ '+city}});
+
  put('.welcome h2',t.welcome);put('.welcome p',t.welcomeSub);put('.status',t.demoAccount);const boxTitles=document.querySelectorAll('.box h3');if(boxTitles[0])boxTitles[0].textContent=t.dash[1];
  const detail=document.querySelector('.detail');if(detail){const title=detail.querySelector('h3');if(title)title.innerHTML=t.about+' <span class="verified">★ '+t.preview+'</span>';const about=detail.querySelector('b');if(about)about.textContent=t.about;const desc=detail.querySelector('p');if(desc)desc.textContent=t.sampleAbout;const category=detail.querySelector('.category');if(category)category.textContent=t.women+' · 18+'}
  const req=document.querySelectorAll('.request');if(req[0])req[0].innerHTML='▣ &nbsp;'+t.availability+'　◷ '+t.duration;if(req[1])req[1].textContent='ⓘ &nbsp;'+t.requestInfo;if(req[2]){const b=req[2].querySelector('b');if(b)b.textContent=t.latest}
