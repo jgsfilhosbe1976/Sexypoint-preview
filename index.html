@@ -1073,6 +1073,43 @@ main{background:#050504!important}
     border-radius:8px!important;
   }
 }
+
+
+/* Mobile navigation: mirror desktop Home and Safety destinations */
+@media screen and (max-width:900px){
+  body>header>nav{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    align-items:stretch!important;
+  }
+  body>header>nav>a{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:40px!important;
+    padding:8px 10px!important;
+    color:#fff!important;
+    -webkit-text-fill-color:#fff!important;
+    background:#080807!important;
+    border:1px solid #b98d32!important;
+    border-radius:6px!important;
+    font-size:12px!important;
+    font-weight:700!important;
+    line-height:1.2!important;
+    letter-spacing:.3px!important;
+    text-align:center!important;
+    text-decoration:none!important;
+  }
+  body>header>nav>a.nav-how{display:none!important}
+}
+
 </style>
 
 </head>
