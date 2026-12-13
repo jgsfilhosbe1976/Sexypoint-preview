@@ -13,18 +13,6 @@ const PORT = Number(process.env.PORT || 10000);
 const production = process.env.NODE_ENV === 'production';
 const SESSION_SECRET = process.env.SESSION_SECRET;
 const APP_ORIGIN = process.env.APP_ORIGIN;
-const DEMO_MODE = process.env.DEMO_MODE === 'true';
-const demoUsers = [
-  { id:'demo-client-001', email:'cliente.demo@sexypoint.test', full_name:'Alex Morgan (Demo Client)', role:'client', status:'active', email_verified_at:'demo', age_verified_at:'demo', identity_verified_at:'demo' },
-  { id:'demo-pro-001', email:'profissional.demo@sexypoint.test', full_name:'Sophie Laurent (Demo Professional)', role:'professional', status:'active', email_verified_at:'demo', age_verified_at:'demo', identity_verified_at:'demo' }
-];
-const demoProfiles = [
-  { id:'demo-profile-001', display_name:'Sophie Laurent', category:'women', country_code:'BE', city:'Antwerp', description:'Fictional profile for product testing.', status:'published', is_online:true },
-  { id:'demo-profile-002', display_name:'Noah Martin', category:'men', country_code:'NL', city:'Rotterdam', description:'Fictional profile for product testing.', status:'published', is_online:true },
-  { id:'demo-profile-003', display_name:'Alex Rivera', category:'other', country_code:'BE', city:'Brussels', description:'Fictional profile for product testing.', status:'published', is_online:false }
-];
-const demoBookings = [];
-const demoReports = [];
 
 app.disable('x-powered-by');
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
@@ -45,7 +33,7 @@ app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'd
 
 const asyncRoute = fn => (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next);
 const requireConfig = (res) => {
-  if ((!process.env.DATABASE_URL && !DEMO_MODE) || !SESSION_SECRET) {
+  if (!process.env.DATABASE_URL || !SESSION_SECRET) {
     res.status(503).json({ error: 'Platform setup incomplete. Database and session secrets must be configured.' });
     return false;
   }
@@ -65,13 +53,6 @@ const authenticate = asyncRoute(async (req,res,next) => {
   if (!token) return res.status(401).json({ error: 'Authentication required.' });
   try {
     const payload = jwt.verify(token, SESSION_SECRET, { issuer: 'sexypoint-api', audience: 'sexypoint-web' });
-    if (payload.demo && DEMO_MODE) {
-      const user = demoUsers.find(item => item.id === payload.sub && item.role === payload.role);
-      if (!user) return res.status(401).json({ error: 'Demo session is no longer available.' });
-      req.user = user;
-      req.demo = true;
-      return next();
-    }
     if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'Database is not configured.' });
     const result = await pool.query('SELECT id,email,full_name,role,status,email_verified_at,age_verified_at,identity_verified_at FROM users WHERE id=$1', [payload.sub]);
     const user = result.rows[0];
@@ -109,24 +90,8 @@ async function sendVerificationEmail(email, token) {
   if (!response.ok) throw new Error('Email provider rejected the verification message.');
 }
 
-app.get('/health', (req,res) => res.json({ ok: true, service: 'sexypoint-api', mode: DEMO_MODE ? 'demo' : 'production', databaseConfigured: Boolean(process.env.DATABASE_URL), emailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM) }));
-app.get('/api/config', (req,res) => res.json({ demoMode: DEMO_MODE, demoLoginEnabled: DEMO_MODE, registrationEnabled: Boolean(process.env.DATABASE_URL && SESSION_SECRET && process.env.RESEND_API_KEY && process.env.EMAIL_FROM), emailVerificationRequired: true, identityVerificationRequiredForPublishing: true }));
-
-app.post('/api/demo/login', (req,res) => {
-  if (!DEMO_MODE || !SESSION_SECRET) return res.status(404).json({ error: 'Demo access is disabled.' });
-  const email = String(req.body?.email || '').trim().toLowerCase();
-  const password = String(req.body?.password || '');
-  const credentials = {
-    'cliente.demo@sexypoint.test': { password: process.env.DEMO_CLIENT_PASSWORD || 'SP-Cliente-2026!', id:'demo-client-001' },
-    'profissional.demo@sexypoint.test': { password: process.env.DEMO_PRO_PASSWORD || 'SP-Profissional-2026!', id:'demo-pro-001' }
-  };
-  const match = credentials[email];
-  if (!match || password !== match.password) return res.status(401).json({ error: 'Demo email or password is incorrect.' });
-  const user = demoUsers.find(item => item.id === match.id);
-  const token = jwt.sign({ sub:user.id, role:user.role, demo:true }, SESSION_SECRET, { expiresIn:'12h', issuer:'sexypoint-api', audience:'sexypoint-web' });
-  res.cookie('sp_session', token, { ...cookieOptions, maxAge:12*60*60*1000 });
-  res.json({ user:{ id:user.id,email:user.email,fullName:user.full_name,role:user.role }, demo:true, notice:'Fictional test account. No real bookings, payments or identity checks are performed.' });
-});
+app.get('/health', (req,res) => res.json({ ok: true, service: 'sexypoint-api', databaseConfigured: Boolean(process.env.DATABASE_URL), emailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM) }));
+app.get('/api/config', (req,res) => res.json({ registrationEnabled: Boolean(process.env.DATABASE_URL && SESSION_SECRET && process.env.RESEND_API_KEY && process.env.EMAIL_FROM), emailVerificationRequired: true, identityVerificationRequiredForPublishing: true }));
 
 app.post('/api/auth/register', asyncRoute(async (req,res) => {
   if (!requireConfig(res)) return;
@@ -185,7 +150,6 @@ app.post('/api/auth/verify-email', asyncRoute(async (req,res) => {
 }));
 
 app.post('/api/auth/login', asyncRoute(async (req,res) => {
-  if (!process.env.DATABASE_URL && DEMO_MODE) return res.status(400).json({ error: 'Use the dedicated demo access button for fictional test accounts.' });
   if (!requireConfig(res)) return;
   const email = String(req.body?.email || '').trim().toLowerCase();
   const password = String(req.body?.password || '');
@@ -198,10 +162,9 @@ app.post('/api/auth/login', asyncRoute(async (req,res) => {
   res.json({ user: { id:user.id,email:user.email,fullName:user.full_name,role:user.role } });
 }));
 app.post('/api/auth/logout', (req,res) => { res.clearCookie('sp_session', { ...cookieOptions, maxAge: undefined }); res.json({ ok:true }); });
-app.get('/api/auth/me', authenticate, (req,res) => res.json({ user: req.user, demo:Boolean(req.demo) }));
+app.get('/api/auth/me', authenticate, (req,res) => res.json({ user: req.user }));
 
 app.get('/api/profiles', asyncRoute(async (req,res) => {
-  if (DEMO_MODE && !process.env.DATABASE_URL) { const { country='NL', city } = req.query; return res.json({ profiles:demoProfiles.filter(p => p.country_code===String(country).toUpperCase() && (!city || p.city.toLowerCase()===String(city).toLowerCase())) , demo:true }); }
   if (!requireConfig(res)) return;
   const { country='NL', city, category } = req.query;
   const values = [String(country).toUpperCase()];
@@ -221,7 +184,6 @@ app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(
 }));
 app.post('/api/bookings', authenticate, requireRole('client'), asyncRoute(async (req,res) => {
   const { profileId, requestedAt, durationHours, message='' } = req.body || {};
-  if (req.demo) { const profile=demoProfiles.find(p=>p.id===String(profileId)&&p.status==='published'); const when=new Date(requestedAt); if(!profile||Number.isNaN(when.getTime())||when<=new Date()||!Number.isInteger(Number(durationHours))||Number(durationHours)<1||Number(durationHours)>12)return res.status(400).json({error:'Choose a valid demo profile, future date and duration.'}); const booking={id:'demo-booking-'+(demoBookings.length+1),client_id:req.user.id,profile_id:profile.id,display_name:profile.display_name,requested_at:when.toISOString(),duration_hours:Number(durationHours),message:String(message).slice(0,1000),status:'requested',created_at:new Date().toISOString()}; demoBookings.push(booking); return res.status(201).json({booking,demo:true,message:'Demo request created in temporary memory only.'}); }
   if (!req.user.age_verified_at) return res.status(403).json({ error: 'Age verification is required before requesting a booking.' });
   const profile = await pool.query("SELECT id,user_id FROM profiles WHERE id=$1 AND status='published' AND is_online=true", [profileId]);
   if (!profile.rowCount) return res.status(404).json({ error: 'Profile is unavailable.' });
@@ -232,7 +194,6 @@ app.post('/api/bookings', authenticate, requireRole('client'), asyncRoute(async 
   res.status(201).json({ booking: result.rows[0], message: 'Request submitted. It is not confirmed until accepted.' });
 }));
 app.get('/api/bookings', authenticate, asyncRoute(async (req,res) => {
-  if (req.demo) return res.json({ bookings:demoBookings.filter(b=>req.user.role==='professional'||b.client_id===req.user.id), demo:true });
   const result = req.user.role === 'admin'
     ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id ORDER BY b.created_at DESC LIMIT 200')
     : req.user.role === 'professional'
@@ -242,7 +203,6 @@ app.get('/api/bookings', authenticate, asyncRoute(async (req,res) => {
 }));
 app.patch('/api/bookings/:id/status', authenticate, requireRole('professional','admin'), asyncRoute(async (req,res) => {
   const status = req.body?.status;
-  if (req.demo) { const booking=demoBookings.find(b=>b.id===req.params.id); if(!booking)return res.status(404).json({error:'Demo booking not found.'}); if(!['accepted','rejected','cancelled','completed'].includes(status))return res.status(400).json({error:'Invalid status.'}); booking.status=status; return res.json({booking,demo:true}); }
   if (!['accepted','rejected','cancelled','completed'].includes(status)) return res.status(400).json({ error: 'Invalid booking status.' });
   const result = await pool.query("UPDATE booking_requests b SET status=$1,updated_at=NOW() FROM profiles p WHERE b.id=$2 AND b.profile_id=p.id AND ($3='admin' OR p.user_id=$4) RETURNING b.*", [status,req.params.id,req.user.role,req.user.id]);
   if (!result.rowCount) return res.status(404).json({ error: 'Booking not found or not accessible.' });
@@ -250,7 +210,6 @@ app.patch('/api/bookings/:id/status', authenticate, requireRole('professional','
 }));
 app.post('/api/reports', authenticate, asyncRoute(async (req,res) => {
   const { profileId, bookingId, reason, details='' } = req.body || {};
-  if (req.demo) { if(!String(reason||'').trim())return res.status(400).json({error:'A report reason is required.'}); const report={id:'demo-report-'+(demoReports.length+1),profileId,bookingId,reason:String(reason).slice(0,200),details:String(details).slice(0,2000),status:'open'};demoReports.push(report);return res.status(201).json({report,demo:true}); }
   if (!String(reason || '').trim()) return res.status(400).json({ error: 'A report reason is required.' });
   const result = await pool.query('INSERT INTO safety_reports(reporter_id,profile_id,booking_id,reason,details) VALUES($1,$2,$3,$4,$5) RETURNING id,status,created_at', [req.user.id,profileId || null,bookingId || null,String(reason).slice(0,200),String(details).slice(0,2000)]);
   res.status(201).json({ report: result.rows[0] });
