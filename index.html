@@ -1049,12 +1049,12 @@ main{background:#050504!important}
 }
 
 
-/* Final Android-only header spacing and control proportions */
+/* /* Final Android-only header spacing and equal-width controls */
 @media(max-width:650px){
   header>.actions{
-    grid-template-columns:minmax(0,1fr) minmax(0,1.08fr) minmax(0,1.22fr)!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
     grid-template-rows:44px 48px!important;
-    row-gap:14px!important;
+    row-gap:16px!important;
     column-gap:8px!important;
   }
   header>.actions>#language,
@@ -1063,16 +1063,16 @@ main{background:#050504!important}
     height:48px!important;
     min-height:48px!important;
     max-height:48px!important;
-  }
-  header>.actions>#language{
     width:100%!important;
     min-width:0!important;
     max-width:100%!important;
+  }
+  header>.actions>#language{
+    display:block!important;
     padding:0 8px!important;
     border-radius:8px!important;
   }
 }
-
 </style>
 
 </head>
