@@ -349,6 +349,10 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 @media(min-width:651px){.featured-section #profiles{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
 @media(max-width:650px){.featured-section #profiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
  .modal-language{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 34px 12px 0;color:#D4AF37;font-size:12px}.modal-language select,.dash-language-label select{background:#10100e;color:#f2dfa9;border:1px solid #80683c;border-radius:6px;padding:7px 10px}.dash-language-label{display:flex;align-items:center;gap:6px;color:#D4AF37;font-size:11px;white-space:nowrap}.dash-top{flex-wrap:wrap}
+
+/* Final header language control sizing: keep both letters visible (EN, PT, etc.). */
+header .actions select#language.language-picker{width:82px!important;min-width:82px!important;max-width:82px!important;flex:0 0 82px!important;height:44px!important;min-height:44px!important;padding:0 22px 0 10px!important;letter-spacing:.3px!important;font-size:11px!important;line-height:normal!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:visible!important;border-radius:2px!important}
+@media(max-width:700px){header .actions select#language.language-picker{width:76px!important;min-width:76px!important;max-width:76px!important;flex-basis:76px!important;height:40px!important;min-height:40px!important;padding:0 18px 0 8px!important;font-size:11px!important;letter-spacing:.2px!important}}
 </style>
 
 </head>
