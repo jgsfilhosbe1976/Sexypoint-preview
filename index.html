@@ -1703,3 +1703,33 @@ document.addEventListener("DOMContentLoaded",()=>refreshProfilePagination());
 
 
 </body></html>
+
+<style id="mobile-spacing-and-language-final-override">
+/* Correct selectors for the actual #public > .hero / .featured-section structure. */
+@media screen and (max-width:700px){
+  body>#public>.hero>.hero-copy{
+    margin-top:28px!important;
+    margin-bottom:12px!important;
+  }
+  body>#public>.featured-section{
+    margin-top:26px!important;
+  }
+  body>header>.actions>.btn,
+  body>header>.actions>select#language{
+    box-sizing:border-box!important;
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    align-self:stretch!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    border-width:1px!important;
+  }
+  body>header>.actions>select#language{
+    display:block!important;
+    -webkit-appearance:none!important;
+    appearance:none!important;
+    line-height:normal!important;
+  }
+}
+</style>
