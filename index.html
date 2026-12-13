@@ -597,6 +597,36 @@ main{background:#050504!important}
  text-align:center!important;
 }
 
+
+/* Place the search panel below both hero text lines; keep text styling untouched. */
+.hero{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+}
+.hero>.hero-copy{
+ order:1!important;
+ margin:76px auto 28px!important;
+ width:min(900px,calc(100vw - 48px))!important;
+ max-width:900px!important;
+ text-align:center!important;
+}
+.hero>.hero-copy h1,
+.hero>.hero-copy p{
+ text-align:center!important;
+}
+.hero>.hero-copy h1 .headline-line{display:block!important;text-align:center!important}
+.hero>.search-shell{
+ order:2!important;
+ margin:0 auto!important;
+ width:min(780px,calc(100vw - 48px))!important;
+ max-width:780px!important;
+}
+@media(max-width:700px){
+ .hero>.hero-copy{order:1!important;margin:48px auto 22px!important;width:100%!important}
+ .hero>.search-shell{order:2!important;margin:0 auto!important;width:100%!important}
+}
+
 </style>
 
 </head>
