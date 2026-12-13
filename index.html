@@ -1115,6 +1115,33 @@ main{background:#050504!important}
   body>header>nav>a:focus{color:#fff!important;-webkit-text-fill-color:#fff!important}
   body>header>nav>a.nav-how{display:none!important}
 }
+
+
+/* Android: make the language control visually match the two action buttons */
+@media screen and (max-width:650px){
+  header>.actions{
+    grid-template-rows:44px 50px!important;
+    align-items:stretch!important;
+  }
+  header>.actions>#language,
+  header>.actions>.btn:nth-of-type(2),
+  header>.actions>.btn.gold{
+    box-sizing:border-box!important;
+    height:50px!important;
+    min-height:50px!important;
+    max-height:50px!important;
+    align-self:stretch!important;
+    margin:0!important;
+  }
+  header>.actions>#language{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    padding:0 8px!important;
+    line-height:1.15!important;
+    border-width:1px!important;
+  }
+}
 </style>
 
 </head>
