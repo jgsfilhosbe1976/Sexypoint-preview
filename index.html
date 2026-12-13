@@ -1833,3 +1833,46 @@ document.addEventListener("DOMContentLoaded",()=>refreshProfilePagination());
   }
 }
 </style>
+
+
+<style id="android-final-enforced-fix">
+/* Last-in-file Android rules: full-width hero image and equal-height controls. */
+@media screen and (max-width:650px){
+  body>#public>.hero{
+    width:100vw!important;
+    max-width:100vw!important;
+    min-width:100vw!important;
+    box-sizing:border-box!important;
+    background-size:100% 100%!important;
+    background-position:center center!important;
+    background-repeat:no-repeat!important;
+  }
+  body>header>.actions{
+    grid-template-columns: minmax(0,.72fr) minmax(0,1fr) minmax(0,1.18fr)!important;
+    grid-template-rows:44px 58px!important;
+    grid-auto-rows:58px!important;
+    align-items:stretch!important;
+  }
+  body>header>.actions>select#language,
+  body>header>.actions>.btn:nth-of-type(2),
+  body>header>.actions>.btn.gold{
+    display:flex!important;
+    box-sizing:border-box!important;
+    height:58px!important;
+    min-height:58px!important;
+    max-height:58px!important;
+    align-self:stretch!important;
+    margin:0!important;
+    padding-top:0!important;
+    padding-bottom:0!important;
+    border-width:1px!important;
+  }
+  body>header>.actions>select#language{
+    -webkit-appearance:none!important;
+    appearance:none!important;
+    line-height:58px!important;
+    padding-left:8px!important;
+    padding-right:22px!important;
+  }
+}
+</style>
