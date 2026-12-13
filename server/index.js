@@ -283,6 +283,12 @@ app.patch('/api/admin/users/:id/verification', authenticate, requireRole('admin'
   await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'user.verification_reviewed','user',$2,$3)", [req.user.id,req.params.id,JSON.stringify({ageVerified,identityVerified})]);
   res.json({ user: result.rows[0] });
 }));
+
+app.get('/api/admin/reports', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,reporter_id,profile_id,booking_id,reason,details,status,created_at,resolved_at FROM safety_reports ORDER BY created_at DESC LIMIT 300');
+  res.json({ reports: result.rows });
+}));
+
 app.get('/api/admin/overview', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
   const [users,profiles,bookings,reports] = await Promise.all([
     pool.query('SELECT role,status,COUNT(*)::int AS count FROM users GROUP BY role,status'),
