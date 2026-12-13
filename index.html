@@ -1733,3 +1733,38 @@ document.addEventListener("DOMContentLoaded",()=>refreshProfilePagination());
   }
 }
 </style>
+
+<style id="mobile-header-controls-final-fix">
+/* MOBILE ONLY: preserve desktop; add a small gap before the header bottom rule
+   and make the language selector match the Sign in button's full height. */
+@media screen and (max-width:700px){
+  body>header{
+    padding-bottom:10px!important;
+  }
+  body>header>.actions{
+    grid-template-rows:44px 58px!important;
+    grid-auto-rows:58px!important;
+    align-items:stretch!important;
+  }
+  body>header>.actions>select#language,
+  body>header>.actions>.btn:nth-of-type(2),
+  body>header>.actions>.btn.gold{
+    box-sizing:border-box!important;
+    height:58px!important;
+    min-height:58px!important;
+    max-height:58px!important;
+    align-self:stretch!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    padding-top:0!important;
+    padding-bottom:0!important;
+    border-width:1px!important;
+  }
+  body>header>.actions>select#language{
+    display:block!important;
+    line-height:normal!important;
+    -webkit-appearance:none!important;
+    appearance:none!important;
+  }
+}
+</style>
