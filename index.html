@@ -340,6 +340,13 @@ html,body{overflow-y:auto!important;min-height:100%!important}
 .featured-section #profiles .gender-group-cards .profile{min-width:0!important}
 @media(max-width:1050px) and (min-width:651px){.featured-section #profiles .gender-group-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:650px){.featured-section #profiles .gender-group-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
+
+/* Definitive profile grid: headings span all columns; profile cards remain direct grid children. */
+.featured-section #profiles{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:1180px!important;margin:0 auto!important;align-items:stretch!important}
+.featured-section #profiles>.gender-group-label{display:block!important;grid-column:1/-1!important;width:100%!important;margin:10px 0 2px!important;padding:8px 2px!important;color:#D4AF37!important;border-bottom:1px solid rgba(201,161,78,.45)!important}
+.featured-section #profiles>.profile{display:block!important;min-width:0!important;width:auto!important;grid-column:auto!important}
+@media(min-width:651px){.featured-section #profiles{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(max-width:650px){.featured-section #profiles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}}
 </style>
 
 </head>
@@ -545,17 +552,11 @@ function filterProfiles(resetPage=true){
   grid.querySelectorAll(".gender-group-label").forEach(el=>el.remove());
   const page=pages[currentProfilePage-1]||[];
   page.forEach(group=>{
-   const section=document.createElement("section");
-   section.className="gender-group-section";
    const heading=document.createElement("h3");
    heading.className="gender-group-label";
    heading.textContent=group.gender==="Women"?"Women":group.gender==="Men"?"Men":"Trans";
-   const cardsGrid=document.createElement("div");
-   cardsGrid.className="gender-group-cards";
-   group.cards.forEach(card=>{card.style.display="";cardsGrid.appendChild(card)});
-   section.appendChild(heading);
-   section.appendChild(cardsGrid);
-   grid.appendChild(section);
+   grid.appendChild(heading);
+   group.cards.forEach(card=>{card.style.display="";grid.appendChild(card)});
   });
  }
  renderProfilePagination(pages);
