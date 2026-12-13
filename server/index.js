@@ -15,6 +15,7 @@ const SESSION_SECRET = process.env.SESSION_SECRET;
 const APP_ORIGIN = process.env.APP_ORIGIN;
 
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({
   origin(origin, callback) {
