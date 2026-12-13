@@ -1617,4 +1617,59 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 
 
 document.addEventListener("DOMContentLoaded",()=>refreshProfilePagination());
-</script></body></html>
+</script>
+<style id="mobile-layout-final-fix">
+/* Mobile-only final correction: equal header controls and remove excess gap below search. */
+@media (max-width:700px){
+  header .actions{
+    display:flex!important;
+    align-items:stretch!important;
+    gap:7px!important;
+  }
+  header .actions > .language-picker,
+  header .actions > .btn{
+    height:48px!important;
+    min-height:48px!important;
+    max-height:48px!important;
+    align-self:stretch!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    box-sizing:border-box!important;
+    line-height:1!important;
+    border-radius:12px!important;
+    margin:0!important;
+  }
+  header .actions > .language-picker{
+    width:76px!important;
+    min-width:76px!important;
+    max-width:76px!important;
+    flex:0 0 76px!important;
+    padding:0 18px 0 8px!important;
+  }
+  header .actions > .btn{
+    min-width:0!important;
+    padding:0 12px!important;
+    flex:1 1 0!important;
+  }
+  .hero{
+    height:auto!important;
+    min-height:0!important;
+    padding-bottom:8px!important;
+  }
+  .hero>.search-shell{
+    margin-bottom:0!important;
+  }
+  .hero>.popular,
+  .hero>.search-shell>.popular{
+    margin-top:8px!important;
+    margin-bottom:0!important;
+  }
+  main{
+    padding-top:12px!important;
+  }
+  .featured-section{
+    margin-top:0!important;
+  }
+}
+</style></body></html>
