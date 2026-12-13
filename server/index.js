@@ -90,8 +90,64 @@ async function sendVerificationEmail(email, token) {
   if (!response.ok) throw new Error('Email provider rejected the verification message.');
 }
 
+
+async function sendAdminLoginCode(email, code) {
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    const error = new Error('Master email verification is not configured.');
+    error.status = 503;
+    throw error;
+  }
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM,
+      to: [email],
+      subject: 'SexyPoint Master sign-in code',
+      html: '<p>Your SexyPoint Master sign-in code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. If you did not request it, secure your account immediately.</p>'
+    })
+  });
+  if (!response.ok) throw new Error('Email provider rejected the Master sign-in code.');
+}
+
 app.get('/health', (req,res) => res.json({ ok: true, service: 'sexypoint-api', databaseConfigured: Boolean(process.env.DATABASE_URL), emailConfigured: Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM) }));
 app.get('/api/config', (req,res) => res.json({ registrationEnabled: Boolean(process.env.DATABASE_URL && SESSION_SECRET && process.env.RESEND_API_KEY && process.env.EMAIL_FROM), emailVerificationRequired: true, identityVerificationRequiredForPublishing: true }));
+
+
+app.post('/api/auth/admin/request-code', asyncRoute(async (req,res) => {
+  if (!requireConfig(res)) return;
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const password = String(req.body?.password || '');
+  const result = await pool.query("SELECT id,email,password_hash,full_name,role,status,email_verified_at FROM users WHERE email=$1 AND role='admin'", [email]);
+  const user = result.rows[0];
+  if (!user || user.status !== 'active' || !user.email_verified_at || !(await bcrypt.compare(password, user.password_hash))) {
+    return res.status(401).json({ error: 'Invalid Master credentials.' });
+  }
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  await pool.query("DELETE FROM admin_login_codes WHERE user_id=$1 OR expires_at<NOW()", [user.id]);
+  await pool.query("INSERT INTO admin_login_codes(user_id,code_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '10 minutes')", [user.id, hash(code)]);
+  try { await sendAdminLoginCode(user.email, code); }
+  catch (error) {
+    await pool.query("DELETE FROM admin_login_codes WHERE user_id=$1", [user.id]);
+    return res.status(error.status || 502).json({ error: error.message || 'Could not send Master verification code.' });
+  }
+  res.json({ message: 'A one-time Master verification code was sent to the registered email address.' });
+}));
+app.post('/api/auth/admin/verify-code', asyncRoute(async (req,res) => {
+  if (!requireConfig(res)) return;
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  const code = String(req.body?.code || '').trim();
+  if (!/^\d{6}$/.test(code)) return res.status(400).json({ error: 'Enter the six-digit verification code.' });
+  const result = await pool.query(
+    "SELECT u.id,u.email,u.full_name,u.role,u.status,u.email_verified_at,c.id AS code_id FROM users u JOIN admin_login_codes c ON c.user_id=u.id WHERE u.email=$1 AND u.role='admin' AND u.status='active' AND u.email_verified_at IS NOT NULL AND c.code_hash=$2 AND c.expires_at>NOW() ORDER BY c.created_at DESC LIMIT 1",
+    [email, hash(code)]
+  );
+  const user = result.rows[0];
+  if (!user) return res.status(401).json({ error: 'The Master verification code is invalid or expired.' });
+  await pool.query("DELETE FROM admin_login_codes WHERE user_id=$1", [user.id]);
+  res.cookie('sp_session', signSession(user), cookieOptions);
+  res.json({ user: { id:user.id,email:user.email,fullName:user.full_name,role:user.role } });
+}));
 
 app.post('/api/auth/register', asyncRoute(async (req,res) => {
   if (!requireConfig(res)) return;
@@ -155,6 +211,7 @@ app.post('/api/auth/login', asyncRoute(async (req,res) => {
   const password = String(req.body?.password || '');
   const result = await pool.query('SELECT id,email,password_hash,full_name,role,status,email_verified_at FROM users WHERE email=$1', [email]);
   const user = result.rows[0];
+  if (user?.role === 'admin') return res.status(403).json({ error: 'Master accounts must use the separate two-step Master sign-in.' });
   if (!user || !(await bcrypt.compare(password, user.password_hash))) return res.status(401).json({ error: 'Email or password is incorrect.' });
   if (!user.email_verified_at) return res.status(403).json({ error: 'Verify your email address before signing in.' });
   if (user.status === 'suspended' || user.status === 'closed') return res.status(403).json({ error: 'This account is unavailable.' });
@@ -226,6 +283,12 @@ app.patch('/api/admin/users/:id/verification', authenticate, requireRole('admin'
   await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'user.verification_reviewed','user',$2,$3)", [req.user.id,req.params.id,JSON.stringify({ageVerified,identityVerified})]);
   res.json({ user: result.rows[0] });
 }));
+
+app.get('/api/admin/reports', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,reporter_id,profile_id,booking_id,reason,details,status,created_at,resolved_at FROM safety_reports ORDER BY created_at DESC LIMIT 300');
+  res.json({ reports: result.rows });
+}));
+
 app.get('/api/admin/overview', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
   const [users,profiles,bookings,reports] = await Promise.all([
     pool.query('SELECT role,status,COUNT(*)::int AS count FROM users GROUP BY role,status'),

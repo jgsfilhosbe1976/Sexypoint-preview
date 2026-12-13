@@ -88,3 +88,13 @@ CREATE TABLE IF NOT EXISTS audit_events (
 
 ALTER TABLE users ALTER COLUMN date_of_birth DROP NOT NULL;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS professional_details JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+
+CREATE TABLE IF NOT EXISTS admin_login_codes (
+  id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS admin_login_codes_user_idx ON admin_login_codes(user_id, expires_at);
