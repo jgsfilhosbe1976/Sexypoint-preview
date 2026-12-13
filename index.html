@@ -558,6 +558,29 @@ main{background:#050504!important}
  .hero>.hero-copy{margin:80px 0 0!important}
 }
 
+
+/* Center the search panel and hero message on the page, preserving their vertical order. */
+.hero>.search-shell{
+ margin-left:auto!important;
+ margin-right:auto!important;
+}
+.hero>.hero-copy{
+ margin-left:auto!important;
+ margin-right:auto!important;
+ text-align:center!important;
+}
+.hero>.hero-copy h1,
+.hero>.hero-copy p{
+ width:100%!important;
+ text-align:center!important;
+}
+.hero>.hero-copy h1 .headline-line{display:block!important;text-align:center!important}
+@media(max-width:700px){
+ .hero>.search-shell{margin-left:auto!important;margin-right:auto!important}
+ .hero>.hero-copy{margin-left:auto!important;margin-right:auto!important;text-align:center!important}
+ .hero>.hero-copy h1,.hero>.hero-copy p{text-align:center!important}
+}
+
 </style>
 
 </head>
