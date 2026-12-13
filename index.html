@@ -706,6 +706,18 @@ main{background:#050504!important}
   background-repeat:no-repeat!important;
  }
 }
+
+/* MOBILE HOTFIX — restore full viewport width and compact language selector */
+@media screen and (max-width:700px){
+ html,body{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;overflow-x:hidden!important}
+ header,.hero,main,footer,.site-footer{width:100%!important;max-width:100%!important;min-width:0!important}
+ .hero{box-sizing:border-box!important}
+ .hero>.search-shell{width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important}
+ .hero>.hero-copy{width:100%!important;max-width:none!important;min-width:0!important}
+ header .actions select#language.language-picker,
+ header .actions>.language-picker,
+ .actions select#language{border-radius:6px!important}
+}
 </style>
 
 </head>
