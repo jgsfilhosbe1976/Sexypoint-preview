@@ -738,6 +738,52 @@ main{background:#050504!important}
  header .actions>.btn{flex:0 1 auto!important;min-width:0!important;padding:8px 7px!important;font-size:9px!important;letter-spacing:0!important}
  header .actions>.language-picker{flex:0 0 58px!important;width:58px!important;min-width:58px!important}
 }
+
+/* ANDROID PREVIEW — final viewport and header alignment correction */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+body{min-width:0}
+header,.hero,.search-shell,main,.site-footer{width:100%;max-width:100%;min-width:0}
+header{box-sizing:border-box}
+.hero{min-width:0}
+.search-shell{box-sizing:border-box}
+.search-panel,.search-field,.popular,main>*{min-width:0;max-width:100%}
+@media(max-width:850px){
+  header{
+    height:auto!important;min-height:0!important;
+    padding:12px 14px!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    align-items:center!important;justify-content:stretch!important;
+    gap:10px!important;overflow:hidden!important;
+  }
+  header>.logo{justify-self:center;max-width:100%;font-size:clamp(25px,7vw,34px)!important}
+  header>.logo .logo-mark{width:38px!important;height:48px!important}
+  header>nav{display:none!important}
+  header>.actions{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:44px 44px!important;
+    gap:8px!important;width:100%!important;min-width:0!important;
+    align-items:stretch!important;justify-content:stretch!important;
+  }
+  header>.actions>.btn,
+  header>.actions>.language-picker{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:44px!important;min-height:44px!important;max-height:44px!important;
+    margin:0!important;padding:5px 7px!important;box-sizing:border-box!important;
+    white-space:normal!important;text-align:center!important;
+    line-height:1.15!important;font-size:clamp(9px,2.7vw,12px)!important;
+    letter-spacing:0!important;border-radius:12px!important;
+  }
+  header>.actions>.language-picker{display:block!important;padding:0 8px!important}
+  .hero{width:100%!important;max-width:100%!important;min-width:0!important}
+  .search-shell{width:calc(100% - 24px)!important;max-width:none!important;margin-left:12px!important;margin-right:12px!important}
+  main{padding-left:13px!important;padding-right:13px!important}
+}
+@media(min-width:651px) and (max-width:850px){
+  header>.logo{justify-self:start}
+  header>.actions{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:44px!important}
+}
 </style>
 
 </head>
