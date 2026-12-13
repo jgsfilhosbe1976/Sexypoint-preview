@@ -880,6 +880,55 @@ main{background:#050504!important}
   header>.actions>select#language,
   .actions select#language{border-radius:7px!important}
 }
+
+/* MOBILE ONLY — prevent header controls from overlapping on narrow Android screens.
+   Desktop header layout is intentionally unchanged. */
+@media(max-width:700px){
+  header{
+    height:auto!important;min-height:0!important;
+    padding:9px 14px 12px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:center!important;
+    gap:10px!important;overflow:visible!important;
+  }
+  header>.logo{width:100%!important;align-self:center!important;justify-content:center!important}
+  header>.actions{
+    width:100%!important;min-width:0!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,.82fr) minmax(0,1.15fr)!important;
+    grid-template-rows:auto auto!important;
+    gap:7px!important;align-items:stretch!important;
+  }
+  header>.actions>.btn:first-child{
+    grid-column:1/-1!important;grid-row:1!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+    padding:7px 8px!important;white-space:normal!important;line-height:1.15!important;
+  }
+  header>.actions>#language{
+    grid-column:1!important;grid-row:2!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    height:42px!important;min-height:42px!important;flex:none!important;
+    padding:0 6px!important;
+  }
+  header>.actions>.btn:nth-of-type(2){
+    grid-column:2!important;grid-row:2!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+    padding:7px 5px!important;white-space:normal!important;
+  }
+  header>.actions>.btn.gold{
+    grid-column:3!important;grid-row:2!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+    padding:7px 5px!important;white-space:normal!important;
+  }
+  header>.actions>.btn{
+    font-size:clamp(9px,2.7vw,11px)!important;
+    letter-spacing:0!important;border-radius:8px!important;line-height:1.15!important;
+  }
+}
+
 </style>
 
 </head>
