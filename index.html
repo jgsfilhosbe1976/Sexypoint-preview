@@ -1689,6 +1689,16 @@ document.addEventListener("DOMContentLoaded",()=>refreshProfilePagination());
     margin-top:0!important;
   }
 }
+
+/* Mobile spacing correction: restore breathing room without changing controls or desktop. */
+@media screen and (max-width:700px){
+  body>header{
+    margin-bottom:28px!important;
+  }
+  body>#public>main>.featured-section{
+    margin-top:30px!important;
+  }
+}
 </style>
 
 
