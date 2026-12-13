@@ -894,6 +894,7 @@ function filterProfiles(resetPage=true){
  }
  renderProfilePagination(pages);
 }
+window.filterProfiles=filterProfiles;
 function refreshProfilePagination(){filterProfiles(true)}
 function showProfilePage(page){currentProfilePage=page;filterProfiles(false);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
 function quickCity(city){const el=document.getElementById("city");if(el)el.value=city;filterProfiles(true);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
