@@ -469,6 +469,95 @@ main{background:#050504!important}
  .hero>.hero-copy p{font-size:11px!important}
 }
 
+
+/* Restore the compact hero search layout shown in the approved reference screenshot. */
+.hero>.search-shell{
+ display:block!important;
+ width:min(780px,calc(100vw - 120px))!important;
+ max-width:780px!important;
+ box-sizing:border-box!important;
+ margin:0 0 0 5.7vw!important;
+ padding:13px 15px!important;
+ background:rgba(7,13,27,.88)!important;
+ border:1px solid #b99654!important;
+ border-radius:17px!important;
+ box-shadow:0 8px 22px rgba(0,0,0,.2)!important;
+}
+.hero>.search-shell>.search-heading{display:none!important}
+.hero>.search-shell>.search-panel{
+ display:grid!important;
+ width:100%!important;
+ max-width:100%!important;
+ height:auto!important;
+ min-height:0!important;
+ box-sizing:border-box!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(170px,205px)!important;
+ align-items:end!important;
+ gap:12px!important;
+ margin:0!important;
+ padding:0!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+.hero .search-field{
+ min-width:0!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ padding:7px 9px!important;
+ border:0!important;
+ background:transparent!important;
+}
+.hero .search-field label{min-width:0!important;gap:7px!important;margin:0 0 5px!important}
+.hero .search-field label b{font-size:13px!important;letter-spacing:.8px!important}
+.hero .search-field label small{display:none!important}
+.hero .search-field .field-icon{width:24px!important;height:24px!important;font-size:14px!important}
+.hero .search-field select{
+ display:block!important;
+ width:100%!important;
+ min-width:0!important;
+ height:38px!important;
+ min-height:38px!important;
+ box-sizing:border-box!important;
+ padding:6px 10px!important;
+ font-size:13px!important;
+ border-radius:10px!important;
+}
+.hero .search-submit{
+ display:flex!important;
+ width:100%!important;
+ min-width:0!important;
+ height:48px!important;
+ min-height:48px!important;
+ box-sizing:border-box!important;
+ align-self:end!important;
+ flex-direction:row!important;
+ justify-content:center!important;
+ gap:7px!important;
+ padding:7px 9px!important;
+ white-space:nowrap!important;
+ border-radius:11px!important;
+}
+.hero .search-submit b{font-size:12px!important;letter-spacing:.8px!important}
+.hero .search-submit small{display:none!important}
+.hero>.hero-copy{margin-top:100px!important}
+@media(max-width:1050px){
+ .hero>.search-shell{width:min(760px,calc(100vw - 80px))!important;max-width:760px!important}
+ .hero>.search-shell>.search-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(155px,180px)!important;gap:8px!important}
+ .hero .search-field label b{font-size:12px!important}
+ .hero .search-submit b{font-size:11px!important}
+ .hero>.hero-copy{margin-top:92px!important}
+}
+@media(max-width:700px){
+ .hero>.search-shell{width:100%!important;max-width:none!important;margin:0!important;padding:11px!important}
+ .hero>.search-shell>.search-panel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px!important}
+ .hero .search-field{padding:5px!important}
+ .hero .search-field label b{font-size:10px!important}
+ .hero .search-field select{height:35px!important;min-height:35px!important;font-size:11px!important}
+ .hero .search-submit{grid-column:1/-1!important;height:40px!important;min-height:40px!important;width:100%!important}
+ .hero>.hero-copy{margin:80px 0 0!important}
+}
+
 </style>
 
 </head>
