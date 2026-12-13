@@ -681,6 +681,45 @@ main{background:#050504!important}
 .nav-how{display:none}.nav-how.show-when-authenticated{display:inline}
 #safetyModal{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.86);backdrop-filter:blur(7px);padding:20px;align-items:center;justify-content:center}#safetyModal.show{display:flex}#safetyModal .safety-card{position:relative;width:min(920px,100%);max-height:90vh;overflow:auto;background:radial-gradient(ellipse at top right,rgba(168,121,36,.18),transparent 42%),linear-gradient(145deg,#111827,#080a10);border:1px solid #D9AD55;border-radius:20px;padding:clamp(24px,4vw,48px);box-shadow:0 24px 90px #000}#safetyModal .safety-close{position:absolute;right:18px;top:15px;border:1px solid #B99B60;background:#111;color:#f5e6c4;border-radius:50%;width:42px;height:42px;font-size:25px;cursor:pointer}#safetyModal .safety-kicker{color:#F5D27A;font-size:12px;letter-spacing:3px;font-weight:800}#safetyModal h2{font:700 clamp(30px,5vw,46px)/1.1 Georgia,serif;color:#F5D27A;margin:14px 52px 12px 0}#safetyModal .safety-lead{font-size:16px;line-height:1.7;color:#f2eee5;max-width:760px}#safetyModal .safety-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0}#safetyModal .safety-item{background:#ffffff0b;border:1px solid #F5D27A4a;border-radius:12px;padding:18px}#safetyModal .safety-item b{display:block;color:#F5D27A;font-size:16px;margin-bottom:8px}#safetyModal .safety-item p{color:#d2d0cb;font-size:13px;line-height:1.65;margin:0}#safetyModal .safety-note{border-left:3px solid #F5D27A;padding:12px 16px;background:#F5D27A14;color:#e8e1d2;font-size:13px;line-height:1.65}#safetyModal .safety-ok{display:block;margin:24px auto 0;min-width:190px;padding:13px 28px;background:linear-gradient(110deg,#E7BF65,#FFE39A);border:0;border-radius:8px;color:#17120a;font-weight:800;cursor:pointer}@media(max-width:620px){#safetyModal{padding:10px}#safetyModal .safety-card{padding:25px 18px;max-height:94vh}#safetyModal .safety-grid{grid-template-columns:1fr;gap:10px}}
 .footer-legal{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.admin-entry{display:inline-block;color:#F5D27A;text-decoration:underline;text-underline-offset:3px;font-size:10px;letter-spacing:1px;cursor:pointer}.admin-entry:hover{color:#FFE39A}#adminPage{display:none;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);padding:24px;overflow:auto}#adminPage.show{display:grid;place-items:center}#adminPage .admin-card{position:relative;width:min(560px,100%);background:#10100e;border:1px solid #F5D27A;border-radius:12px;padding:32px;box-shadow:0 24px 80px #000}#adminPage h2{color:#F5D27A;font:32px Georgia;margin:0 0 12px}#adminPage p{color:#d0c8b8;font-size:13px;line-height:1.6}#adminPage label{display:block;color:#F5D27A;font-size:12px;margin:14px 0}#adminPage input{display:block;width:100%;padding:12px;margin-top:6px;background:#090909;color:#fff;border:1px solid #6b5936;border-radius:5px}#adminPage .admin-close{position:absolute;right:14px;top:12px;background:none;border:0;color:#F5D27A;font-size:26px;cursor:pointer}
+
+/* Android header alignment: consistent control height and responsive widths */
+@media(max-width:900px){
+  header{height:74px;padding:0 16px;gap:12px}
+  header nav{display:none}
+  header .logo{flex:0 0 auto;gap:7px;font-size:25px}
+  header .logo-mark{width:34px;height:46px}
+  header .actions{display:flex;flex:1 1 auto;min-width:0;gap:7px;justify-content:flex-end}
+  header .actions>.btn,
+  header .actions>#language{
+    box-sizing:border-box;height:46px;min-height:46px;max-height:46px;
+    margin:0;display:inline-flex;align-items:center;justify-content:center;
+    padding:0 10px;font-size:9px;line-height:1.15;letter-spacing:.25px;
+    border-radius:8px;white-space:normal;text-align:center;min-width:0;
+  }
+  header .actions>.btn:first-of-type{display:inline-flex;flex:1.35 1 0}
+  header .actions>#language{display:block;flex:0 0 62px;width:62px;min-width:62px;padding:0 6px}
+  header .actions>.btn:nth-of-type(2){display:inline-flex;flex:0 0 78px;width:78px}
+  header .actions>.btn.gold{display:inline-flex;flex:0 0 112px;width:112px}
+}
+@media(max-width:650px){
+  header{
+    height:auto;min-height:104px;padding:10px 12px 12px;
+    display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:9px;
+  }
+  header .logo{width:100%;justify-content:center;font-size:24px}
+  header .logo-mark{width:29px;height:39px}
+  header .actions{width:100%;flex:0 0 100%;display:flex;justify-content:stretch;gap:6px}
+  header .actions>.btn,
+  header .actions>#language{
+    height:46px;min-height:46px;max-height:46px;
+    padding:0 5px;font-size:8.5px;letter-spacing:0;
+  }
+  header .actions>.btn:first-of-type{flex:1.55 1 0;width:auto}
+  header .actions>#language{flex:0 0 54px;width:54px;min-width:54px}
+  header .actions>.btn:nth-of-type(2){flex:0.8 1 0;width:auto}
+  header .actions>.btn.gold{flex:1.15 1 0;width:auto}
+}
+
 </style>
 
 </head>
