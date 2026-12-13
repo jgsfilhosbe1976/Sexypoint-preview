@@ -1176,24 +1176,23 @@ main{background:#050504!important}
   }
 }
 
-/* MOBILE ALIGNMENT FIX — identical top/bottom edges for language, sign-in and create controls.
-   Scoped to phone widths only; desktop styles are not changed. */
+/* MOBILE ALIGNMENT FIX — language selector uses the exact same control height as the action buttons.
+   Phone-only scope; desktop layout and styles remain unchanged. */
 @media screen and (max-width:650px){
   body>header>.actions{
-    grid-template-rows:44px 48px!important;
+    grid-template-rows:44px 58px!important;
     align-items:stretch!important;
-    grid-auto-rows:48px!important;
+    grid-auto-rows:58px!important;
   }
   body>header>.actions>#language,
   body>header>.actions>select#language,
   body>header>.actions>.btn:nth-of-type(2),
   body>header>.actions>.btn.gold{
-    display:flex!important;
     box-sizing:border-box!important;
     align-self:stretch!important;
-    height:48px!important;
-    min-height:48px!important;
-    max-height:48px!important;
+    height:58px!important;
+    min-height:58px!important;
+    max-height:58px!important;
     margin:0!important;
     padding-top:0!important;
     padding-bottom:0!important;
