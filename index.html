@@ -356,6 +356,26 @@ header .actions select#language.language-picker{width:82px!important;min-width:8
 
 /* Android install button: white label only; preserve existing button styling. */
 #installAppBtn{color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important}
+
+/* Hero layout: swap the discovery filters and headline positions as requested. */
+.hero{flex-direction:column!important;align-items:flex-start!important;min-height:590px!important;height:590px!important;padding:58px 0 40px!important}
+.hero>.search-shell{width:min(860px,calc(100vw - 100px))!important;max-width:860px!important;margin:0 0 0 5.7vw!important;position:relative!important;left:auto!important;top:auto!important}
+.hero>.hero-copy{width:min(860px,calc(100vw - 100px))!important;max-width:860px!important;margin:118px 0 0 5.7vw!important}
+.hero>.hero-copy h1{margin:0 0 14px!important}
+@media(max-width:1050px){
+ .hero{height:590px!important;min-height:590px!important;padding-top:48px!important}
+ .hero>.search-shell{margin-left:5.7vw!important}
+ .hero>.hero-copy{margin-top:110px!important;margin-left:5.7vw!important}
+}
+@media(max-width:700px){
+ .hero{height:auto!important;min-height:600px!important;padding:28px 14px 42px!important;gap:0!important}
+ .hero>.search-shell{width:100%!important;max-width:none!important;margin:0!important}
+ .hero>.search-panel{width:100%!important}
+ .hero>.hero-copy{width:100%!important;max-width:none!important;margin:90px 0 0!important}
+ .hero>.hero-copy h1{font-size:clamp(22px,5.4vw,30px)!important;line-height:1.15!important;margin-bottom:12px!important}
+ .hero>.hero-copy h1 .headline-line{white-space:normal!important}
+ .hero>.hero-copy p{font-size:12px!important;line-height:1.4!important}
+}
 </style>
 
 </head>
@@ -364,7 +384,7 @@ header .actions select#language.language-picker{width:82px!important;min-width:8
 <svg class="logo-mark" viewBox="0 0 64 76" aria-hidden="true"><path d="M31 5c-10 0-17 8-17 20 0 7 3 12 7 16-2 7-7 11-11 16-4 5-5 10-5 16h54c0-7-2-12-6-17-4-5-9-9-11-15 4-5 6-10 6-17C48 13 41 5 31 5Z" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 29c-4 4-7 10-8 17m37-18c4 5 7 11 8 18M22 39c1 10-2 18-7 25m29-25c-1 10 2 18 7 25M24 13c4-5 11-7 17-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
 <span class="logo-word"><span>Sexy</span><b>Point</b><small>.eu</small></span></a><nav><a href="#" onclick="showPublic();return false">Home</a><a href="#how">How it works</a><a href="#safety">Safety</a></nav><div class="actions"><button class="btn" onclick="demoLogin('client')">Client preview</button><select id="language" class="language-picker" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option><option value="de">DE</option></select><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
-<div class="hero"><div class="hero-copy"><h1><span class="headline-line">EXPLORE PRIVATE PROFILES</span><span class="headline-line">TAILORED TO YOUR PLEASURE.</span></h1><p>EXCLUSIVE PROFILES FOR ADULTS AGED 18 AND OVER.</p></div></div>
+<div class="hero">
 <div class="search-shell">
 <div class="search-heading"><div><span class="search-eyebrow">PERSONALIZE YOUR DISCOVERY</span><h2>Find the right profile</h2><p>Choose your destination and the category you are interested in.</p></div><span class="search-18">18+ <i>PRIVATE & DISCREET</i></span></div>
 <div class="search-panel">
@@ -372,7 +392,8 @@ header .actions select#language.language-picker{width:82px!important;min-width:8
 <div class="field search-field"><label><span class="field-icon">♙</span><span><b>PROFILE CATEGORY</b><small>Choose a category</small></span></label><select id="category"><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div>
 <button class="btn gold search-submit" onclick="filterProfiles()"><span>⌕</span><b>EXPLORE PROFILES</b><small>View available previews</small></button>
 </div>
-
+</div>
+<div class="hero-copy"><h1><span class="headline-line">EXPLORE PRIVATE PROFILES</span><span class="headline-line">TAILORED TO YOUR PLEASURE.</span></h1><p>EXCLUSIVE PROFILES FOR ADULTS AGED 18 AND OVER.</p></div>
 </div>
 
 <main>
