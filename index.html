@@ -1721,7 +1721,7 @@ async function loadPublicProfiles(){
 
 }
 async function loadDashboardData(){try{const data=await accountApi("/api/auth/me");currentAccountUser=data.user;window.currentAccountRole=data.user.role;const w=document.getElementById("accountWelcome");if(w)w.textContent="Welcome, "+(data.user.full_name||"member");const st=document.getElementById("accountStatus");if(st)st.textContent=data.user.status==="active"?"Active account":"Verification pending";const intro=document.getElementById("accountIntro");if(intro)intro.textContent=data.user.role==="professional"?"Manage your listing and booking requests.":"Browse published profiles and manage your booking requests.";const activity=document.getElementById("accountActivity");if(activity)activity.textContent=data.user.email_verified_at?"Your email address is verified.":"Please verify your email address to activate account access.";const overview=document.getElementById("accountOverview");if(overview)overview.textContent="Account type: "+data.user.role+". Account status: "+data.user.status+".";const pro=document.getElementById("professionalProfileBox");if(pro)pro.hidden=data.user.role!=="professional";const client=document.getElementById("clientBookingBox");if(client)client.hidden=data.user.role!=="client";await Promise.all([loadAccountProfiles(),loadAccountBookings()]);renderAccountDetails()}catch(error){const box=document.getElementById("accountOverview");if(box)box.textContent=error.message}}
-async function loadAccountProfiles(){const target=document.getElementById("accountProfiles");if(!target)return;target.textContent="Loading profiles…";try{accountProfiles=await fetchPublishedProfiles();target.innerHTML=accountProfiles.length?accountProfiles.map(profileCardMarkup).join(""):'<p class="account-muted">No published profiles are currently available.</p>';const select=document.getElementById("bookingProfileSelect");if(select)select.innerHTML='<option value="">Select a profile</option>'+accountProfiles.map(p=>'<option value="'+escapeAccountText(p.id)+'">'+escapeAccountText(p.display_name)+' · '+escapeAccountText(p.city)+'</option>').join("");applyProfileCardLabels(currentLanguage||'en');applySupplementaryTranslations(currentLanguage||'en')}catch(error){target.textContent=error.message}}
+async function loadAccountProfiles(){const target=document.getElementById("accountProfiles");if(!target)return;target.textContent="Loading profiles…";try{accountProfiles=await fetchPublishedProfiles();target.innerHTML=accountProfiles.length?accountProfiles.map(profileCardMarkup).join(""):'<p class="account-muted">No published profiles are currently available.</p>';const select=document.getElementById("bookingProfileSelect");if(select)select.innerHTML='<option value="">Select a profile</option>'+accountProfiles.map(p=>'<option value="'+escapeAccountText(p.id)+'">'+escapeAccountText(p.display_name)+' · '+escapeAccountText(p.city)+'</option>').join("");applySupplementaryTranslations(currentLanguage||'en')}catch(error){target.textContent=error.message}}
 async function loadAccountBookings(){const target=document.getElementById("accountBookings");if(!target)return;target.textContent="Loading booking requests…";try{const data=await accountApi("/api/bookings");if(!data.bookings?.length){target.textContent="No booking requests have been received or sent yet.";return}target.innerHTML=data.bookings.map(b=>{const name=escapeAccountText(b.display_name||"Profile"),date=escapeAccountText(new Date(b.requested_at).toLocaleString()),status=escapeAccountText(b.status),controls=currentAccountUser?.role==="professional"&&b.status==="requested"?'<button class="btn" onclick="updateBookingStatus('+Number(b.id)+',\'accepted\')">Accept</button> <button class="btn" onclick="updateBookingStatus('+Number(b.id)+',\'rejected\')">Decline</button>':"";return '<div class="request"><strong>'+name+'</strong><p>'+date+' · '+Number(b.duration_hours)+' hour(s) · '+status+'</p>'+controls+'</div>'}).join("")}catch(error){target.textContent=error.message}}
 function renderAccountDetails(){
  const target=document.getElementById("accountDetails");
@@ -1766,6 +1766,20 @@ function setLanguageCore(lang){
  const tabs=document.querySelectorAll('.listing-tabs button');[t.all,t.women,t.men,t.trans].forEach((v,i)=>{if(tabs[i])tabs[i].textContent=v});
  put('.profile-directory-label',({en:'PUBLISHED PROFILES · 18+',nl:'GEPUBLICEERDE PROFIELEN · 18+',fr:'PROFILS PUBLIÉS · 18+',pt:'PERFIS PUBLICADOS · 18+',es:'PERFILES PUBLICADOS · 18+',de:'VERÖFFENTLICHTE PROFILE · 18+'})[lang]||'PUBLISHED PROFILES · 18+');
  document.querySelectorAll('.profile:not(.ad-slot) .verified').forEach(el=>{el.textContent=({en:'18+ · Verified listing',nl:'18+ · Geverifieerd profiel',fr:'18+ · Profil vérifié',pt:'18+ · Perfil verificado',es:'18+ · Perfil verificado',de:'18+ · Verifiziertes Profil'})[lang]||'18+ · Verified listing'});
+ // Profile cards follow only the site's global language selector.
+ const profileAgeLabels={en:'Age',nl:'Leeftijd',fr:'Âge',pt:'Idade',es:'Edad',de:'Alter'};
+ document.querySelectorAll('.profile:not(.ad-slot) .profile-age').forEach(el=>{
+  const value=el.querySelector('strong');
+  if(value)el.firstChild.textContent=profileAgeLabels[lang]+': ';
+ });
+ const profileCategoryLabels={en:{women:'Women',men:'Men',trans:'Trans'},nl:{women:'Vrouwen',men:'Mannen',trans:'Trans'},fr:{women:'Femmes',men:'Hommes',trans:'Trans'},pt:{women:'Mulheres',men:'Homens',trans:'Trans'},es:{women:'Mujeres',men:'Hombres',trans:'Trans'},de:{women:'Frauen',men:'Männer',trans:'Trans'}};
+ document.querySelectorAll('.profile:not(.ad-slot) .category').forEach(el=>{
+  const raw=String(el.dataset.sourceCategory||el.textContent||'').trim().toLowerCase();
+  if(!el.dataset.sourceCategory)el.dataset.sourceCategory=raw;
+  const key=raw.replace(/[^a-z]/g,'');
+  const category=key==='women'||key==='woman'||key==='vrouw'||key==='vrouwen'||key==='femme'||key==='femmes'||key==='mulher'||key==='mulheres'||key==='mujer'||key==='mujeres'||key==='frau'||key==='frauen'?'women':key==='men'||key==='man'||key==='mann'||key==='mannen'||key==='homme'||key==='hommes'||key==='homem'||key==='homens'||key==='hombre'||key==='hombres'?'men':key==='trans'?'trans':null;
+  if(category)el.textContent=profileCategoryLabels[lang][category];
+ });
  // Profile-card labels are translated only by the site's global language button.
  const profileAgeLabels={en:'Age',nl:'Leeftijd',fr:'Âge',pt:'Idade',es:'Edad',de:'Alter'};
  document.querySelectorAll('.profile:not(.ad-slot) .profile-age').forEach(el=>{
@@ -1937,7 +1951,7 @@ function applySupplementaryTranslations(lang){
 }
 function setLanguage(lang){
  const supported=['en','nl','fr','pt','es','de'].includes(lang)?lang:'en';
- setLanguageCore(supported);applyExtendedTranslations(supported);applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);applyProfileCardLabels(supported);
+ setLanguageCore(supported);applyExtendedTranslations(supported);applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
  try{localStorage.setItem('sp_language',supported)}catch(e){}
  const selector=document.getElementById('language');if(selector)selector.value=supported;
  const dashboardSelector=document.getElementById('dashboardLanguage');if(dashboardSelector)dashboardSelector.value=supported;
