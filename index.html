@@ -1851,16 +1851,16 @@ function applySupplementaryTranslations(lang){
   document.querySelectorAll('.profile:not(.ad-slot) .verified').forEach(el=>el.textContent=ui.verified);
   document.querySelectorAll('.profile:not(.ad-slot) .profile-subtitle,.profile:not(.ad-slot) .profile-description').forEach(el=>{if(/Fictional demo profile/i.test(el.textContent))el.textContent=ui.demo});
   put('#accountIntro',ui.account);put('#accountWelcome',ui.welcome);
-  put('#account-panel-overview .box:first-child h3',ui.overview);put('#accountOverview',ui.loadingAccount);
-  put('#account-panel-overview .box:nth-child(2) h3',ui.activity);put('#accountActivity',ui.loadingActivity);
-  put('#account-panel-profiles .box h3',ui.profiles);put('#account-panel-profiles .account-muted',ui.database);put('#accountProfiles',ui.loadingProfiles);
+  put('#account-panel-overview .box:first-child h3',ui.overview);
+  put('#account-panel-overview .box:nth-child(2) h3',ui.activity);
+  put('#account-panel-profiles .box h3',ui.profiles);put('#account-panel-profiles .account-muted',ui.database);
   put('#professionalProfileBox h3',ui.manage);
   const pro=document.querySelector('#professionalProfileForm');if(pro){const labels=pro.querySelectorAll('.form-grid label');if(labels[0])labels[0].childNodes[0].textContent=ui.publicName+' ';if(labels[3])labels[3].childNodes[0].textContent=ui.country+' ';if(labels[4])labels[4].childNodes[0].textContent=ui.city+' ';const desc=pro.querySelector('textarea');if(desc&&desc.previousSibling)desc.previousSibling.textContent=ui.description}
   put('.professional-apps-intro',ui.proApps);
   const apps=document.querySelectorAll('.professional-app-actions button');if(apps[0])apps[0].textContent=ui.android;if(apps[1])apps[1].textContent=ui.ios;
   put('#clientBookingBox h3',ui.booking);put('#account-panel-requests .box h3',t.bookingRequests);put('#account-panel-account .box h3',t.accountInfo);
   put('#installModal h3',ui.installTitle);put('#installHelp',ui.installIntro);put('#installModal .btn',ui.gotIt);
-  put('#modalTitle',ui.createTitle);put('#modalText',ui.chooseRole);
+  if(document.querySelector('#signinPanel')?.hidden!==false){put('#modalTitle',ui.createTitle);put('#modalText',ui.chooseRole)}
   const sign=document.querySelector('#signinForm button[type="submit"]');if(sign)sign.textContent=ui.secureSign;
   const signNote=document.querySelector('#signinPanel .form-notice');if(signNote)signNote.textContent=ui.signNote;
   const reg=document.querySelector('#registrationForm');
