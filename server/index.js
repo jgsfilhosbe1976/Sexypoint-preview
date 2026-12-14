@@ -213,11 +213,31 @@ app.post('/api/auth/login', asyncRoute(async (req,res) => {
   const password = String(req.body?.password || '');
   const result = await pool.query('SELECT id,email,password_hash,full_name,role,status,email_verified_at FROM users WHERE email=$1', [email]);
   const user = result.rows[0];
-  if (user?.role === 'admin') return res.status(403).json({ error: 'Master accounts must use the separate two-step Master sign-in.' });
-  if (!user || !(await bcrypt.compare(password, user.password_hash))) return res.status(401).json({ error: 'Email or password is incorrect.' });
+  if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+    return res.status(401).json({ error: 'Email or password is incorrect.' });
+  }
   if (!user.email_verified_at) return res.status(403).json({ error: 'Verify your email address before signing in.' });
-  if (user.status === 'suspended' || user.status === 'closed') return res.status(403).json({ error: 'This account is unavailable.' });
+  if (user.role === 'admin') {
+    if (user.status !== 'active') return res.status(403).json({ error: 'This administrator account is unavailable.' });
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+    await pool.query("DELETE FROM admin_login_codes WHERE user_id=$1 OR expires_at<NOW()", [user.id]);
+    await pool.query("INSERT INTO admin_login_codes(user_id,code_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL '10 minutes')", [user.id, hash(code)]);
+    try { await sendAdminLoginCode(user.email, code); }
+    catch (error) {
+      await pool.query("DELETE FROM admin_login_codes WHERE user_id=$1", [user.id]);
+      return res.status(error.status || 502).json({ error: error.message || 'Could not send the administrator verification code.' });
+    }
+    return res.status(202).json({
+      requiresAdminCode: true,
+      role: 'admin',
+      email: user.email,
+      message: 'A six-digit administrator verification code was sent to your registered email address.'
+    });
+  }
+  if (!['client','professional'].includes(user.role)) return res.status(403).json({ error: 'This account type is not permitted to sign in here.' });
+  if (!['active','pending_verification'].includes(user.status)) return res.status(403).json({ error: 'This account is unavailable.' });
   res.cookie('sp_session', signSession(user), cookieOptions);
+  res.set('Cache-Control', 'no-store');
   res.json({ user: { id:user.id,email:user.email,fullName:user.full_name,role:user.role } });
 }));
 app.post('/api/auth/logout', (req,res) => { res.clearCookie('sp_session', { ...cookieOptions, maxAge: undefined }); res.json({ ok:true }); });
