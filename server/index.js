@@ -158,6 +158,7 @@ app.post('/api/auth/register', asyncRoute(async (req,res) => {
   if (typeof password !== 'string' || password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return res.status(400).json({ error: 'Password must be at least 12 characters and include letters and numbers.' });
   if (!String(fullName || '').trim() || !adult(dateOfBirth)) return res.status(400).json({ error: 'A valid full name and date of birth confirming age 18+ are required.' });
   if (!['client','professional'].includes(role)) return res.status(400).json({ error: 'Invalid account type.' });
+  if (role === 'professional' && !['blonde','brunette','black'].includes(String(professionalDetails.appearance || ''))) return res.status(400).json({ error: 'Choose a professional appearance.' });
   if (!['NL','BE'].includes(String(countryCode || '').toUpperCase())) return res.status(400).json({ error: 'Registration is currently limited to the Netherlands and Belgium.' });
   if (!String(city || '').trim()) return res.status(400).json({ error: 'City is required.' });
   if (!Array.isArray(consents) || !['terms-v1','privacy-v1','safety-v1'].every(x => consents.includes(x))) return res.status(400).json({ error: 'Required terms and privacy consents must be accepted.' });
@@ -167,7 +168,7 @@ app.post('/api/auth/register', asyncRoute(async (req,res) => {
     await client.query('BEGIN');
     const inserted = await client.query(
       'INSERT INTO users(email,password_hash,full_name,date_of_birth,phone,country_code,city,professional_details,role,status) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id,email',
-      [normalizedEmail, await bcrypt.hash(password, 12), String(fullName).trim(), dateOfBirth, String(phone).trim(), String(countryCode).toUpperCase(), String(city).trim(), role === 'professional' ? JSON.stringify({ displayName:String(professionalDetails.displayName || '').slice(0,100), category:String(professionalDetails.category || '').slice(0,30), businessNumber:String(professionalDetails.businessNumber || '').slice(0,80), profileCity:String(professionalDetails.profileCity || '').slice(0,100) }) : '{}', role, 'pending_email']
+      [normalizedEmail, await bcrypt.hash(password, 12), String(fullName).trim(), dateOfBirth, String(phone).trim(), String(countryCode).toUpperCase(), String(city).trim(), role === 'professional' ? JSON.stringify({ displayName:String(professionalDetails.displayName || '').slice(0,100), category:String(professionalDetails.category || '').slice(0,30), appearance:String(professionalDetails.appearance || ''), businessNumber:String(professionalDetails.businessNumber || '').slice(0,80), profileCity:String(professionalDetails.profileCity || '').slice(0,100) }) : '{}', role, 'pending_email']
     );
     const user = inserted.rows[0];
     await client.query('INSERT INTO email_verification_tokens(user_id,token_hash,expires_at) VALUES($1,$2,NOW()+INTERVAL \'30 minutes\')', [user.id, hash(token)]);
@@ -228,20 +229,32 @@ app.get('/api/professional/app-access', authenticate, requireRole('professional'
 
 app.get('/api/profiles', asyncRoute(async (req,res) => {
   if (!requireConfig(res)) return;
-  const { country='NL', city, category } = req.query;
+  const { country='NL', city, category, appearance } = req.query;
   const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page, 10) || 1));
   const limit = Math.max(1, Math.min(72, Number.parseInt(req.query.limit, 10) || 72));
   const countryCode = String(country).toUpperCase();
   if (!['NL','BE'].includes(countryCode)) return res.status(400).json({ error:'Unsupported country.' });
   if (category && !['women','men','trans','other'].includes(String(category).toLowerCase())) return res.status(400).json({ error:'Unsupported profile category.' });
+  if (appearance && !['blonde','brunette','black'].includes(String(appearance).toLowerCase())) return res.status(400).json({ error:'Unsupported appearance.' });
   const values = [countryCode];
   let where = "p.status='published' AND u.status='active' AND u.age_verified_at IS NOT NULL AND u.identity_verified_at IS NOT NULL AND p.country_code=$1";
-  if (city) { values.push(String(city)); where += ' AND p.city=
+  if (city) { values.push(String(city)); where += ' AND p.city=$' + values.length; }
+  if (category) { values.push(String(category).toLowerCase()); where += ' AND p.category=$' + values.length; }
+  if (appearance) { values.push(String(appearance).toLowerCase()); where += ' AND p.appearance=$' + values.length; }
+  const count = await pool.query('SELECT COUNT(*)::int AS total FROM profiles p JOIN users u ON u.id=p.user_id WHERE ' + where, values);
+  const total = count.rows[0]?.total || 0;
+  const pageValues = [...values, limit, (page-1)*limit];
+  const result = await pool.query(
+    'SELECT p.id,p.display_name,p.category,p.country_code,p.city,p.description,p.appearance,p.is_online,p.created_at FROM profiles p JOIN users u ON u.id=p.user_id WHERE ' + where + ' ORDER BY p.created_at DESC LIMIT $' + (pageValues.length-1) + ' OFFSET $' + pageValues.length,
+    pageValues
+  );
+  res.json({ profiles:result.rows, total, page, totalPages:Math.ceil(total/limit) });
+}));
 app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(async (req,res) => {
-  const { displayName, category, countryCode, city, description='' } = req.body || {};
+  const { displayName, category, appearance, countryCode, city, description='' } = req.body || {};
   if (!req.user.age_verified_at || !req.user.identity_verified_at) return res.status(403).json({ error: 'Complete independent age and identity verification before creating a publishable profile.' });
-  if (!String(displayName || '').trim() || !['women','men','trans','other'].includes(category) || !['NL','BE'].includes(String(countryCode).toUpperCase()) || !String(city || '').trim()) return res.status(400).json({ error: 'Profile details are incomplete or invalid.' });
-  const result = await pool.query("INSERT INTO profiles(user_id,display_name,category,country_code,city,description,status) VALUES($1,$2,$3,$4,$5,$6,'pending_review') ON CONFLICT(user_id) DO UPDATE SET display_name=EXCLUDED.display_name,category=EXCLUDED.category,country_code=EXCLUDED.country_code,city=EXCLUDED.city,description=EXCLUDED.description,status='pending_review',updated_at=NOW() RETURNING *", [req.user.id,String(displayName).trim(),category,String(countryCode).toUpperCase(),String(city).trim(),String(description).slice(0,3000)]);
+  if (!String(displayName || '').trim() || !['women','men','trans','other'].includes(category) || !['blonde','brunette','black'].includes(appearance) || !['NL','BE'].includes(String(countryCode).toUpperCase()) || !String(city || '').trim()) return res.status(400).json({ error: 'Profile details, including appearance, are incomplete or invalid.' });
+  const result = await pool.query("INSERT INTO profiles(user_id,display_name,category,appearance,country_code,city,description,status) VALUES($1,$2,$3,$4,$5,$6,$7,'pending_review') ON CONFLICT(user_id) DO UPDATE SET display_name=EXCLUDED.display_name,category=EXCLUDED.category,appearance=EXCLUDED.appearance,country_code=EXCLUDED.country_code,city=EXCLUDED.city,description=EXCLUDED.description,status='pending_review',updated_at=NOW() RETURNING *", [req.user.id,String(displayName).trim(),category,appearance,String(countryCode).toUpperCase(),String(city).trim(),String(description).slice(0,3000)]);
   await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.submitted','profile',$2)", [req.user.id,result.rows[0].id]);
   res.status(201).json({ profile: result.rows[0] });
 }));
