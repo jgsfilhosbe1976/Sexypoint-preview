@@ -1780,20 +1780,6 @@ function setLanguageCore(lang){
   const category=key==='women'||key==='woman'||key==='vrouw'||key==='vrouwen'||key==='femme'||key==='femmes'||key==='mulher'||key==='mulheres'||key==='mujer'||key==='mujeres'||key==='frau'||key==='frauen'?'women':key==='men'||key==='man'||key==='mann'||key==='mannen'||key==='homme'||key==='hommes'||key==='homem'||key==='homens'||key==='hombre'||key==='hombres'?'men':key==='trans'?'trans':null;
   if(category)el.textContent=profileCategoryLabels[lang][category];
  });
- // Profile-card labels are translated only by the site's global language button.
- const profileAgeLabels={en:'Age',nl:'Leeftijd',fr:'Âge',pt:'Idade',es:'Edad',de:'Alter'};
- document.querySelectorAll('.profile:not(.ad-slot) .profile-age').forEach(el=>{
-  const value=el.querySelector('strong');
-  if(value)el.firstChild.textContent=profileAgeLabels[lang]+': ';
- });
- const profileCategoryLabels={en:{women:'Women',men:'Men',trans:'Trans'},nl:{women:'Vrouwen',men:'Mannen',trans:'Trans'},fr:{women:'Femmes',men:'Hommes',trans:'Trans'},pt:{women:'Mulheres',men:'Homens',trans:'Trans'},es:{women:'Mujeres',men:'Hombres',trans:'Trans'},de:{women:'Frauen',men:'Männer',trans:'Trans'}};
- document.querySelectorAll('.profile:not(.ad-slot) .category').forEach(el=>{
-  const raw=String(el.dataset.sourceCategory||el.textContent||'').trim().toLowerCase();
-  if(!el.dataset.sourceCategory)el.dataset.sourceCategory=raw;
-  const key=raw.replace(/[^a-z]/g,'');
-  const category=key==='women'||key==='woman'||key==='vrouw'||key==='vrouwen'||key==='femme'||key==='femmes'||key==='mulher'||key==='mulheres'||key==='mujer'||key==='mujeres'||key==='frau'||key==='frauen'?'women':key==='men'||key==='man'||key==='mann'||key==='mannen'||key==='homme'||key==='hommes'||key==='homem'||key==='homens'||key==='hombre'||key==='hombres'?'men':key==='trans'?'trans':null;
-  if(category)el.textContent=profileCategoryLabels[lang][category];
- });
  const adCopy={en:['AVAILABLE SLOT','Available','for advertising','Reserve this space','18+ · ADVERTISING SPACE'],nl:['BESCHIKBARE PLEK','Beschikbaar','voor advertenties','Reserveer deze plek','18+ · ADVERTENTIERUIMTE'],fr:['EMPLACEMENT DISPONIBLE','Disponible','pour publicité','Réservez cet espace','18+ · ESPACE PUBLICITAIRE'],es:['ESPACIO DISPONIBLE','Disponible','para publicidad','Reserve este espacio','18+ · ESPACIO PUBLICITARIO'],pt:['ESPAÇO DISPONÍVEL','Disponível','para divulgação','Reserve este espaço','18+ · ESPAÇO PUBLICITÁRIO'],de:['PLATZ VERFÜGBAR','Verfügbar','für Werbung','Diesen Platz reservieren','18+ · WERBEFLÄCHE']}[lang]||['AVAILABLE SLOT','Available','for advertising','Reserve this space','18+ · ADVERTISING SPACE'];document.querySelectorAll('.profile.ad-slot').forEach(el=>{const v=el.querySelector('.verified'),n=el.querySelector('.profile-name'),l=el.querySelector('.location'),c=el.querySelector('.category'),k=el.querySelector('.ad-slot-kicker');if(v)v.textContent=adCopy[0];if(n)n.textContent=adCopy[1];if(l)l.textContent=adCopy[2];if(c)c.textContent=adCopy[3];if(k)k.textContent=adCopy[4]});
   const note=document.querySelector('.note');if(note)note.innerHTML='<strong>'+t.safetyTitle+'</strong><br>'+t.note;
  const db=document.querySelectorAll('.dash-top button');t.dash.forEach((v,i)=>{if(db[i])db[i].textContent=v});
