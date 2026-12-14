@@ -23,7 +23,7 @@ main{max-width:1440px;margin:0 auto;padding:78px clamp(20px,5vw,70px) 90px}.sect
 footer{border-top:1px solid #A98D55;text-align:center;padding:34px 20px;color:#9a907f;font-size:10px;letter-spacing:2px}
 .dashboard{display:none;min-height:calc(100vh - 86px);background:#090908}.dash-top{height:64px;border-bottom:1px solid #A98D55;display:flex;align-items:center;gap:28px;padding:0 28px;color:#c9c1b4;overflow:auto;font-size:11px;letter-spacing:1px}.dash-top button{white-space:nowrap;background:none;border:0;color:inherit;padding:22px 5px;cursor:pointer}.dash-top button.active{color:#F5D27A;border-bottom:2px solid var(--gold)}.dash-wrap{max-width:1380px;margin:auto;padding:42px 28px}.welcome{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.welcome h2{text-align:left;font-size:34px}.welcome p{color:var(--muted);margin:4px 0}.status{border:1px solid #316d49;color:#8ce0aa;padding:8px 12px;border-radius:2px;font-size:12px}.dash-grid{display:grid;grid-template-columns:minmax(330px,.9fr) 1.1fr;gap:18px}.box{background:#11100e;border:1px solid #A98D55;border-radius:3px;padding:22px}.box h3{margin:0 0 13px;font:24px Georgia;color:#F5D27A}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mini{border:1px solid #3b3429;border-radius:2px;overflow:hidden;background:#1a1a1a;cursor:pointer}.mini .portrait{height:170px}.mini b{display:block;padding:7px 8px 0}.mini small{display:block;color:#b8aa8a;padding:0 8px 8px}.detail{display:grid;grid-template-columns:145px 1fr;gap:14px}.detail .portrait{height:190px;border-radius:2px}.detail h3{font-size:24px;margin:0}.detail p{color:#bdb5a8;font-size:12px}.request{margin-top:12px;padding:15px;border:1px solid #A98D55;border-radius:2px;color:#c9c1b4;font-size:12px}.request strong{color:#F5D27A}.wide{width:100%;margin-top:14px}.account-menu{display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:#c9b88c;color:#000000;display:grid;place-items:center;font-weight:800}
 .modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;place-items:center;padding:18px}.modal.show{display:grid}.modal-card{width:min(410px,100%);background:#11100e;border:1px solid #C2A66B;border-radius:3px;padding:30px}.modal-card h3{font:30px Georgia;color:#F5D27A;margin:0 0 8px}.modal-card p{color:#bdb5a8;font-size:13px}.modal-card input{width:100%;padding:12px;margin:7px 0;background:#0d0d0d;border:1px solid #484036;border-radius:2px;color:white}.modal-card .btn{width:100%;margin-top:8px}
-@media(max-width:1000px){mnerght:260px}}
+
 /* Mobile language selector: keep the native control visible and tappable. */
 #language{position:relative;z-index:30;flex:0 0 58px;width:58px;min-width:58px;height:40px;display:block;pointer-events:auto;touch-action:manipulation;cursor:pointer}
 @media(max-width:650px){
@@ -149,7 +149,7 @@ footer{border-top:1px solid #A98D55;text-align:center;padding:34px 20px;color:#9
 .actions .btn:first-of-type{display:inline-flex!important;align-items:center}
 @media(max-width:650px){.actions .btn:first-of-type{display:inline-flex!important}.actions .btn:nth-of-type(2){display:inline-flex!important}.actions .btn{padding:9px 7px!important;font-size:8px!important}}
 .account-panel[hidden]{display:none!important}.account-muted{color:#bdb5a8;font-size:12px}.account-panel .box{margin-bottom:18px}.account-panel .mini{width:100%;text-align:left;color:#F5D27A;font:inherit;cursor:pointer}.account-panel .mini:hover{border-color:#E4C477}.account-panel input,.account-panel select{width:100%;padding:12px;background:#0d0d0b;border:1px solid #50432e;color:#f5efe2;border-radius:3px;margin-top:6px}
-@media(max-width:650px){.dash-top{gap:10px}.dash-top butt}
+@media(max-width:650px){.dash-top{gap:10px}}
 
 
 /* SEXYPOINT — approved desktop homepage composition */
@@ -701,7 +701,7 @@ main{background:#050504!important}
 }
 
 /* MOBILE HOTFIX — restore full viewport width and compact language selector */
-@media screen and (max-width:700px){en!important}
+@media screen and (max-width:700px){
  header,.hero,main,footer,.site-footer{width:100%!important;max-width:100%!important;min-width:0!important}
  .hero{box-sizing:border-box!important}
  .hero>.search-shell{width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important}
@@ -713,25 +713,6 @@ main{background:#050504!important}
 
 /* ANDROID RESPONSIVE REPAIR — scoped to phone widths; desktop rules remain untouched */
 @media (max-width: 650px) {
-rde
-   hex 1ms:-content: center;
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    height: 42px;
-    min-height: 42px;
-    max-height: 42px;
-    margin: 0;
-    padding: 4px 5px;
-    border-radius: 7px;
-    font-size: clamp(8px, 2.35vw, 10px);
-    line-height: 1.15;
-    letter-spacing: 0;
-    text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
   header > .actions > #language {
     display: block;
     padding: 0 5px;
@@ -812,7 +793,7 @@ rde
 
 
 /* MOBILE FINAL OVERRIDE — must remain after all earlier responsive rules */
-@media screen and (max-width:650px){00%,}
+
 
 /* MOBILE ONLY — prevent header controls from overlapping on narrow Android screens.
    Desktop header layout is intentionally unchanged. */
@@ -864,11 +845,6 @@ rde
 
 
 /* DEFINITIVE PHONE HEADER LAYOUT — isolated from desktop */
-@media screen and (max-width:900px){
-  body>header{
-    box-sizing:border-box!important;
-    display:flex!antcen
-  bodd-rd}
 
 
 /* /* Final Android-only header spacing and equal-width controls */
@@ -1303,6 +1279,21 @@ rde
  html body>header>.actions>button[onclick*="signin"]{order:3!important}
  html body>header>.actions>button[onclick*="register"]{order:4!important}
 }
+
+/* DESKTOP HEADER — authoritative layout, scoped away from phone/tablet widths. */
+@media screen and (min-width:1051px){
+ body>header{height:82px!important;min-height:82px!important;padding:0 clamp(22px,5.5vw,86px)!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:space-between!important;gap:24px!important}
+ body>header>.logo{flex:0 0 auto!important}
+ body>header>nav{flex:0 1 auto!important;min-width:0!important}
+ body>header>.actions{display:flex!important;flex:0 0 auto!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;width:auto!important;min-width:0!important;margin:8px 0 0 auto!important;padding:0!important;transform:none!important}
+ body>header>.actions>.language-globe{display:inline-flex!important;flex:0 0 22px!important;width:22px!important;min-width:22px!important;height:40px!important;align-items:center!important;justify-content:center!important;margin:0!important}
+ body>header>.actions>.language-globe svg{display:block!important;width:20px!important;height:20px!important}
+ body>header>.actions>#language{display:block!important;flex:0 0 82px!important;width:82px!important;min-width:82px!important;max-width:82px!important;height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0 20px 0 10px!important;box-sizing:border-box!important;border-radius:6px!important;font-size:12px!important;line-height:40px!important}
+ body>header>.actions>button[onclick*="signin"],body>header>.actions>button[onclick*="register"]{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;height:40px!important;min-height:40px!important;max-height:40px!important;margin:0!important;padding:0 18px!important;box-sizing:border-box!important;border-radius:6px!important;font-size:12px!important;line-height:1!important;letter-spacing:.2px!important;white-space:nowrap!important}
+ body>header>.actions>button[onclick*="signin"]{min-width:122px!important}
+ body>header>.actions>button[onclick*="register"]{min-width:158px!important}
+}
+
 </style>
 </head>
 <body>
