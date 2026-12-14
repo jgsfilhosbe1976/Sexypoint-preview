@@ -2075,13 +2075,31 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
     if(home)home.textContent=names[0];
     if(safety)safety.textContent=names[1];
   }
+  function applyRegistrationModal(key){
+    var copy={
+      en:{client:"Client registration",professional:"Professional registration",intro:"Choose Client or Professional. Email verification and age checks are required."},
+      nl:{client:"Klantregistratie",professional:"Registratie professional",intro:"Kies Klant of Professional. E-mailverificatie en leeftijdscontrole zijn verplicht."},
+      fr:{client:"Inscription client",professional:"Inscription professionnelle",intro:"Choisissez Client ou Professionnelle. La vérification de l’e-mail et de l’âge est obligatoire."},
+      pt:{client:"Registo de cliente",professional:"Registo profissional",intro:"Escolha Cliente ou Profissional. A verificação do e-mail e da idade é obrigatória."},
+      es:{client:"Registro de cliente",professional:"Registro profesional",intro:"Elija Cliente o Profesional. Se requieren la verificación del correo electrónico y la comprobación de edad."},
+      de:{client:"Kundenregistrierung",professional:"Registrierung für Anbieter",intro:"Wähle Kunde oder Anbieter. Eine E-Mail-Verifizierung und Altersprüfung sind erforderlich."}
+    };
+    var t=copy[key]||copy.en;
+    var register=document.getElementById("registerPanel");
+    if(!register||register.hidden)return;
+    var pro=document.querySelector('[data-role="professional"].active');
+    var title=document.getElementById("modalTitle");
+    var description=document.getElementById("modalText");
+    if(title)title.textContent=pro?t.professional:t.client;
+    if(description)description.textContent=t.intro;
+  }
   function applyAll(value){
     var key=langCode(value);
     try{if(typeof window.setLanguageCore==="function")window.setLanguageCore(key)}catch(error){console.error("Base translation failed:",error)}
     ["applyExtendedTranslations","applySupplementaryTranslations"].forEach(function(fn){
       try{if(typeof window[fn]==="function")window[fn](key)}catch(error){console.error(fn+" failed:",error)}
     });
-    applyQuickLinks(key);applyAppearanceTranslations(key);applySafetyTranslations(key);
+    applyQuickLinks(key);applyAppearanceTranslations(key);applySafetyTranslations(key);applyRegistrationModal(key);
     try{localStorage.setItem("sp_language",key)}catch(error){}
     var selector=document.getElementById("language");
     if(selector&&selector.value!==key)selector.value=key;
@@ -2103,6 +2121,7 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
       var activeLanguage=langCode((document.getElementById("language")||{}).value||localStorage.getItem("sp_language")||"en");
       applyAll(activeLanguage);
       try{if(typeof window.selectRegistrationRole==="function")window.selectRegistrationRole("client")}catch(error){console.error(error)}
+      applyRegistrationModal(activeLanguage);
     }else{
       try{if(typeof window.updateModalCopy==="function")window.updateModalCopy("signin")}catch(error){console.error(error)}
       if(!document.getElementById("modalTitle").textContent)put("modalTitle","Sign in");
