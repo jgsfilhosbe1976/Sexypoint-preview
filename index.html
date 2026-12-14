@@ -974,6 +974,44 @@ header{box-sizing:border-box}
   }
 }
 
+/* FINAL MOBILE HEADER ALIGNMENT — desktop is not affected. */
+@media(max-width:650px){
+  header{
+    height:auto!important; min-height:0!important;
+    padding:12px 15px 22px!important;
+    display:flex!important; flex-direction:column!important;
+    align-items:stretch!important; justify-content:flex-start!important;
+    gap:9px!important; overflow:visible!important;
+  }
+  header>.logo{align-self:center!important}
+  header>nav{display:flex!important; justify-content:center!important; gap:30px!important}
+  header>.actions{
+    width:100%!important; display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:40px 40px!important;
+    grid-template-areas:"signin signin" "language create"!important;
+    gap:8px!important; align-items:stretch!important;
+  }
+  header>.actions>#language{
+    grid-area:language!important; display:flex!important;
+    box-sizing:border-box!important; width:100%!important;
+    min-width:0!important; max-width:100%!important;
+    height:40px!important; min-height:40px!important; max-height:40px!important;
+    margin:0!important; padding:0 12px!important;
+    justify-self:stretch!important; align-items:center!important;
+  }
+  header>.actions>button:first-of-type{grid-area:signin!important}
+  header>.actions>button:last-of-type{grid-area:create!important}
+  header>.actions>button,
+  header>.actions>.language-picker{
+    box-sizing:border-box!important; display:flex!important;
+    align-items:center!important; justify-content:center!important;
+    width:100%!important; min-width:0!important; max-width:100%!important;
+    height:40px!important; min-height:40px!important; max-height:40px!important;
+    margin:0!important; padding:0 12px!important;
+    line-height:1!important; border-radius:10px!important;
+  }
+}
 </style>
 
 </head>
