@@ -1981,7 +1981,7 @@ async function installApp(platform){
 const savedLang=localStorage.getItem('sp_language');if(savedLang&&document.getElementById('language')){document.getElementById('language').value=savedLang;setLanguage(savedLang)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;});
 window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent=(translations[currentLanguage]||translations.en).android;deferredInstallPrompt=null});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=25',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=26',{updateViaCache:'none'}).catch(()=>{}))}
 
 
 
@@ -2005,121 +2005,177 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 </style>
 
 
-<script id="android-mobile-global-translation-guard">
-/* Android-only hard fix: translate the visible Home/Safety controls, the complete
-   Safety dialog, and every public Appearance filter label on every language change. */
+
+
+
+
+
+
+
+<style id="android-mobile-interaction-repair">
+@media screen and (max-width:700px){
+  html.android-device body>header{
+    position:sticky!important;top:0!important;z-index:9999!important;
+    pointer-events:auto!important;isolation:isolate!important;
+  }
+  html.android-device body>header>.actions,
+  html.android-device body>header>.actions>#headerSignIn,
+  html.android-device body>header>.actions>#headerCreateAccount{
+    pointer-events:auto!important;touch-action:manipulation!important;
+  }
+  html.android-device body>#modal{
+    position:fixed!important;inset:0!important;z-index:10000!important;
+    pointer-events:auto!important;
+  }
+  html.android-device body>#modal .modal-card,
+  html.android-device body>#modal button,
+  html.android-device body>#modal input,
+  html.android-device body>#modal select{
+    pointer-events:auto!important;
+  }
+}
+</style>
+<script id="android-mobile-interaction-repair-js">
 (function(){
-  var supported=["en","nl","fr","pt","es","de"];
-  var copy={
-    en:{home:"Home",safety:"Safety",appearance:"APPEARANCE",hint:"Choose an appearance",all:"All appearances",options:["Blonde","Brunette","Redhead","Black","Asian"]},
-    nl:{home:"Home",safety:"Veiligheid",appearance:"UITERLIJK",hint:"Kies een uiterlijk",all:"Alle uiterlijken",options:["Blond","Brunet","Roodharig","Zwart","Aziatisch"]},
-    fr:{home:"Accueil",safety:"Sécurité",appearance:"APPARENCE",hint:"Choisissez une apparence",all:"Toutes les apparences",options:["Blonde","Brune","Rousse","Noire","Asiatique"]},
-    pt:{home:"Início",safety:"Segurança",appearance:"APARÊNCIA",hint:"Escolha uma aparência",all:"Todas as aparências",options:["Loira","Morena","Ruiva","Negra","Asiática"]},
-    es:{home:"Inicio",safety:"Seguridad",appearance:"APARIENCIA",hint:"Elija una apariencia",all:"Todas las apariencias",options:["Rubia","Morena","Pelirroja","Negra","Asiática"]},
-    de:{home:"Startseite",safety:"Sicherheit",appearance:"AUSSEHEN",hint:"Erscheinungsbild auswählen",all:"Alle Erscheinungsbilder",options:["Blond","Brünett","Rothaarig","Schwarz","Asiatisch"]}
+  "use strict";
+  var languages=["en","nl","fr","pt","es","de"];
+  var appearance={
+    en:{label:"APPEARANCE",hint:"Choose an appearance",all:"All appearances",opts:["Blonde","Brunette","Redhead","Black","Asian"]},
+    nl:{label:"UITERLIJK",hint:"Kies een uiterlijk",all:"Alle uiterlijken",opts:["Blond","Brunet","Roodharig","Zwart","Aziatisch"]},
+    fr:{label:"APPARENCE",hint:"Choisissez une apparence",all:"Toutes les apparences",opts:["Blonde","Brune","Rousse","Noire","Asiatique"]},
+    pt:{label:"APARÊNCIA",hint:"Escolha uma aparência",all:"Todas as aparências",opts:["Loira","Morena","Ruiva","Negra","Asiática"]},
+    es:{label:"APARIENCIA",hint:"Elija una apariencia",all:"Todas las apariencias",opts:["Rubia","Morena","Pelirroja","Negra","Asiática"]},
+    de:{label:"AUSSEHEN",hint:"Erscheinungsbild auswählen",all:"Alle Erscheinungsbilder",opts:["Blond","Brünett","Rothaarig","Schwarz","Asiatisch"]}
   };
-  function apply(lang){
-    var key=supported.indexOf(lang)>=0?lang:"en",t=copy[key];
-    var quick=document.querySelectorAll("header .mobile-quick-link");
-    if(quick[0])quick[0].textContent=t.home;
-    if(quick[1])quick[1].textContent=t.safety;
-    var home=document.querySelector('header nav a[href="#"]');
-    var safety=document.querySelector('header nav a[href="#safety"]');
-    if(home)home.textContent=t.home;
-    if(safety)safety.textContent=t.safety;
-    var title=document.querySelector("[data-appearance-label]");
+  var safetyFallback={
+    en:["18+ · SAFETY FIRST","Your safety matters","SexyPoint is designed for adults. Please read these important safety principles before using the platform.",["Adults only","The platform is intended exclusively for people aged 18 or over. Never misrepresent your age.","Protect your privacy","Do not share passwords, financial details, identity documents or sensitive personal information in public messages.","Meet with care","Make informed decisions, agree boundaries in advance and choose a safe, public place for a first meeting.","Report concerns","Do not tolerate threats, coercion, exploitation, impersonation or suspicious requests. Disengage and seek appropriate help."],"Some account, verification, reporting and booking features depend on final service configuration and independent verification integrations.","I understand"],
+    nl:["18+ · VEILIGHEID EERST","Uw veiligheid is belangrijk","SexyPoint is bedoeld voor volwassenen. Lees deze veiligheidsprincipes voordat u het platform gebruikt.",["Alleen volwassenen","Het platform is uitsluitend bedoeld voor personen van 18 jaar of ouder.","Bescherm uw privacy","Deel geen wachtwoorden, financiële gegevens, identiteitsdocumenten of gevoelige persoonsgegevens in openbare berichten.","Ontmoet voorzichtig","Neem weloverwogen beslissingen, spreek grenzen vooraf af en kies voor een eerste ontmoeting een veilige openbare plek.","Meld zorgen","Accepteer geen bedreiging, dwang, uitbuiting, identiteitsfraude of verdachte verzoeken. Verbreek het contact en zoek hulp."],"Melding: sommige account-, verificatie-, meldings- en boekingsfuncties zijn mogelijk nog niet actief.","Begrepen"],
+    fr:["18+ · LA SÉCURITÉ AVANT TOUT","Votre sécurité compte","SexyPoint est destiné aux adultes. Lisez ces principes de sécurité avant d’utiliser la plateforme.",["Réservé aux adultes","La plateforme est exclusivement destinée aux personnes âgées de 18 ans ou plus.","Protégez votre vie privée","Ne partagez pas de mots de passe, données financières, pièces d’identité ou informations personnelles sensibles dans des messages publics.","Rencontrez avec prudence","Prenez des décisions éclairées, fixez vos limites à l’avance et choisissez un lieu public et sûr pour une première rencontre.","Signalez tout problème","N’acceptez ni menaces, ni contrainte, ni exploitation, ni usurpation d’identité. Interrompez le contact et demandez de l’aide."],"Aperçu : certaines fonctions de compte, de vérification, de signalement et de réservation peuvent ne pas être actives.","J’ai compris"],
+    pt:["18+ · SEGURANÇA EM PRIMEIRO LUGAR","A sua segurança é importante","A SexyPoint destina-se a adultos. Leia estes princípios de segurança antes de utilizar a plataforma.",["Apenas adultos","A plataforma destina-se exclusivamente a pessoas com 18 anos ou mais. Nunca indique uma idade falsa.","Proteja a sua privacidade","Não partilhe palavras-passe, dados financeiros, documentos de identidade ou informações pessoais sensíveis em mensagens públicas.","Encontros com cuidado","Tome decisões informadas, combine limites antecipadamente e escolha um local público e seguro para o primeiro encontro.","Reporte situações preocupantes","Não tolere ameaças, coerção, exploração, falsidade de identidade ou pedidos suspeitos. Termine o contacto e procure ajuda."],"Aviso: algumas funcionalidades de conta, verificação, denúncia e reserva podem ainda não estar ativas.","Compreendi"],
+    es:["18+ · SEGURIDAD ANTE TODO","Tu seguridad importa","SexyPoint está diseñado para adultos. Lee estos principios de seguridad antes de utilizar la plataforma.",["Solo adultos","La plataforma está destinada exclusivamente a personas mayores de 18 años. Nunca falsees tu edad.","Protege tu privacidad","No compartas contraseñas, datos financieros, documentos de identidad ni información personal sensible en mensajes públicos.","Encuentros con cuidado","Toma decisiones informadas, acuerda los límites con antelación y elige un lugar público y seguro para el primer encuentro.","Comunica los problemas","No toleres amenazas, coacción, explotación, suplantación de identidad ni solicitudes sospechosas. Interrumpe el contacto y busca ayuda."],"Aviso: algunas funciones de cuenta, verificación, denuncia y reserva pueden no estar activas todavía.","Entendido"],
+    de:["18+ · SICHERHEIT ZUERST","Ihre Sicherheit ist wichtig","SexyPoint ist für Erwachsene bestimmt. Bitte lesen Sie diese Sicherheitsgrundsätze, bevor Sie die Plattform nutzen.",["Nur für Erwachsene","Die Plattform ist ausschließlich für Personen ab 18 Jahren bestimmt. Machen Sie niemals falsche Angaben zu Ihrem Alter.","Schützen Sie Ihre Privatsphäre","Teilen Sie in öffentlichen Nachrichten keine Passwörter, Finanzdaten, Ausweisdokumente oder sensiblen persönlichen Informationen.","Treffen mit Vorsicht","Treffen Sie informierte Entscheidungen, vereinbaren Sie Grenzen im Voraus und wählen Sie für ein erstes Treffen einen sicheren öffentlichen Ort.","Bedenken melden","Dulden Sie keine Drohungen, Nötigung, Ausbeutung, Identitätstäuschung oder verdächtige Anfragen. Beenden Sie den Kontakt und holen Sie Hilfe."],"Hinweis: Einige Konto-, Verifizierungs-, Melde- und Buchungsfunktionen sind möglicherweise noch nicht aktiv.","Verstanden"]
+  };
+  function langCode(value){
+    var key=String(value||"en").toLowerCase().slice(0,2);
+    return languages.indexOf(key)>=0?key:"en";
+  }
+  function put(id,value){
+    var node=document.getElementById(id);
+    if(node)node.textContent=value;
+  }
+  function applySafety(key){
+    try{
+      if(typeof window.applySafetyTranslations==="function"){
+        window.applySafetyTranslations(key);
+        return;
+      }
+    }catch(error){console.error("Safety dictionary failed:",error)}
+    var d=safetyFallback[key]||safetyFallback.en;
+    put("safetyKicker",d[0]);put("safetyTitle",d[1]);put("safetyLead",d[2]);
+    for(var i=0;i<4;i++){put("safeHead"+(i+1),d[3][i*2]);put("safeText"+(i+1),d[3][i*2+1]);}
+    put("safetyNote",d[4]);put("safetyOk",d[5]);
+  }
+  function applyAppearance(key){
+    try{if(typeof window.applyAppearanceTranslations==="function")window.applyAppearanceTranslations(key)}catch(error){console.error("Appearance dictionary failed:",error)}
+    var t=appearance[key]||appearance.en;
+    var label=document.querySelector("[data-appearance-label]");
     var hint=document.querySelector("[data-appearance-hint]");
-    if(title)title.textContent=t.appearance;
+    if(label)label.textContent=t.label;
     if(hint)hint.textContent=t.hint;
     var select=document.getElementById("appearance");
     if(select){
       if(select.options.length&&select.options[0].value==="")select.options[0].textContent=t.all;
       ["blonde","brunette","redhead","black","asian"].forEach(function(value,i){
         var option=select.querySelector('option[value="'+value+'"]');
-        if(option)option.textContent=t.options[i];
+        if(option)option.textContent=t.opts[i];
       });
-      select.setAttribute("aria-label",t.appearance);
+      select.setAttribute("aria-label",t.label);
       select.setAttribute("title",t.hint);
     }
-    /* Run the original complete dictionaries independently, so an error in
-       another page section cannot prevent Safety or Appearance being updated. */
-    try{if(typeof applySafetyTranslations==="function")applySafetyTranslations(key)}catch(e){console.error("Safety translation:",e)}
-    try{if(typeof applyAppearanceTranslations==="function")applyAppearanceTranslations(key)}catch(e){console.error("Appearance translation:",e)}
   }
-  var original=window.setLanguage;
-  window.setLanguage=function(lang){
-    var key=supported.indexOf(lang)>=0?lang:"en";
-    try{if(typeof original==="function")original(key)}catch(e){console.error("Main language routine:",e)}
-    apply(key);
-  };
+  function applyQuickLinks(key){
+    var names={en:["Home","Safety"],nl:["Home","Veiligheid"],fr:["Accueil","Sécurité"],pt:["Início","Segurança"],es:["Inicio","Seguridad"],de:["Startseite","Sicherheit"]}[key];
+    var links=document.querySelectorAll("header .mobile-quick-link");
+    if(links[0])links[0].textContent=names[0];
+    if(links[1])links[1].textContent=names[1];
+    var home=document.querySelector('header nav a[href="#"]');
+    var safety=document.querySelector('header nav a[href="#safety"]');
+    if(home)home.textContent=names[0];
+    if(safety)safety.textContent=names[1];
+  }
+  function applyAll(value){
+    var key=langCode(value);
+    try{if(typeof window.setLanguageCore==="function")window.setLanguageCore(key)}catch(error){console.error("Base translation failed:",error)}
+    ["applyExtendedTranslations","applySupplementaryTranslations"].forEach(function(fn){
+      try{if(typeof window[fn]==="function")window[fn](key)}catch(error){console.error(fn+" failed:",error)}
+    });
+    applyQuickLinks(key);applyAppearance(key);applySafety(key);
+    try{localStorage.setItem("sp_language",key)}catch(error){}
+    var selector=document.getElementById("language");
+    if(selector&&selector.value!==key)selector.value=key;
+    document.documentElement.lang=key;
+    return key;
+  }
+  function openAccount(type){
+    var modal=document.getElementById("modal");
+    var register=document.getElementById("registerPanel");
+    var signin=document.getElementById("signinPanel");
+    var admin=document.getElementById("adminPanel");
+    if(!modal||!register||!signin){console.error("Account modal markup is incomplete.");return false}
+    var isRegister=type==="register";
+    register.hidden=!isRegister;
+    signin.hidden=isRegister;
+    if(admin)admin.hidden=true;
+    put("formFeedback","");
+    if(isRegister){
+      put("modalTitle","Create your SexyPoint account");
+      put("modalText","Choose Client or Professional. Email verification and age checks are required.");
+      try{if(typeof window.selectRegistrationRole==="function")window.selectRegistrationRole("client")}catch(error){console.error(error)}
+    }else{
+      try{if(typeof window.updateModalCopy==="function")window.updateModalCopy("signin")}catch(error){console.error(error)}
+      if(!document.getElementById("modalTitle").textContent)put("modalTitle","Sign in");
+    }
+    modal.classList.add("show");
+    modal.style.display="grid";
+    document.body.style.overflow="hidden";
+    return true;
+  }
+  function closeAccount(){
+    var modal=document.getElementById("modal");
+    if(modal){modal.classList.remove("show");modal.style.display="none"}
+    document.body.style.overflow="";
+  }
+  window.openModal=openAccount;
+  window.closeModal=closeAccount;
+  window.openSafetyModal=function(){applySafety(langCode((document.getElementById("language")||{}).value||localStorage.getItem("sp_language")));var box=document.getElementById("safetyModal");if(box){box.classList.add("show");document.body.style.overflow="hidden"}};
+  window.closeSafetyModal=function(){var box=document.getElementById("safetyModal");if(box)box.classList.remove("show");document.body.style.overflow=""};
+  window.setLanguage=applyAll;
   function bind(){
     var selector=document.getElementById("language");
-    var lang=selector&&selector.value?selector.value:"en";
-    apply(lang);
-    if(selector&&!selector.dataset.androidTranslationBound){
-      selector.dataset.androidTranslationBound="yes";
-      selector.addEventListener("change",function(){apply(selector.value)});
-      selector.addEventListener("input",function(){apply(selector.value)});
+    if(selector&&!selector.dataset.repairBound){
+      selector.dataset.repairBound="yes";
+      selector.addEventListener("change",function(){applyAll(selector.value)});
+      selector.addEventListener("input",function(){applyAll(selector.value)});
+    }
+    var key=langCode((selector&&selector.value)||localStorage.getItem("sp_language")||"en");
+    applyAll(key);
+    var modal=document.getElementById("modal");
+    if(modal){
+      modal.querySelectorAll(".modal-close,button[onclick=\"closeModal()\"]").forEach(function(button){
+        button.addEventListener("click",function(event){event.preventDefault();closeAccount()},true);
+      });
     }
   }
+  document.addEventListener("click",function(event){
+    var target=event.target&&event.target.closest?event.target.closest("#headerSignIn,#headerCreateAccount"):null;
+    if(!target)return;
+    event.preventDefault();event.stopPropagation();
+    openAccount(target.id==="headerSignIn"?"signin":"register");
+  },true);
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});
   else bind();
 })();
 </script>
-
-
-<style id="android-account-buttons-click-fix">
-@media screen and (max-width:700px){
-  html.android-device body>header,
-  html.android-device body>header>.actions{
-    position:relative!important;
-    z-index:100!important;
-    isolation:isolate!important;
-    pointer-events:auto!important;
-  }
-  html.android-device body>header>.actions>#headerSignIn,
-  html.android-device body>header>.actions>#headerCreateAccount{
-    position:relative!important;
-    z-index:101!important;
-    display:flex!important;
-    pointer-events:auto!important;
-    touch-action:manipulation!important;
-    cursor:pointer!important;
-  }
-  html.android-device body>#modal{
-    z-index:10000!important;
-    pointer-events:auto!important;
-  }
-  html.android-device body>#modal .modal-card{
-    pointer-events:auto!important;
-  }
-}
-</style>
-<script id="android-account-buttons-click-fix-js">
-(function(){
-  function bindAccountButtons(){
-    var sign=document.getElementById("headerSignIn");
-    var create=document.getElementById("headerCreateAccount");
-    function bind(button,type){
-      if(!button||button.dataset.androidClickBound==="yes")return;
-      button.dataset.androidClickBound="yes";
-      button.addEventListener("click",function(event){
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        try{
-          if(typeof window.openModal==="function")window.openModal(type);
-          else console.error("SexyPoint account modal function is unavailable.");
-        }catch(error){console.error("Could not open "+type+" modal:",error)}
-      },true);
-    }
-    bind(sign,"signin");
-    bind(create,"register");
-  }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindAccountButtons,{once:true});
-  else bindAccountButtons();
-})();
-</script>
-
 </body></html>
 
 /* Android-only corrective overrides: preserve the approved hero composition and all 72 demo slots. */
