@@ -1898,7 +1898,7 @@ function applySupplementaryTranslations(lang){
 }
 function setLanguage(lang){
  const supported=['en','nl','fr','pt','es','de'].includes(lang)?lang:'en';
- setLanguageCore(supported);applyExtendedTranslations(supported);applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
+ setLanguageCore(supported);applyExtendedTranslations(supported);applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);applyProfileCardLabels(supported);
  try{localStorage.setItem('sp_language',supported)}catch(e){}
  const selector=document.getElementById('language');if(selector)selector.value=supported;
  const dashboardSelector=document.getElementById('dashboardLanguage');if(dashboardSelector)dashboardSelector.value=supported;
