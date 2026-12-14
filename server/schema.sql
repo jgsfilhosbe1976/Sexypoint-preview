@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   country_code CHAR(2) NOT NULL,
   city TEXT NOT NULL,
   professional_details JSONB NOT NULL DEFAULT '{}'::jsonb,
-  role TEXT NOT NULL CHECK (role IN ('client','professional','admin')),
+  role TEXT NOT NULL CHECK (role IN ('client','professional','moderator','admin')),
   status TEXT NOT NULL DEFAULT 'pending_email' CHECK (status IN ('pending_email','pending_verification','active','suspended','closed')),
   email_verified_at TIMESTAMPTZ,
   age_verified_at TIMESTAMPTZ,
@@ -105,3 +105,8 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS appearance TEXT;
 ALTER TABLE profiles DROP CONSTRAINT IF EXISTS profiles_appearance_check;
 ALTER TABLE profiles ADD CONSTRAINT profiles_appearance_check CHECK (appearance IS NULL OR appearance IN ('blonde','brunette','redhead','black','asian'));
 CREATE INDEX IF NOT EXISTS profiles_appearance_idx ON profiles(appearance);
+
+
+-- Expand the account model to four independent account categories.
+ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
+ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('client','professional','moderator','admin'));
