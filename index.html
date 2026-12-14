@@ -1808,7 +1808,7 @@ function setLanguageCore(lang){
 
  put('.footer-install-copy b',t.installTitle);put('.footer-install-copy span',t.installDesc);put('#installAppBtn',t.android);const iosBtn=document.querySelector('.footer-install-actions button:nth-child(2)');if(iosBtn)iosBtn.textContent=t.ios;put('#footerLegalCopy',t.legal);
  put('#installModal h3',t.installHeading);put('#installHelp',t.installIntro);const got=document.querySelector('#installModal .btn');if(got)got.textContent=t.gotIt;
- const modal=document.querySelector('#modal');if(modal){const inputs=modal.querySelectorAll('input');if(inputs[0])inputs[0].placeholder=t.email;if(inputs[1])inputs[1].placeholder=t.password;const btns=modal.querySelectorAll('button');if(btns[0])btns[0].textContent=t.gotIt;if(btns[1])btns[1].textContent=t.close}
+ const modal=document.querySelector('#modal');if(modal){const inputs=modal.querySelectorAll('input');if(inputs[0])inputs[0].placeholder=t.email;if(inputs[1])inputs[1].placeholder=t.password;const closeBtn=modal.querySelector('.modal-card > button.btn');if(closeBtn)closeBtn.textContent=t.close}
  // Keep the selected language available to all site modules and translate registration UI.
  try{localStorage.setItem('sp_language',lang)}catch(e){}
  const reg={
