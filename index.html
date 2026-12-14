@@ -1756,7 +1756,7 @@ function setLanguageCore(lang){
  put('.search-submit b',t.search);put('.search-submit small',t.searchHint);
  const pop=document.querySelectorAll('.popular-group>b');if(pop[0])pop[0].textContent=t.popular;if(pop[1])pop[1].textContent=t.browseCat;
  const headings=document.querySelectorAll('.section-title h2');if(headings[0])headings[0].textContent=t.exploreCat;if(headings[1])headings[1].textContent=t.featured;
- const tiles=document.querySelectorAll('.category-tile');const names=[t.women,t.men,t.trans];tiles.forEach((el,i)=>{const small=el.querySelector('small'),b=el.querySelector('b'),it=el.querySelector('i');if(small)small.textContent="18+ "+(lang==="pt"?"PERFIS":lang==="fr"?"PROFILS":lang==="nl"?"PROFIELEN":"PROFILES");if(b)b.textContent=names[i];if(it)it.textContent=t.explore});
+ const tiles=document.querySelectorAll('.category-tile');const names=[t.women,t.men,t.trans];tiles.forEach((el,i)=>{const small=el.querySelector('small'),b=el.querySelector('b'),it=el.querySelector('i');if(small){const profileWord={en:"PROFILES",nl:"PROFIELEN",fr:"PROFILS",pt:"PERFIS",es:"PERFILES",de:"PROFILE"}[lang]||"PROFILES";small.textContent="18+ "+profileWord;}if(b)b.textContent=names[i];if(it)it.textContent=t.explore});
  const tabs=document.querySelectorAll('.listing-tabs button');[t.all,t.women,t.men,t.trans].forEach((v,i)=>{if(tabs[i])tabs[i].textContent=v});
  put('.profile-directory-label','PUBLISHED PROFILES · 18+');
  document.querySelectorAll('.profile:not(.ad-slot) .verified').forEach(el=>{el.textContent='18+ · Verified listing'});
@@ -1844,7 +1844,7 @@ function applyProfileCardLabels(lang){
   de:{name:'Name',age:'Alter',city:'Stadt',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Antwerpen',brussels:'Brüssel'},categories:{women:'Frauen',men:'Männer',trans:'Trans'},demo:'Fiktives Demoprofil'}
  };
  const t=dictionaries[lang]||dictionaries.en;
- const normalize=value=>String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+ const normalize=value=>String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const remember=(el,key,fallback)=>{if(!el)return '';if(!el.dataset[key])el.dataset[key]=String(fallback??el.textContent??'').trim();return el.dataset[key]};
  const setField=(el,label,value,boldValue=false)=>{if(!el)return;el.replaceChildren();const l=document.createElement('span');l.className='profile-field-label';l.textContent=label+': ';const v=document.createElement('span');v.className='profile-field-value';v.textContent=value;if(boldValue)v.style.fontWeight='700';el.append(l,v)};
  const cityAliases={amsterdam:'amsterdam',amesterdam:'amsterdam',rotterdam:'rotterdam',roterdao:'rotterdam',rotterdao:'rotterdam',eindhoven:'eindhoven',antwerp:'antwerp',antwerpen:'antwerp',anvers:'antwerp',antuerpia:'antwerp',amberes:'antwerp',brussels:'brussels',brussel:'brussels',bruxelles:'brussels',bruxelas:'brussels'};
