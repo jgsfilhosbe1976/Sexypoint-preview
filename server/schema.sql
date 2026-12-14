@@ -102,9 +102,6 @@ CREATE INDEX IF NOT EXISTS admin_login_codes_user_idx ON admin_login_codes(user_
 
 
 ALTER TABLE profiles ADD COLUMN IF NOT EXISTS appearance TEXT;
-DO $$ BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='profiles_appearance_check' AND conrelid='profiles'::regclass) THEN
-    ALTER TABLE profiles ADD CONSTRAINT profiles_appearance_check CHECK (appearance IS NULL OR appearance IN ('blonde','brunette','black'));
-  END IF;
-END $$;
+ALTER TABLE profiles DROP CONSTRAINT IF EXISTS profiles_appearance_check;
+ALTER TABLE profiles ADD CONSTRAINT profiles_appearance_check CHECK (appearance IS NULL OR appearance IN ('blonde','brunette','redhead','black','asian'));
 CREATE INDEX IF NOT EXISTS profiles_appearance_idx ON profiles(appearance);
