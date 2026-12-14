@@ -2101,7 +2101,9 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
       card.style.setProperty('display','block','important');
       card.style.setProperty('visibility','visible','important');
       card.style.setProperty('opacity','1','important');
-      if(card.parentElement!==grid)grid.appendChild(card);
+      var firstSlot=grid.querySelector(".ad-slot");
+      if(firstSlot)grid.insertBefore(card,firstSlot);
+      else if(card.parentElement!==grid)grid.appendChild(card);
     });
     cards.slice(6).forEach(function(card){
       card.classList.remove('mobile-demo-visible');
