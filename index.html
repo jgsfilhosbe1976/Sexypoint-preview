@@ -1012,6 +1012,48 @@ header{box-sizing:border-box}
     line-height:1!important; border-radius:10px!important;
   }
 }
+
+/* FINAL FIX 2026-12-14: three equal mobile header controls on one row.
+   Mobile only; desktop layout is intentionally untouched. */
+@media(max-width:650px){
+  header{
+    height:auto!important;min-height:0!important;
+    padding:12px 12px 16px!important;
+    display:flex!important;flex-direction:column!important;
+    align-items:stretch!important;justify-content:flex-start!important;
+    gap:10px!important;overflow:visible!important;
+  }
+  header>.logo{align-self:center!important}
+  header>nav{display:none!important}
+  header>.actions{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:42px!important;
+    grid-template-areas:none!important;
+    gap:7px!important;
+    width:100%!important;min-width:0!important;
+    align-items:stretch!important;justify-content:stretch!important;
+  }
+  header>.actions>#language,
+  header>.actions>button:first-of-type,
+  header>.actions>button:last-of-type{
+    grid-area:auto!important;grid-column:auto!important;grid-row:1!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    box-sizing:border-box!important;
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    height:42px!important;min-height:42px!important;max-height:42px!important;
+    margin:0!important;padding:0 4px!important;
+    border-radius:9px!important;
+    font-size:clamp(8px,2.5vw,10px)!important;
+    line-height:1!important;letter-spacing:0!important;
+    white-space:nowrap!important;text-align:center!important;
+  }
+  header>.actions>#language{
+    display:block!important;appearance:auto!important;-webkit-appearance:menulist!important;
+    text-align:center!important;padding:0 5px!important;
+  }
+}
+
 </style>
 
 </head>
