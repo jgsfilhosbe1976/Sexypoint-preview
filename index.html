@@ -1716,9 +1716,9 @@ async function loadPublicProfiles(){
   console.warn("Published profiles unavailable; keeping the homepage showcase and advertising spaces.",error);
  }
  refreshProfilePagination();
- applyProfileCardLabels(currentLanguage||'en');
+
  if(window.restoreMobileDemoProfiles)window.restoreMobileDemoProfiles();
-  applyProfileCardLabels(currentLanguage||'en');
+
 }
 async function loadDashboardData(){try{const data=await accountApi("/api/auth/me");currentAccountUser=data.user;window.currentAccountRole=data.user.role;const w=document.getElementById("accountWelcome");if(w)w.textContent="Welcome, "+(data.user.full_name||"member");const st=document.getElementById("accountStatus");if(st)st.textContent=data.user.status==="active"?"Active account":"Verification pending";const intro=document.getElementById("accountIntro");if(intro)intro.textContent=data.user.role==="professional"?"Manage your listing and booking requests.":"Browse published profiles and manage your booking requests.";const activity=document.getElementById("accountActivity");if(activity)activity.textContent=data.user.email_verified_at?"Your email address is verified.":"Please verify your email address to activate account access.";const overview=document.getElementById("accountOverview");if(overview)overview.textContent="Account type: "+data.user.role+". Account status: "+data.user.status+".";const pro=document.getElementById("professionalProfileBox");if(pro)pro.hidden=data.user.role!=="professional";const client=document.getElementById("clientBookingBox");if(client)client.hidden=data.user.role!=="client";await Promise.all([loadAccountProfiles(),loadAccountBookings()]);renderAccountDetails()}catch(error){const box=document.getElementById("accountOverview");if(box)box.textContent=error.message}}
 async function loadAccountProfiles(){const target=document.getElementById("accountProfiles");if(!target)return;target.textContent="Loading profiles…";try{accountProfiles=await fetchPublishedProfiles();target.innerHTML=accountProfiles.length?accountProfiles.map(profileCardMarkup).join(""):'<p class="account-muted">No published profiles are currently available.</p>';const select=document.getElementById("bookingProfileSelect");if(select)select.innerHTML='<option value="">Select a profile</option>'+accountProfiles.map(p=>'<option value="'+escapeAccountText(p.id)+'">'+escapeAccountText(p.display_name)+' · '+escapeAccountText(p.city)+'</option>').join("");applyProfileCardLabels(currentLanguage||'en');applySupplementaryTranslations(currentLanguage||'en')}catch(error){target.textContent=error.message}}
@@ -1766,6 +1766,20 @@ function setLanguageCore(lang){
  const tabs=document.querySelectorAll('.listing-tabs button');[t.all,t.women,t.men,t.trans].forEach((v,i)=>{if(tabs[i])tabs[i].textContent=v});
  put('.profile-directory-label',({en:'PUBLISHED PROFILES · 18+',nl:'GEPUBLICEERDE PROFIELEN · 18+',fr:'PROFILS PUBLIÉS · 18+',pt:'PERFIS PUBLICADOS · 18+',es:'PERFILES PUBLICADOS · 18+',de:'VERÖFFENTLICHTE PROFILE · 18+'})[lang]||'PUBLISHED PROFILES · 18+');
  document.querySelectorAll('.profile:not(.ad-slot) .verified').forEach(el=>{el.textContent=({en:'18+ · Verified listing',nl:'18+ · Geverifieerd profiel',fr:'18+ · Profil vérifié',pt:'18+ · Perfil verificado',es:'18+ · Perfil verificado',de:'18+ · Verifiziertes Profil'})[lang]||'18+ · Verified listing'});
+ // Profile-card labels are translated only by the site's global language button.
+ const profileAgeLabels={en:'Age',nl:'Leeftijd',fr:'Âge',pt:'Idade',es:'Edad',de:'Alter'};
+ document.querySelectorAll('.profile:not(.ad-slot) .profile-age').forEach(el=>{
+  const value=el.querySelector('strong');
+  if(value)el.firstChild.textContent=profileAgeLabels[lang]+': ';
+ });
+ const profileCategoryLabels={en:{women:'Women',men:'Men',trans:'Trans'},nl:{women:'Vrouwen',men:'Mannen',trans:'Trans'},fr:{women:'Femmes',men:'Hommes',trans:'Trans'},pt:{women:'Mulheres',men:'Homens',trans:'Trans'},es:{women:'Mujeres',men:'Hombres',trans:'Trans'},de:{women:'Frauen',men:'Männer',trans:'Trans'}};
+ document.querySelectorAll('.profile:not(.ad-slot) .category').forEach(el=>{
+  const raw=String(el.dataset.sourceCategory||el.textContent||'').trim().toLowerCase();
+  if(!el.dataset.sourceCategory)el.dataset.sourceCategory=raw;
+  const key=raw.replace(/[^a-z]/g,'');
+  const category=key==='women'||key==='woman'||key==='vrouw'||key==='vrouwen'||key==='femme'||key==='femmes'||key==='mulher'||key==='mulheres'||key==='mujer'||key==='mujeres'||key==='frau'||key==='frauen'?'women':key==='men'||key==='man'||key==='mann'||key==='mannen'||key==='homme'||key==='hommes'||key==='homem'||key==='homens'||key==='hombre'||key==='hombres'?'men':key==='trans'?'trans':null;
+  if(category)el.textContent=profileCategoryLabels[lang][category];
+ });
  const adCopy={en:['AVAILABLE SLOT','Available','for advertising','Reserve this space','18+ · ADVERTISING SPACE'],nl:['BESCHIKBARE PLEK','Beschikbaar','voor advertenties','Reserveer deze plek','18+ · ADVERTENTIERUIMTE'],fr:['EMPLACEMENT DISPONIBLE','Disponible','pour publicité','Réservez cet espace','18+ · ESPACE PUBLICITAIRE'],es:['ESPACIO DISPONIBLE','Disponible','para publicidad','Reserve este espacio','18+ · ESPACIO PUBLICITARIO'],pt:['ESPAÇO DISPONÍVEL','Disponível','para divulgação','Reserve este espaço','18+ · ESPAÇO PUBLICITÁRIO'],de:['PLATZ VERFÜGBAR','Verfügbar','für Werbung','Diesen Platz reservieren','18+ · WERBEFLÄCHE']}[lang]||['AVAILABLE SLOT','Available','for advertising','Reserve this space','18+ · ADVERTISING SPACE'];document.querySelectorAll('.profile.ad-slot').forEach(el=>{const v=el.querySelector('.verified'),n=el.querySelector('.profile-name'),l=el.querySelector('.location'),c=el.querySelector('.category'),k=el.querySelector('.ad-slot-kicker');if(v)v.textContent=adCopy[0];if(n)n.textContent=adCopy[1];if(l)l.textContent=adCopy[2];if(c)c.textContent=adCopy[3];if(k)k.textContent=adCopy[4]});
   const note=document.querySelector('.note');if(note)note.innerHTML='<strong>'+t.safetyTitle+'</strong><br>'+t.note;
  const db=document.querySelectorAll('.dash-top button');t.dash.forEach((v,i)=>{if(db[i])db[i].textContent=v});
@@ -1840,43 +1854,6 @@ function applyAppearanceTranslations(lang){
  });
 }
 
-function applyProfileCardLabels(lang){
- const dictionaries={
-  en:{name:'Name',age:'Age',city:'City',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Antwerp',brussels:'Brussels'},categories:{women:'Women',men:'Men',trans:'Trans'},demo:'Fictional demo profile'},
-  nl:{name:'Naam',age:'Leeftijd',city:'Stad',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Antwerpen',brussels:'Brussel'},categories:{women:'Vrouwen',men:'Mannen',trans:'Trans'},demo:'Fictief demoprofiel'},
-  fr:{name:'Nom',age:'Âge',city:'Ville',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Anvers',brussels:'Bruxelles'},categories:{women:'Femmes',men:'Hommes',trans:'Trans'},demo:'Profil de démonstration fictif'},
-  pt:{name:'Nome',age:'Idade',city:'Cidade',cities:{amsterdam:'Amesterdão',rotterdam:'Roterdão',eindhoven:'Eindhoven',antwerp:'Antuérpia',brussels:'Bruxelas'},categories:{women:'Mulheres',men:'Homens',trans:'Trans'},demo:'Perfil demonstrativo fictício'},
-  es:{name:'Nombre',age:'Edad',city:'Ciudad',cities:{amsterdam:'Ámsterdam',rotterdam:'Róterdam',eindhoven:'Eindhoven',antwerp:'Amberes',brussels:'Bruselas'},categories:{women:'Mujeres',men:'Hombres',trans:'Trans'},demo:'Perfil de demostración ficticio'},
-  de:{name:'Name',age:'Alter',city:'Stadt',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Antwerpen',brussels:'Brüssel'},categories:{women:'Frauen',men:'Männer',trans:'Trans'},demo:'Fiktives Demoprofil'}
- };
- const t=dictionaries[lang]||dictionaries.en;
- const normalize=value=>String(value||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
- const remember=(el,key,fallback)=>{if(!el)return '';if(!el.dataset[key])el.dataset[key]=String(fallback??el.textContent??'').trim();return el.dataset[key]};
- const setField=(el,label,value,boldValue=false)=>{if(!el)return;el.replaceChildren();const l=document.createElement('span');l.className='profile-field-label';l.textContent=label+': ';const v=document.createElement('span');v.className='profile-field-value';v.textContent=value;if(boldValue)v.style.fontWeight='700';el.append(l,v)};
- const cityAliases={amsterdam:'amsterdam',amesterdam:'amsterdam',rotterdam:'rotterdam',roterdao:'rotterdam',rotterdao:'rotterdam',eindhoven:'eindhoven',antwerp:'antwerp',antwerpen:'antwerp',anvers:'antwerp',antuerpia:'antwerp',amberes:'antwerp',brussels:'brussels',brussel:'brussels',bruxelles:'brussels',bruxelas:'brussels'};
- document.querySelectorAll('.profile:not(.ad-slot) .profile-info').forEach(info=>{
-  const card=info.closest('.profile'),nameEl=info.querySelector('.profile-name'),ageEl=info.querySelector('.profile-age'),cityEl=info.querySelector('.location'),categoryEl=info.querySelector('.category');
-  if(nameEl){const value=remember(nameEl,'sourceValue',nameEl.textContent.replace(/^(Name|Naam|Nom|Nome|Nombre):\\s*/i,''));setField(nameEl,t.name,value)}
-  if(ageEl){const value=remember(ageEl,'sourceValue',ageEl.getAttribute('data-age')||ageEl.textContent.replace(/^(Age|Leeftijd|Âge|Idade|Edad|Alter):\\s*/i,''));if(/^\\d{1,2}$/.test(value)&&Number(value)>=18&&Number(value)<=99)setField(ageEl,t.age,value,true)}
-  if(cityEl){const fallback=card?.dataset.city||cityEl.textContent.replace(/^(City|Stad|Ville|Cidade|Ciudad|Stadt):\\s*/i,'').replace(/^⌖\\s*/,'');const raw=remember(cityEl,'sourceValue',fallback);const key=cityAliases[normalize(raw)]||normalize(raw);setField(cityEl,t.city,t.cities[key]||raw)}
-  if(categoryEl){const raw=remember(categoryEl,'sourceValue',categoryEl.textContent.trim()),key=normalize(raw);let category=null;if(['women','woman','vrouw','vrouwen','femme','femmes','mulher','mulheres','mujer','mujeres','frau','frauen'].includes(key))category='women';else if(['men','man','mann','männer','mannen','homme','hommes','homem','homens','hombre','hombres'].includes(key))category='men';else if(key==='trans')category='trans';const demo=/fictional|fictief|fictif|demonstrativo|demostración|fiktiv/.test(key);categoryEl.textContent=demo?t.demo:(category?t.categories[category]:raw)}
- });
-}
-// Re-apply profile translations when cards are inserted or refreshed.
-let profileCardTranslationObserver=null;
-function observeProfileCardTranslations(){
- const grid=document.getElementById('profiles');
- if(!grid||profileCardTranslationObserver)return;
- profileCardTranslationObserver=new MutationObserver(records=>{
-  const changed=records.some(record=>Array.from(record.addedNodes||[]).some(node=>node.nodeType===1&&(node.matches?.('.profile')||node.querySelector?.('.profile'))));
-  if(changed)applyProfileCardLabels(currentLanguage||'en');
- });
- profileCardTranslationObserver.observe(grid,{childList:true,subtree:true});
- applyProfileCardLabels(currentLanguage||'en');
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observeProfileCardTranslations);
-else observeProfileCardTranslations();
-
 function applySupplementaryTranslations(lang){
  const copy={
   en:{quick:['Home','Safety'],language:'Language',dashboard:['Overview','Profiles','Requests','Account','Sign out'],profileSelect:'Select a profile',dateTime:'Date and time',duration:'Duration',message:'Message (optional)',published:'Published profiles',bookingRequests:'Booking requests',accountInfo:'Account information',saveProfile:'Save profile for review',sendBooking:'Send booking request'},
@@ -1917,7 +1894,7 @@ function applySupplementaryTranslations(lang){
   if(appBox){const heading=appBox.querySelector('h3');if(heading)heading.textContent=extra.apps;const description=appBox.querySelector('p.account-muted');if(description)description.textContent=extra.appsInfo;const buttons=appBox.querySelectorAll('.footer-install-actions button');if(buttons[0])buttons[0].textContent=extra.installAndroid;if(buttons[1])buttons[1].textContent=extra.installIos}
   document.querySelectorAll('.admin-entry').forEach(el=>el.textContent=extra.admin);
  }
- applyProfileCardLabels(lang);
+
  const ui={
  en:{eyebrow:'PERSONALIZE YOUR DISCOVERY',verified:'18+ · Verified listing',directory:'PUBLISHED PROFILES · 18+',demo:'Fictional demo profile',welcome:'Welcome',account:'Your SexyPoint account',overview:'Account overview',loadingAccount:'Loading account information…',activity:'Account activity',loadingActivity:'Loading activity…',profiles:'Published profiles',database:'Profiles are loaded from the platform database.',loadingProfiles:'Loading profiles…',manage:'Manage your professional profile',publicName:'Public display name',country:'Country',netherlands:'Netherlands',belgium:'Belgium',description:'Description',proApps:'Professional app access is reserved for authenticated Professional accounts.',android:'Android app',ios:'iOS app',booking:'Request a booking',publishedProfile:'Published profile',installTitle:'Install SexyPoint',installIntro:'Add SexyPoint to your home screen for quick access.',gotIt:'Got it',createTitle:'Create your SexyPoint account',chooseRole:'Choose your account type to continue.',email:'Email address',password:'Password',secureSign:'Sign in securely',signNote:'Sign in with your registered account. Email verification is required.',fullName:'Full legal name',birth:'Date of birth',passwordMin:'Password (minimum 12 characters)',phone:'Phone number',residence:'Country of residence',selectCountry:'Select country',ageIdentity:'Age and identity verification',professionalName:'Professional display name',professionalCategory:'Professional category',selectCategory:'Select category',business:'Business / registration number',profileCity:'Profile city',terms:'I accept the Terms of Use.',privacy:'I acknowledge the Privacy Notice.',consent:'I accept the Safety and Conduct Rules and confirm that I am at least 18 years old.',submit:'Submit registration request'},
  nl:{eyebrow:'PERSONALISEER UW ONTDEKKING',verified:'18+ · Geverifieerd profiel',directory:'GEPUBLICEERDE PROFIELEN · 18+',demo:'Fictief demoprofiel',welcome:'Welkom',account:'Uw SexyPoint-account',overview:'Accountoverzicht',loadingAccount:'Accountgegevens laden…',activity:'Accountactiviteit',loadingActivity:'Activiteit laden…',profiles:'Gepubliceerde profielen',database:'Profielen worden geladen uit de platformdatabase.',loadingProfiles:'Profielen laden…',manage:'Beheer uw professionele profiel',publicName:'Openbare profielnaam',country:'Land',netherlands:'Nederland',belgium:'België',description:'Beschrijving',proApps:'Toegang tot de professionele app is alleen voor geverifieerde professionele accounts.',android:'Android-app',ios:'iOS-app',booking:'Boeking aanvragen',publishedProfile:'Gepubliceerd profiel',installTitle:'SexyPoint installeren',installIntro:'Voeg SexyPoint toe aan uw startscherm voor snelle toegang.',gotIt:'Begrepen',createTitle:'Maak uw SexyPoint-account aan',chooseRole:'Kies uw accounttype om door te gaan.',email:'E-mailadres',password:'Wachtwoord',secureSign:'Veilig inloggen',signNote:'Log in met uw geregistreerde account. E-mailverificatie is vereist.',fullName:'Volledige officiële naam',birth:'Geboortedatum',passwordMin:'Wachtwoord (minimaal 12 tekens)',phone:'Telefoonnummer',residence:'Land van verblijf',selectCountry:'Selecteer een land',ageIdentity:'Leeftijds- en identiteitsverificatie',professionalName:'Openbare professionele naam',professionalCategory:'Professionele categorie',selectCategory:'Categorie kiezen',business:'Bedrijfs-/registratienummer',profileCity:'Profielstad',terms:'Ik ga akkoord met de gebruiksvoorwaarden.',privacy:'Ik erken de privacyverklaring.',consent:'Ik accepteer de veiligheids- en gedragsregels en bevestig dat ik minstens 18 jaar oud ben.',submit:'Registratieverzoek verzenden'},
