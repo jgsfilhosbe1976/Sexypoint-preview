@@ -121,8 +121,8 @@ async function updateProfile(id,status){try{await api('/api/admin/profiles/'+enc
 async function updateBooking(id,status){try{await api('/api/bookings/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:JSON.stringify({status})});msg('appMessage','Alteração guardada.',true);await refresh()}catch(e){msg('appMessage',e.message)}}
 async function refresh(){try{await loadData();draw()}catch(e){msg('appMessage',e.message)}}
 async function openPanel(){show('app');msg('appMessage',tr('loading'));await refresh()}
-async function boot(){applyLanguage();try{const data=await api('/api/auth/me');if(data.user?.role==='admin'){await openPanel();return}}catch(e){}show('login')}
-boot().catch(e=>{show('login');msg('loginMessage',tr('sessionError'))});
+async function boot(){applyLanguage();try{const data=await api('/api/auth/me');if(data.user?.role==='admin'){await openPanel();return}}catch(e){}window.location.replace('/?login=1')}
+boot().catch(()=>{window.location.replace('/?login=1')});
 })();
 </script>
 </body></html>
