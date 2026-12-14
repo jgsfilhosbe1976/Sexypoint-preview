@@ -1901,8 +1901,7 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
 
 
 <style id="mobile-header-divider-final">
-/* MOBILE ONLY: place Sign in and Create account side by side at equal size.
-   Keep the language selector below; desktop styles remain untouched. */
+/* MOBILE ONLY: language, sign-in and registration controls share one row. */
 @media screen and (max-width:650px){
   body>header{
     display:flex!important;
@@ -1923,41 +1922,23 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
   body>header>nav{display:none!important}
   body>header>.actions{
     display:grid!important;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
-    grid-template-rows:48px 44px!important;
-    grid-auto-rows:44px!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:48px!important;
+    grid-auto-rows:48px!important;
     gap:8px!important;
     width:100%!important;
     min-width:0!important;
     align-items:stretch!important;
     margin:0!important;
   }
-  body>header>.actions>button[onclick*="signin"]{
-    grid-column:1!important;
-    grid-row:1!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    width:100%!important;
-    min-width:0!important;
-    max-width:none!important;
-    height:48px!important;
-    min-height:48px!important;
-    max-height:48px!important;
-    margin:0!important;
-    padding:0 10px!important;
-    box-sizing:border-box!important;
-    border-radius:9px!important;
-    font-size:12px!important;
-    line-height:1!important;
-    white-space:nowrap!important;
-  }
+  body>header>.actions>#language,
+  body>header>.actions>button[onclick*="signin"],
   body>header>.actions>button[onclick*="register"]{
-    grid-column:2!important;
     grid-row:1!important;
     display:flex!important;
     align-items:center!important;
     justify-content:center!important;
+    align-self:stretch!important;
     width:100%!important;
     min-width:0!important;
     max-width:none!important;
@@ -1965,33 +1946,29 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
     min-height:48px!important;
     max-height:48px!important;
     margin:0!important;
-    padding:0 10px!important;
-    box-sizing:border-box!important;
-    border-radius:9px!important;
-    font-size:12px!important;
-    line-height:1!important;
-    white-space:nowrap!important;
-  }
-  body>header>.actions>#language{
-    grid-column:1!important;
-    grid-row:2!important;
-    display:flex!important;
-    align-items:center!important;
-    justify-content:center!important;
-    width:100%!important;
-    min-width:0!important;
-    max-width:none!important;
-    height:44px!important;
-    min-height:44px!important;
-    max-height:44px!important;
-    margin:0!important;
-    padding:0 17px 0 7px!important;
+    padding:0 5px!important;
     box-sizing:border-box!important;
     border:1px solid #B99B60!important;
     border-radius:9px!important;
-    font-size:11px!important;
+    font-size:clamp(9px,2.7vw,12px)!important;
     line-height:1!important;
+    letter-spacing:0!important;
+    white-space:nowrap!important;
+    text-align:center!important;
   }
+  body>header>.actions>#language{
+    grid-column:1!important;
+    -webkit-appearance:none!important;
+    appearance:none!important;
+    background-color:#080807!important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23ead9ad' stroke-width='1.5'/%3E%3C/svg%3E")!important;
+    background-repeat:no-repeat!important;
+    background-position:right 5px center!important;
+    color:#ead9ad!important;
+    text-align-last:center!important;
+  }
+  body>header>.actions>button[onclick*="signin"]{grid-column:2!important}
+  body>header>.actions>button[onclick*="register"]{grid-column:3!important}
 }
 </style>
 
