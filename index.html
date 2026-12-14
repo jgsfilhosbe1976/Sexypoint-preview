@@ -2081,4 +2081,62 @@ html.android-device body>header>.actions>button[onclick*="register"]{
 html.android-device body>header>.actions>button[onclick*="signin"]{grid-column:3!important;grid-row:1!important}
 html.android-device body>header>.actions>button[onclick*="register"]{grid-column:4!important;grid-row:1!important}
 </style>
+
+<script id="android-account-buttons-width-enforcer">
+/* Android-only: enforce compact account button widths after all stylesheet rules. */
+(function(){
+  function enforceAndroidAccountButtonWidths(){
+    if(!document.documentElement.classList.contains('android-device')) return;
+    var header=document.querySelector('body>header');
+    var actions=header && header.querySelector(':scope>.actions');
+    if(!actions) return;
+    var signIn=actions.querySelector('button[onclick*="signin"]');
+    var create=actions.querySelector('button[onclick*="register"]');
+    var language=actions.querySelector('#language');
+    var globe=actions.querySelector('.language-globe');
+    actions.style.setProperty('display','flex','important');
+    actions.style.setProperty('flex-flow','row nowrap','important');
+    actions.style.setProperty('align-items','center','important');
+    actions.style.setProperty('justify-content','center','important');
+    actions.style.setProperty('gap','7px','important');
+    actions.style.setProperty('width','100%','important');
+    actions.style.setProperty('min-width','0','important');
+    actions.style.setProperty('max-width','100%','important');
+    actions.style.setProperty('margin','0','important');
+    actions.style.setProperty('transform','none','important');
+    if(globe){
+      globe.style.setProperty('display','flex','important');
+      globe.style.setProperty('flex','0 0 22px','important');
+      globe.style.setProperty('width','22px','important');
+      globe.style.setProperty('min-width','22px','important');
+      globe.style.setProperty('max-width','22px','important');
+    }
+    if(language){
+      ['width','min-width','max-width'].forEach(function(p){language.style.setProperty(p,'54px','important')});
+      language.style.setProperty('flex','0 0 54px','important');
+      language.style.setProperty('height','49px','important');
+      language.style.setProperty('min-height','49px','important');
+      language.style.setProperty('max-height','49px','important');
+    }
+    [signIn,create].forEach(function(button){
+      if(!button)return;
+      ['width','min-width','max-width'].forEach(function(p){button.style.setProperty(p,'118px','important')});
+      button.style.setProperty('flex','0 0 118px','important');
+      button.style.setProperty('height','49px','important');
+      button.style.setProperty('min-height','49px','important');
+      button.style.setProperty('max-height','49px','important');
+      button.style.setProperty('box-sizing','border-box','important');
+      button.style.setProperty('padding','0 5px','important');
+      button.style.setProperty('margin','0','important');
+      button.style.setProperty('align-items','center','important');
+      button.style.setProperty('justify-content','center','important');
+      button.style.setProperty('white-space','nowrap','important');
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enforceAndroidAccountButtonWidths);
+  else enforceAndroidAccountButtonWidths();
+  window.addEventListener('load',enforceAndroidAccountButtonWidths);
+  window.addEventListener('resize',enforceAndroidAccountButtonWidths);
+})();
+</script>
 </body></html>
