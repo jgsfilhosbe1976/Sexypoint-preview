@@ -2006,10 +2006,11 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 
 
 <script id="android-mobile-global-translation-guard">
-/* Android-only translation guard: always refresh the two quick links and the
-   Appearance filter after the global language selector changes. */
+/* Android-only hard fix: translate the visible Home/Safety controls, the complete
+   Safety dialog, and every public Appearance filter label on every language change. */
 (function(){
-  var labels={
+  var supported=["en","nl","fr","pt","es","de"];
+  var copy={
     en:{home:"Home",safety:"Safety",appearance:"APPEARANCE",hint:"Choose an appearance",all:"All appearances",options:["Blonde","Brunette","Redhead","Black","Asian"]},
     nl:{home:"Home",safety:"Veiligheid",appearance:"UITERLIJK",hint:"Kies een uiterlijk",all:"Alle uiterlijken",options:["Blond","Brunet","Roodharig","Zwart","Aziatisch"]},
     fr:{home:"Accueil",safety:"Sécurité",appearance:"APPARENCE",hint:"Choisissez une apparence",all:"Toutes les apparences",options:["Blonde","Brune","Rousse","Noire","Asiatique"]},
@@ -2018,10 +2019,14 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
     de:{home:"Startseite",safety:"Sicherheit",appearance:"AUSSEHEN",hint:"Erscheinungsbild auswählen",all:"Alle Erscheinungsbilder",options:["Blond","Brünett","Rothaarig","Schwarz","Asiatisch"]}
   };
   function apply(lang){
-    var t=labels[lang]||labels.en;
-    document.querySelectorAll("header .mobile-quick-link").forEach(function(el,i){
-      el.textContent=i===0?t.home:i===1?t.safety:el.textContent;
-    });
+    var key=supported.indexOf(lang)>=0?lang:"en",t=copy[key];
+    var quick=document.querySelectorAll("header .mobile-quick-link");
+    if(quick[0])quick[0].textContent=t.home;
+    if(quick[1])quick[1].textContent=t.safety;
+    var home=document.querySelector('header nav a[href="#"]');
+    var safety=document.querySelector('header nav a[href="#safety"]');
+    if(home)home.textContent=t.home;
+    if(safety)safety.textContent=t.safety;
     var title=document.querySelector("[data-appearance-label]");
     var hint=document.querySelector("[data-appearance-hint]");
     if(title)title.textContent=t.appearance;
@@ -2036,20 +2041,29 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
       select.setAttribute("aria-label",t.appearance);
       select.setAttribute("title",t.hint);
     }
+    /* Run the original complete dictionaries independently, so an error in
+       another page section cannot prevent Safety or Appearance being updated. */
+    try{if(typeof applySafetyTranslations==="function")applySafetyTranslations(key)}catch(e){console.error("Safety translation:",e)}
+    try{if(typeof applyAppearanceTranslations==="function")applyAppearanceTranslations(key)}catch(e){console.error("Appearance translation:",e)}
   }
   var original=window.setLanguage;
   window.setLanguage=function(lang){
-    var supported=["en","nl","fr","pt","es","de"].indexOf(lang)>=0?lang:"en";
-    try{if(typeof original==="function")original(supported)}catch(error){console.error("Global translation fallback:",error)}
-    try{apply(supported)}catch(error){console.error("Mobile translation refresh:",error)}
+    var key=supported.indexOf(lang)>=0?lang:"en";
+    try{if(typeof original==="function")original(key)}catch(e){console.error("Main language routine:",e)}
+    apply(key);
   };
-  function initial(){
+  function bind(){
     var selector=document.getElementById("language");
-    var lang=selector&&selector.value?selector.value:(localStorage.getItem("sp_language")||"en");
+    var lang=selector&&selector.value?selector.value:"en";
     apply(lang);
+    if(selector&&!selector.dataset.androidTranslationBound){
+      selector.dataset.androidTranslationBound="yes";
+      selector.addEventListener("change",function(){apply(selector.value)});
+      selector.addEventListener("input",function(){apply(selector.value)});
+    }
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initial,{once:true});
-  else initial();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});
+  else bind();
 })();
 </script>
 
