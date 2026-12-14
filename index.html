@@ -1420,6 +1420,22 @@ main{background:#050504!important}
 .search-shell>.search-submit{display:flex!important;width:calc(100% - 50px)!important;margin:12px 25px 0!important;min-height:52px!important;height:52px!important;max-height:52px!important;box-sizing:border-box!important;align-self:stretch!important;justify-self:stretch!important}
 @media(max-width:700px){.search-shell>.search-submit{width:calc(100% - 26px)!important;margin:10px 13px 0!important;height:43px!important;min-height:43px!important;max-height:43px!important}}
 </style>
+<style id="android-language-height-match">
+/* Match the language selector's height to the two adjacent account buttons. */
+@media screen and (max-width:650px){
+  html.android-device body>header>.actions>#language{
+    box-sizing:border-box!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    align-self:stretch!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    transform:none!important;
+    vertical-align:middle!important;
+  }
+}
+</style>
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
