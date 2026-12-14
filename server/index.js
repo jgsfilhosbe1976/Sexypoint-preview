@@ -343,8 +343,6 @@ async function start() {
   app.listen(PORT, () => console.log('SexyPoint API listening on ' + PORT));
 }
 start().catch(error => { console.error('Startup failed:',error); process.exit(1); });
- + values.length; }
-  if (category) { values.push(String(category).toLowerCase()); where += ' AND p.category=
 app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(async (req,res) => {
   const { displayName, category, countryCode, city, description='' } = req.body || {};
   if (!req.user.age_verified_at || !req.user.identity_verified_at) return res.status(403).json({ error: 'Complete independent age and identity verification before creating a publishable profile.' });
