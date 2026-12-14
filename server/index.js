@@ -146,7 +146,15 @@ app.post('/api/auth/admin/verify-code', asyncRoute(async (req,res) => {
   const user = result.rows[0];
   if (!user) return res.status(401).json({ error: 'The Master verification code is invalid or expired.' });
   await pool.query("DELETE FROM admin_login_codes WHERE user_id=$1", [user.id]);
+  if (user.role === 'moderator') {
+    return res.json({
+      accessPending: true,
+      user: { id:user.id,email:user.email,fullName:user.full_name,role:user.role },
+      message: 'Moderator account verified. Its workspace and permissions will be enabled after the moderation rules are defined.'
+    });
+  }
   res.cookie('sp_session', signSession(user), cookieOptions);
+  res.set('Cache-Control', 'no-store');
   res.json({ user: { id:user.id,email:user.email,fullName:user.full_name,role:user.role } });
 }));
 
