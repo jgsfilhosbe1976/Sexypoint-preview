@@ -1149,13 +1149,97 @@ header{box-sizing:border-box}
 }
 
 
+
+/* MOBILE ANDROID HEADER — compact right-aligned language + globe + account actions.
+   This override is intentionally limited to narrow/mobile layouts; desktop stays unchanged. */
+@media screen and (max-width: 900px) {
+  body > header {
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 12px 14px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+  }
+  body > header > .logo { align-self: center !important; }
+  body > header > nav { display: none !important; }
+  body > header > .actions {
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    min-width: 0 !important;
+    margin: 0 0 0 auto !important;
+    flex: 0 1 560px !important;
+  }
+  body > header > .actions > #language {
+    display: block !important;
+    flex: 0 1 68px !important;
+    width: 68px !important;
+    min-width: 52px !important;
+    max-width: 68px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 5px !important;
+    text-align: center !important;
+    text-align-last: center !important;
+    border-radius: 8px !important;
+  }
+  body > header > .actions > .language-globe {
+    display: flex !important;
+    flex: 0 0 28px !important;
+    width: 28px !important;
+    height: 42px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #d7bd83 !important;
+  }
+  body > header > .actions > .language-globe svg {
+    display: block !important;
+    width: 23px !important;
+    height: 23px !important;
+    fill: none !important;
+    stroke: currentColor !important;
+    stroke-width: 1.65 !important;
+    stroke-linecap: round !important;
+    stroke-linejoin: round !important;
+  }
+  body > header > .actions > #headerSignIn,
+  body > header > .actions > #headerCreateAccount {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 180px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 9px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+    font-size: clamp(8px, 2.2vw, 10px) !important;
+    letter-spacing: 0 !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+}
+
 </style>
 
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
 <svg class="logo-mark" viewBox="0 0 64 76" aria-hidden="true"><path d="M31 5c-10 0-17 8-17 20 0 7 3 12 7 16-2 7-7 11-11 16-4 5-5 10-5 16h54c0-7-2-12-6-17-4-5-9-9-11-15 4-5 6-10 6-17C48 13 41 5 31 5Z" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 29c-4 4-7 10-8 17m37-18c4 5 7 11 8 18M22 39c1 10-2 18-7 25m29-25c-1 10 2 18 7 25M24 13c4-5 11-7 17-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-<span class="logo-word"><span>Sexy</span><b>Point</b><small>.eu</small></span></a><nav><a href="#" onclick="showPublic();return false">Home</a><a class="nav-how" href="#how">How it works</a><a href="#safety" onclick="event.preventDefault();openSafetyModal()">Safety</a></nav><div class="actions"><select id="language" class="language-picker" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option><option value="de">DE</option></select><button id="headerSignIn" class="btn" onclick="openModal('signin')">Sign in</button><button id="headerCreateAccount" class="btn gold" onclick="openModal('register')">Create account</button></div></header>
+<span class="logo-word"><span>Sexy</span><b>Point</b><small>.eu</small></span></a><nav><a href="#" onclick="showPublic();return false">Home</a><a class="nav-how" href="#how">How it works</a><a href="#safety" onclick="event.preventDefault();openSafetyModal()">Safety</a></nav><div class="actions"><select id="language" class="language-picker" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option><option value="de">DE</option></select><span class="language-globe" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9.2"></circle><path d="M2.8 12h18.4M12 2.8c2.4 2.5 3.6 5.6 3.6 9.2s-1.2 6.7-3.6 9.2c-2.4-2.5-3.6-5.6-3.6-9.2S9.6 5.3 12 2.8Z"></path></svg></span><button id="headerSignIn" class="btn" onclick="openModal('signin')">Sign in</button><button id="headerCreateAccount" class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
 <div class="hero">
 <div class="search-shell">
