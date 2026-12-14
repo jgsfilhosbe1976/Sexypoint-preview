@@ -104,8 +104,8 @@ async function sendAdminLoginCode(email, code) {
     body: JSON.stringify({
       from: process.env.EMAIL_FROM,
       to: [email],
-      subject: 'SexyPoint Master sign-in code',
-      html: '<p>Your SexyPoint Master sign-in code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. If you did not request it, secure your account immediately.</p>'
+      subject: 'SexyPoint secure account sign-in code',
+      html: '<p>Your SexyPoint secure account sign-in code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">' + code + '</p><p>This code expires in 10 minutes. If you did not request it, secure your account immediately.</p>'
     })
   });
   if (!response.ok) throw new Error('Email provider rejected the Master sign-in code.');
@@ -140,7 +140,7 @@ app.post('/api/auth/admin/verify-code', asyncRoute(async (req,res) => {
   const code = String(req.body?.code || '').trim();
   if (!/^\d{6}$/.test(code)) return res.status(400).json({ error: 'Enter the six-digit verification code.' });
   const result = await pool.query(
-    "SELECT u.id,u.email,u.full_name,u.role,u.status,u.email_verified_at,c.id AS code_id FROM users u JOIN admin_login_codes c ON c.user_id=u.id WHERE u.email=$1 AND u.role='admin' AND u.status='active' AND u.email_verified_at IS NOT NULL AND c.code_hash=$2 AND c.expires_at>NOW() ORDER BY c.created_at DESC LIMIT 1",
+    "SELECT u.id,u.email,u.full_name,u.role,u.status,u.email_verified_at,c.id AS code_id FROM users u JOIN admin_login_codes c ON c.user_id=u.id WHERE u.email=$1 AND u.role IN ('admin','moderator') AND u.status='active' AND u.email_verified_at IS NOT NULL AND c.code_hash=$2 AND c.expires_at>NOW() ORDER BY c.created_at DESC LIMIT 1",
     [email, hash(code)]
   );
   const user = result.rows[0];
@@ -217,7 +217,7 @@ app.post('/api/auth/login', asyncRoute(async (req,res) => {
     return res.status(401).json({ error: 'Email or password is incorrect.' });
   }
   if (!user.email_verified_at) return res.status(403).json({ error: 'Verify your email address before signing in.' });
-  if (user.role === 'admin') {
+  if (['admin','moderator'].includes(user.role)) {
     if (user.status !== 'active') return res.status(403).json({ error: 'This administrator account is unavailable.' });
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
     await pool.query("DELETE FROM admin_login_codes WHERE user_id=$1 OR expires_at<NOW()", [user.id]);
@@ -231,7 +231,7 @@ app.post('/api/auth/login', asyncRoute(async (req,res) => {
       requiresAdminCode: true,
       role: 'admin',
       email: user.email,
-      message: 'A six-digit administrator verification code was sent to your registered email address.'
+      message: 'A six-digit secure sign-in code was sent to your registered email address.'
     });
   }
   if (!['client','professional'].includes(user.role)) return res.status(403).json({ error: 'This account type is not permitted to sign in here.' });
