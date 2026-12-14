@@ -1835,10 +1835,10 @@ function applyProfileCardLabels(lang){
  const t=labels[lang]||labels.en;
  document.querySelectorAll('#profiles .profile:not(.ad-slot) .profile-info').forEach(info=>{
   const card=info.closest('.profile'),nameEl=info.querySelector('.profile-name'),cityEl=info.querySelector('.location'),ageEl=info.querySelector('.profile-age');
-  const setField=(el,label,value)=>{if(!el)return;el.replaceChildren();const l=document.createElement('span');l.className='profile-field-label';l.textContent=label+': ';const v=document.createElement('span');v.className='profile-field-value';v.textContent=value;el.append(l,v)};
+  const setField=(el,label,value,boldValue=false)=>{if(!el)return;el.replaceChildren();const l=document.createElement('span');l.className='profile-field-label';l.textContent=label+': ';const v=document.createElement('span');v.className='profile-field-value';v.textContent=value;if(boldValue)v.style.fontWeight='700';el.append(l,v)};
   if(nameEl){const original=nameEl.dataset.sourceValue||(nameEl.dataset.sourceValue=nameEl.textContent.trim());setField(nameEl,t.name,original)}
   if(cityEl){const original=cityEl.dataset.sourceValue||(cityEl.dataset.sourceValue=(card?.dataset.city||cityEl.textContent.replace(/^⌖\s*/,'').trim()));const value=String(original).toLowerCase()==='antwerp'?t.antwerp:original;setField(cityEl,t.city,value)}
-  if(ageEl){const original=ageEl.dataset.sourceValue||(ageEl.dataset.sourceValue=(ageEl.getAttribute('data-age')||ageEl.textContent.trim()));if(/^\d{1,2}$/.test(original)&&Number(original)>=18&&Number(original)<=99)setField(ageEl,t.age,original)}
+  if(ageEl){const original=ageEl.dataset.sourceValue||(ageEl.dataset.sourceValue=(ageEl.getAttribute('data-age')||ageEl.textContent.trim()));if(/^\d{1,2}$/.test(original)&&Number(original)>=18&&Number(original)<=99)setField(ageEl,t.age,original,true)}
  });
 }
 
