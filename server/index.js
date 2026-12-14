@@ -225,12 +225,401 @@ app.get('/api/auth/me', authenticate, (req,res) => res.json({ user: req.user }))
 app.get('/api/profiles', asyncRoute(async (req,res) => {
   if (!requireConfig(res)) return;
   const { country='NL', city, category } = req.query;
-  const values = [String(country).toUpperCase()];
+  const page = Math.max(1, Math.min(100000, Number.parseInt(req.query.page, 10) || 1));
+  const limit = Math.max(1, Math.min(72, Number.parseInt(req.query.limit, 10) || 72));
+  const countryCode = String(country).toUpperCase();
+  if (!['NL','BE'].includes(countryCode)) return res.status(400).json({ error:'Unsupported country.' });
+  if (category && !['women','men','trans','other'].includes(String(category).toLowerCase())) return res.status(400).json({ error:'Unsupported profile category.' });
+  const values = [countryCode];
   let where = "p.status='published' AND u.status='active' AND u.age_verified_at IS NOT NULL AND u.identity_verified_at IS NOT NULL AND p.country_code=$1";
-  if (city) { values.push(String(city)); where += ' AND p.city=$' + values.length; }
-  if (category) { values.push(String(category)); where += ' AND p.category=$' + values.length; }
-  const result = await pool.query('SELECT p.id,p.display_name,p.category,p.country_code,p.city,p.description,p.is_online FROM profiles p JOIN users u ON u.id=p.user_id WHERE ' + where + ' ORDER BY p.created_at DESC LIMIT 100', values);
-  res.json({ profiles: result.rows });
+  if (city) { values.push(String(city)); where += ' AND p.city=
+app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(async (req,res) => {
+  const { displayName, category, countryCode, city, description='' } = req.body || {};
+  if (!req.user.age_verified_at || !req.user.identity_verified_at) return res.status(403).json({ error: 'Complete independent age and identity verification before creating a publishable profile.' });
+  if (!String(displayName || '').trim() || !['women','men','trans','other'].includes(category) || !['NL','BE'].includes(String(countryCode).toUpperCase()) || !String(city || '').trim()) return res.status(400).json({ error: 'Profile details are incomplete or invalid.' });
+  const result = await pool.query("INSERT INTO profiles(user_id,display_name,category,country_code,city,description,status) VALUES($1,$2,$3,$4,$5,$6,'pending_review') ON CONFLICT(user_id) DO UPDATE SET display_name=EXCLUDED.display_name,category=EXCLUDED.category,country_code=EXCLUDED.country_code,city=EXCLUDED.city,description=EXCLUDED.description,status='pending_review',updated_at=NOW() RETURNING *", [req.user.id,String(displayName).trim(),category,String(countryCode).toUpperCase(),String(city).trim(),String(description).slice(0,3000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.submitted','profile',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ profile: result.rows[0] });
+}));
+app.post('/api/bookings', authenticate, requireRole('client'), asyncRoute(async (req,res) => {
+  const { profileId, requestedAt, durationHours, message='' } = req.body || {};
+  if (!req.user.age_verified_at) return res.status(403).json({ error: 'Age verification is required before requesting a booking.' });
+  const profile = await pool.query("SELECT id,user_id FROM profiles WHERE id=$1 AND status='published' AND is_online=true", [profileId]);
+  if (!profile.rowCount) return res.status(404).json({ error: 'Profile is unavailable.' });
+  const date = new Date(requestedAt);
+  if (Number.isNaN(date.getTime()) || date <= new Date() || !Number.isInteger(Number(durationHours)) || Number(durationHours)<1 || Number(durationHours)>12) return res.status(400).json({ error: 'Choose a valid future date and duration.' });
+  const result = await pool.query("INSERT INTO booking_requests(client_id,profile_id,requested_at,duration_hours,message) VALUES($1,$2,$3,$4,$5) RETURNING id,status,requested_at,duration_hours", [req.user.id,profileId,date,Number(durationHours),String(message).slice(0,1000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'booking.requested','booking',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ booking: result.rows[0], message: 'Request submitted. It is not confirmed until accepted.' });
+}));
+app.get('/api/bookings', authenticate, asyncRoute(async (req,res) => {
+  const result = req.user.role === 'admin'
+    ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id ORDER BY b.created_at DESC LIMIT 200')
+    : req.user.role === 'professional'
+      ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE p.user_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id])
+      : await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE b.client_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id]);
+  res.json({ bookings: result.rows });
+}));
+app.patch('/api/bookings/:id/status', authenticate, requireRole('professional','admin'), asyncRoute(async (req,res) => {
+  const status = req.body?.status;
+  if (!['accepted','rejected','cancelled','completed'].includes(status)) return res.status(400).json({ error: 'Invalid booking status.' });
+  const result = await pool.query("UPDATE booking_requests b SET status=$1,updated_at=NOW() FROM profiles p WHERE b.id=$2 AND b.profile_id=p.id AND ($3='admin' OR p.user_id=$4) RETURNING b.*", [status,req.params.id,req.user.role,req.user.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'Booking not found or not accessible.' });
+  res.json({ booking: result.rows[0] });
+}));
+app.post('/api/reports', authenticate, asyncRoute(async (req,res) => {
+  const { profileId, bookingId, reason, details='' } = req.body || {};
+  if (!String(reason || '').trim()) return res.status(400).json({ error: 'A report reason is required.' });
+  const result = await pool.query('INSERT INTO safety_reports(reporter_id,profile_id,booking_id,reason,details) VALUES($1,$2,$3,$4,$5) RETURNING id,status,created_at', [req.user.id,profileId || null,bookingId || null,String(reason).slice(0,200),String(details).slice(0,2000)]);
+  res.status(201).json({ report: result.rows[0] });
+}));
+app.get('/api/admin/users', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,email,full_name,role,status,email_verified_at,age_verified_at,identity_verified_at,created_at FROM users ORDER BY created_at DESC LIMIT 300');
+  res.json({ users: result.rows });
+}));
+app.patch('/api/admin/users/:id/verification', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { ageVerified, identityVerified } = req.body || {};
+  if (typeof ageVerified !== 'boolean' || typeof identityVerified !== 'boolean') return res.status(400).json({ error: 'Both verification decisions must be explicit booleans.' });
+  const result = await pool.query("UPDATE users SET age_verified_at=CASE WHEN $1 THEN COALESCE(age_verified_at,NOW()) ELSE NULL END,identity_verified_at=CASE WHEN $2 THEN COALESCE(identity_verified_at,NOW()) ELSE NULL END,status=CASE WHEN email_verified_at IS NOT NULL AND $1 AND $2 THEN 'active' WHEN email_verified_at IS NOT NULL THEN 'pending_verification' ELSE 'pending_email' END,updated_at=NOW() WHERE id=$3 RETURNING id,email,role,status,age_verified_at,identity_verified_at", [ageVerified,identityVerified,req.params.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'User not found.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'user.verification_reviewed','user',$2,$3)", [req.user.id,req.params.id,JSON.stringify({ageVerified,identityVerified})]);
+  res.json({ user: result.rows[0] });
+}));
+
+app.get('/api/admin/reports', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,reporter_id,profile_id,booking_id,reason,details,status,created_at,resolved_at FROM safety_reports ORDER BY created_at DESC LIMIT 300');
+  res.json({ reports: result.rows });
+}));
+
+app.get('/api/admin/overview', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const [users,profiles,bookings,reports] = await Promise.all([
+    pool.query('SELECT role,status,COUNT(*)::int AS count FROM users GROUP BY role,status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM profiles GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM booking_requests GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM safety_reports GROUP BY status')
+  ]);
+  res.json({ users:users.rows,profiles:profiles.rows,bookings:bookings.rows,reports:reports.rows });
+}));
+app.get('/api/admin/profiles', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT p.*,u.email,u.full_name,u.age_verified_at,u.identity_verified_at FROM profiles p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 200');
+  res.json({ profiles:result.rows });
+}));
+app.patch('/api/admin/profiles/:id', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { status, moderationNotes='' } = req.body || {};
+  if (!['pending_verification','pending_review','published','rejected','suspended'].includes(status)) return res.status(400).json({ error: 'Invalid moderation status.' });
+  const result = await pool.query("UPDATE profiles p SET status=$1,moderation_notes=$2,approved_by=$3,approved_at=CASE WHEN $1='published' THEN NOW() ELSE NULL END,updated_at=NOW() FROM users u WHERE p.id=$4 AND p.user_id=u.id AND ($1<>'published' OR (u.age_verified_at IS NOT NULL AND u.identity_verified_at IS NOT NULL)) RETURNING p.*", [status,String(moderationNotes).slice(0,2000),req.user.id,req.params.id]);
+  if (!result.rowCount) return res.status(409).json({ error: 'Profile cannot be published before independent age and identity checks are complete.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.moderated','profile',$2)", [req.user.id,req.params.id]);
+  res.json({ profile:result.rows[0] });
+}));
+
+app.use((err,req,res,next) => {
+  console.error(err);
+  const status = err.status || (err.message === 'Origin not allowed' ? 403 : 500);
+  res.status(status).json({ error: status === 500 ? 'Unexpected server error.' : err.message });
+});
+app.use((req,res) => res.status(404).json({ error: 'Route not found.' }));
+
+async function start() {
+  if (process.env.DATABASE_URL) await migrate();
+  if (production && process.env.DATABASE_URL && !SESSION_SECRET) throw new Error('SESSION_SECRET must be configured in production when the database is enabled.');
+  app.listen(PORT, () => console.log('SexyPoint API listening on ' + PORT));
+}
+start().catch(error => { console.error('Startup failed:',error); process.exit(1); });
+ + values.length; }
+  if (category) { values.push(String(category).toLowerCase()); where += ' AND p.category=
+app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(async (req,res) => {
+  const { displayName, category, countryCode, city, description='' } = req.body || {};
+  if (!req.user.age_verified_at || !req.user.identity_verified_at) return res.status(403).json({ error: 'Complete independent age and identity verification before creating a publishable profile.' });
+  if (!String(displayName || '').trim() || !['women','men','trans','other'].includes(category) || !['NL','BE'].includes(String(countryCode).toUpperCase()) || !String(city || '').trim()) return res.status(400).json({ error: 'Profile details are incomplete or invalid.' });
+  const result = await pool.query("INSERT INTO profiles(user_id,display_name,category,country_code,city,description,status) VALUES($1,$2,$3,$4,$5,$6,'pending_review') ON CONFLICT(user_id) DO UPDATE SET display_name=EXCLUDED.display_name,category=EXCLUDED.category,country_code=EXCLUDED.country_code,city=EXCLUDED.city,description=EXCLUDED.description,status='pending_review',updated_at=NOW() RETURNING *", [req.user.id,String(displayName).trim(),category,String(countryCode).toUpperCase(),String(city).trim(),String(description).slice(0,3000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.submitted','profile',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ profile: result.rows[0] });
+}));
+app.post('/api/bookings', authenticate, requireRole('client'), asyncRoute(async (req,res) => {
+  const { profileId, requestedAt, durationHours, message='' } = req.body || {};
+  if (!req.user.age_verified_at) return res.status(403).json({ error: 'Age verification is required before requesting a booking.' });
+  const profile = await pool.query("SELECT id,user_id FROM profiles WHERE id=$1 AND status='published' AND is_online=true", [profileId]);
+  if (!profile.rowCount) return res.status(404).json({ error: 'Profile is unavailable.' });
+  const date = new Date(requestedAt);
+  if (Number.isNaN(date.getTime()) || date <= new Date() || !Number.isInteger(Number(durationHours)) || Number(durationHours)<1 || Number(durationHours)>12) return res.status(400).json({ error: 'Choose a valid future date and duration.' });
+  const result = await pool.query("INSERT INTO booking_requests(client_id,profile_id,requested_at,duration_hours,message) VALUES($1,$2,$3,$4,$5) RETURNING id,status,requested_at,duration_hours", [req.user.id,profileId,date,Number(durationHours),String(message).slice(0,1000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'booking.requested','booking',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ booking: result.rows[0], message: 'Request submitted. It is not confirmed until accepted.' });
+}));
+app.get('/api/bookings', authenticate, asyncRoute(async (req,res) => {
+  const result = req.user.role === 'admin'
+    ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id ORDER BY b.created_at DESC LIMIT 200')
+    : req.user.role === 'professional'
+      ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE p.user_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id])
+      : await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE b.client_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id]);
+  res.json({ bookings: result.rows });
+}));
+app.patch('/api/bookings/:id/status', authenticate, requireRole('professional','admin'), asyncRoute(async (req,res) => {
+  const status = req.body?.status;
+  if (!['accepted','rejected','cancelled','completed'].includes(status)) return res.status(400).json({ error: 'Invalid booking status.' });
+  const result = await pool.query("UPDATE booking_requests b SET status=$1,updated_at=NOW() FROM profiles p WHERE b.id=$2 AND b.profile_id=p.id AND ($3='admin' OR p.user_id=$4) RETURNING b.*", [status,req.params.id,req.user.role,req.user.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'Booking not found or not accessible.' });
+  res.json({ booking: result.rows[0] });
+}));
+app.post('/api/reports', authenticate, asyncRoute(async (req,res) => {
+  const { profileId, bookingId, reason, details='' } = req.body || {};
+  if (!String(reason || '').trim()) return res.status(400).json({ error: 'A report reason is required.' });
+  const result = await pool.query('INSERT INTO safety_reports(reporter_id,profile_id,booking_id,reason,details) VALUES($1,$2,$3,$4,$5) RETURNING id,status,created_at', [req.user.id,profileId || null,bookingId || null,String(reason).slice(0,200),String(details).slice(0,2000)]);
+  res.status(201).json({ report: result.rows[0] });
+}));
+app.get('/api/admin/users', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,email,full_name,role,status,email_verified_at,age_verified_at,identity_verified_at,created_at FROM users ORDER BY created_at DESC LIMIT 300');
+  res.json({ users: result.rows });
+}));
+app.patch('/api/admin/users/:id/verification', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { ageVerified, identityVerified } = req.body || {};
+  if (typeof ageVerified !== 'boolean' || typeof identityVerified !== 'boolean') return res.status(400).json({ error: 'Both verification decisions must be explicit booleans.' });
+  const result = await pool.query("UPDATE users SET age_verified_at=CASE WHEN $1 THEN COALESCE(age_verified_at,NOW()) ELSE NULL END,identity_verified_at=CASE WHEN $2 THEN COALESCE(identity_verified_at,NOW()) ELSE NULL END,status=CASE WHEN email_verified_at IS NOT NULL AND $1 AND $2 THEN 'active' WHEN email_verified_at IS NOT NULL THEN 'pending_verification' ELSE 'pending_email' END,updated_at=NOW() WHERE id=$3 RETURNING id,email,role,status,age_verified_at,identity_verified_at", [ageVerified,identityVerified,req.params.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'User not found.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'user.verification_reviewed','user',$2,$3)", [req.user.id,req.params.id,JSON.stringify({ageVerified,identityVerified})]);
+  res.json({ user: result.rows[0] });
+}));
+
+app.get('/api/admin/reports', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,reporter_id,profile_id,booking_id,reason,details,status,created_at,resolved_at FROM safety_reports ORDER BY created_at DESC LIMIT 300');
+  res.json({ reports: result.rows });
+}));
+
+app.get('/api/admin/overview', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const [users,profiles,bookings,reports] = await Promise.all([
+    pool.query('SELECT role,status,COUNT(*)::int AS count FROM users GROUP BY role,status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM profiles GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM booking_requests GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM safety_reports GROUP BY status')
+  ]);
+  res.json({ users:users.rows,profiles:profiles.rows,bookings:bookings.rows,reports:reports.rows });
+}));
+app.get('/api/admin/profiles', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT p.*,u.email,u.full_name,u.age_verified_at,u.identity_verified_at FROM profiles p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 200');
+  res.json({ profiles:result.rows });
+}));
+app.patch('/api/admin/profiles/:id', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { status, moderationNotes='' } = req.body || {};
+  if (!['pending_verification','pending_review','published','rejected','suspended'].includes(status)) return res.status(400).json({ error: 'Invalid moderation status.' });
+  const result = await pool.query("UPDATE profiles p SET status=$1,moderation_notes=$2,approved_by=$3,approved_at=CASE WHEN $1='published' THEN NOW() ELSE NULL END,updated_at=NOW() FROM users u WHERE p.id=$4 AND p.user_id=u.id AND ($1<>'published' OR (u.age_verified_at IS NOT NULL AND u.identity_verified_at IS NOT NULL)) RETURNING p.*", [status,String(moderationNotes).slice(0,2000),req.user.id,req.params.id]);
+  if (!result.rowCount) return res.status(409).json({ error: 'Profile cannot be published before independent age and identity checks are complete.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.moderated','profile',$2)", [req.user.id,req.params.id]);
+  res.json({ profile:result.rows[0] });
+}));
+
+app.use((err,req,res,next) => {
+  console.error(err);
+  const status = err.status || (err.message === 'Origin not allowed' ? 403 : 500);
+  res.status(status).json({ error: status === 500 ? 'Unexpected server error.' : err.message });
+});
+app.use((req,res) => res.status(404).json({ error: 'Route not found.' }));
+
+async function start() {
+  if (process.env.DATABASE_URL) await migrate();
+  if (production && process.env.DATABASE_URL && !SESSION_SECRET) throw new Error('SESSION_SECRET must be configured in production when the database is enabled.');
+  app.listen(PORT, () => console.log('SexyPoint API listening on ' + PORT));
+}
+start().catch(error => { console.error('Startup failed:',error); process.exit(1); });
+ + values.length; }
+  const count = await pool.query('SELECT COUNT(*)::int AS total FROM profiles p JOIN users u ON u.id=p.user_id WHERE ' + where, values);
+  const total = count.rows[0]?.total || 0;
+  const offset = (page - 1) * limit;
+  const resultValues = [...values, limit, offset];
+  const result = await pool.query(
+    'SELECT p.id,p.display_name,p.category,p.country_code,p.city,p.description,p.is_online FROM profiles p JOIN users u ON u.id=p.user_id WHERE ' + where + ' ORDER BY p.created_at DESC,p.id DESC LIMIT 
+app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(async (req,res) => {
+  const { displayName, category, countryCode, city, description='' } = req.body || {};
+  if (!req.user.age_verified_at || !req.user.identity_verified_at) return res.status(403).json({ error: 'Complete independent age and identity verification before creating a publishable profile.' });
+  if (!String(displayName || '').trim() || !['women','men','trans','other'].includes(category) || !['NL','BE'].includes(String(countryCode).toUpperCase()) || !String(city || '').trim()) return res.status(400).json({ error: 'Profile details are incomplete or invalid.' });
+  const result = await pool.query("INSERT INTO profiles(user_id,display_name,category,country_code,city,description,status) VALUES($1,$2,$3,$4,$5,$6,'pending_review') ON CONFLICT(user_id) DO UPDATE SET display_name=EXCLUDED.display_name,category=EXCLUDED.category,country_code=EXCLUDED.country_code,city=EXCLUDED.city,description=EXCLUDED.description,status='pending_review',updated_at=NOW() RETURNING *", [req.user.id,String(displayName).trim(),category,String(countryCode).toUpperCase(),String(city).trim(),String(description).slice(0,3000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.submitted','profile',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ profile: result.rows[0] });
+}));
+app.post('/api/bookings', authenticate, requireRole('client'), asyncRoute(async (req,res) => {
+  const { profileId, requestedAt, durationHours, message='' } = req.body || {};
+  if (!req.user.age_verified_at) return res.status(403).json({ error: 'Age verification is required before requesting a booking.' });
+  const profile = await pool.query("SELECT id,user_id FROM profiles WHERE id=$1 AND status='published' AND is_online=true", [profileId]);
+  if (!profile.rowCount) return res.status(404).json({ error: 'Profile is unavailable.' });
+  const date = new Date(requestedAt);
+  if (Number.isNaN(date.getTime()) || date <= new Date() || !Number.isInteger(Number(durationHours)) || Number(durationHours)<1 || Number(durationHours)>12) return res.status(400).json({ error: 'Choose a valid future date and duration.' });
+  const result = await pool.query("INSERT INTO booking_requests(client_id,profile_id,requested_at,duration_hours,message) VALUES($1,$2,$3,$4,$5) RETURNING id,status,requested_at,duration_hours", [req.user.id,profileId,date,Number(durationHours),String(message).slice(0,1000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'booking.requested','booking',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ booking: result.rows[0], message: 'Request submitted. It is not confirmed until accepted.' });
+}));
+app.get('/api/bookings', authenticate, asyncRoute(async (req,res) => {
+  const result = req.user.role === 'admin'
+    ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id ORDER BY b.created_at DESC LIMIT 200')
+    : req.user.role === 'professional'
+      ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE p.user_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id])
+      : await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE b.client_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id]);
+  res.json({ bookings: result.rows });
+}));
+app.patch('/api/bookings/:id/status', authenticate, requireRole('professional','admin'), asyncRoute(async (req,res) => {
+  const status = req.body?.status;
+  if (!['accepted','rejected','cancelled','completed'].includes(status)) return res.status(400).json({ error: 'Invalid booking status.' });
+  const result = await pool.query("UPDATE booking_requests b SET status=$1,updated_at=NOW() FROM profiles p WHERE b.id=$2 AND b.profile_id=p.id AND ($3='admin' OR p.user_id=$4) RETURNING b.*", [status,req.params.id,req.user.role,req.user.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'Booking not found or not accessible.' });
+  res.json({ booking: result.rows[0] });
+}));
+app.post('/api/reports', authenticate, asyncRoute(async (req,res) => {
+  const { profileId, bookingId, reason, details='' } = req.body || {};
+  if (!String(reason || '').trim()) return res.status(400).json({ error: 'A report reason is required.' });
+  const result = await pool.query('INSERT INTO safety_reports(reporter_id,profile_id,booking_id,reason,details) VALUES($1,$2,$3,$4,$5) RETURNING id,status,created_at', [req.user.id,profileId || null,bookingId || null,String(reason).slice(0,200),String(details).slice(0,2000)]);
+  res.status(201).json({ report: result.rows[0] });
+}));
+app.get('/api/admin/users', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,email,full_name,role,status,email_verified_at,age_verified_at,identity_verified_at,created_at FROM users ORDER BY created_at DESC LIMIT 300');
+  res.json({ users: result.rows });
+}));
+app.patch('/api/admin/users/:id/verification', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { ageVerified, identityVerified } = req.body || {};
+  if (typeof ageVerified !== 'boolean' || typeof identityVerified !== 'boolean') return res.status(400).json({ error: 'Both verification decisions must be explicit booleans.' });
+  const result = await pool.query("UPDATE users SET age_verified_at=CASE WHEN $1 THEN COALESCE(age_verified_at,NOW()) ELSE NULL END,identity_verified_at=CASE WHEN $2 THEN COALESCE(identity_verified_at,NOW()) ELSE NULL END,status=CASE WHEN email_verified_at IS NOT NULL AND $1 AND $2 THEN 'active' WHEN email_verified_at IS NOT NULL THEN 'pending_verification' ELSE 'pending_email' END,updated_at=NOW() WHERE id=$3 RETURNING id,email,role,status,age_verified_at,identity_verified_at", [ageVerified,identityVerified,req.params.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'User not found.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'user.verification_reviewed','user',$2,$3)", [req.user.id,req.params.id,JSON.stringify({ageVerified,identityVerified})]);
+  res.json({ user: result.rows[0] });
+}));
+
+app.get('/api/admin/reports', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,reporter_id,profile_id,booking_id,reason,details,status,created_at,resolved_at FROM safety_reports ORDER BY created_at DESC LIMIT 300');
+  res.json({ reports: result.rows });
+}));
+
+app.get('/api/admin/overview', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const [users,profiles,bookings,reports] = await Promise.all([
+    pool.query('SELECT role,status,COUNT(*)::int AS count FROM users GROUP BY role,status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM profiles GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM booking_requests GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM safety_reports GROUP BY status')
+  ]);
+  res.json({ users:users.rows,profiles:profiles.rows,bookings:bookings.rows,reports:reports.rows });
+}));
+app.get('/api/admin/profiles', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT p.*,u.email,u.full_name,u.age_verified_at,u.identity_verified_at FROM profiles p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 200');
+  res.json({ profiles:result.rows });
+}));
+app.patch('/api/admin/profiles/:id', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { status, moderationNotes='' } = req.body || {};
+  if (!['pending_verification','pending_review','published','rejected','suspended'].includes(status)) return res.status(400).json({ error: 'Invalid moderation status.' });
+  const result = await pool.query("UPDATE profiles p SET status=$1,moderation_notes=$2,approved_by=$3,approved_at=CASE WHEN $1='published' THEN NOW() ELSE NULL END,updated_at=NOW() FROM users u WHERE p.id=$4 AND p.user_id=u.id AND ($1<>'published' OR (u.age_verified_at IS NOT NULL AND u.identity_verified_at IS NOT NULL)) RETURNING p.*", [status,String(moderationNotes).slice(0,2000),req.user.id,req.params.id]);
+  if (!result.rowCount) return res.status(409).json({ error: 'Profile cannot be published before independent age and identity checks are complete.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.moderated','profile',$2)", [req.user.id,req.params.id]);
+  res.json({ profile:result.rows[0] });
+}));
+
+app.use((err,req,res,next) => {
+  console.error(err);
+  const status = err.status || (err.message === 'Origin not allowed' ? 403 : 500);
+  res.status(status).json({ error: status === 500 ? 'Unexpected server error.' : err.message });
+});
+app.use((req,res) => res.status(404).json({ error: 'Route not found.' }));
+
+async function start() {
+  if (process.env.DATABASE_URL) await migrate();
+  if (production && process.env.DATABASE_URL && !SESSION_SECRET) throw new Error('SESSION_SECRET must be configured in production when the database is enabled.');
+  app.listen(PORT, () => console.log('SexyPoint API listening on ' + PORT));
+}
+start().catch(error => { console.error('Startup failed:',error); process.exit(1); });
+ + (values.length + 1) + ' OFFSET 
+app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(async (req,res) => {
+  const { displayName, category, countryCode, city, description='' } = req.body || {};
+  if (!req.user.age_verified_at || !req.user.identity_verified_at) return res.status(403).json({ error: 'Complete independent age and identity verification before creating a publishable profile.' });
+  if (!String(displayName || '').trim() || !['women','men','trans','other'].includes(category) || !['NL','BE'].includes(String(countryCode).toUpperCase()) || !String(city || '').trim()) return res.status(400).json({ error: 'Profile details are incomplete or invalid.' });
+  const result = await pool.query("INSERT INTO profiles(user_id,display_name,category,country_code,city,description,status) VALUES($1,$2,$3,$4,$5,$6,'pending_review') ON CONFLICT(user_id) DO UPDATE SET display_name=EXCLUDED.display_name,category=EXCLUDED.category,country_code=EXCLUDED.country_code,city=EXCLUDED.city,description=EXCLUDED.description,status='pending_review',updated_at=NOW() RETURNING *", [req.user.id,String(displayName).trim(),category,String(countryCode).toUpperCase(),String(city).trim(),String(description).slice(0,3000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.submitted','profile',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ profile: result.rows[0] });
+}));
+app.post('/api/bookings', authenticate, requireRole('client'), asyncRoute(async (req,res) => {
+  const { profileId, requestedAt, durationHours, message='' } = req.body || {};
+  if (!req.user.age_verified_at) return res.status(403).json({ error: 'Age verification is required before requesting a booking.' });
+  const profile = await pool.query("SELECT id,user_id FROM profiles WHERE id=$1 AND status='published' AND is_online=true", [profileId]);
+  if (!profile.rowCount) return res.status(404).json({ error: 'Profile is unavailable.' });
+  const date = new Date(requestedAt);
+  if (Number.isNaN(date.getTime()) || date <= new Date() || !Number.isInteger(Number(durationHours)) || Number(durationHours)<1 || Number(durationHours)>12) return res.status(400).json({ error: 'Choose a valid future date and duration.' });
+  const result = await pool.query("INSERT INTO booking_requests(client_id,profile_id,requested_at,duration_hours,message) VALUES($1,$2,$3,$4,$5) RETURNING id,status,requested_at,duration_hours", [req.user.id,profileId,date,Number(durationHours),String(message).slice(0,1000)]);
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'booking.requested','booking',$2)", [req.user.id,result.rows[0].id]);
+  res.status(201).json({ booking: result.rows[0], message: 'Request submitted. It is not confirmed until accepted.' });
+}));
+app.get('/api/bookings', authenticate, asyncRoute(async (req,res) => {
+  const result = req.user.role === 'admin'
+    ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id ORDER BY b.created_at DESC LIMIT 200')
+    : req.user.role === 'professional'
+      ? await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE p.user_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id])
+      : await pool.query('SELECT b.*,p.display_name FROM booking_requests b JOIN profiles p ON p.id=b.profile_id WHERE b.client_id=$1 ORDER BY b.created_at DESC LIMIT 100',[req.user.id]);
+  res.json({ bookings: result.rows });
+}));
+app.patch('/api/bookings/:id/status', authenticate, requireRole('professional','admin'), asyncRoute(async (req,res) => {
+  const status = req.body?.status;
+  if (!['accepted','rejected','cancelled','completed'].includes(status)) return res.status(400).json({ error: 'Invalid booking status.' });
+  const result = await pool.query("UPDATE booking_requests b SET status=$1,updated_at=NOW() FROM profiles p WHERE b.id=$2 AND b.profile_id=p.id AND ($3='admin' OR p.user_id=$4) RETURNING b.*", [status,req.params.id,req.user.role,req.user.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'Booking not found or not accessible.' });
+  res.json({ booking: result.rows[0] });
+}));
+app.post('/api/reports', authenticate, asyncRoute(async (req,res) => {
+  const { profileId, bookingId, reason, details='' } = req.body || {};
+  if (!String(reason || '').trim()) return res.status(400).json({ error: 'A report reason is required.' });
+  const result = await pool.query('INSERT INTO safety_reports(reporter_id,profile_id,booking_id,reason,details) VALUES($1,$2,$3,$4,$5) RETURNING id,status,created_at', [req.user.id,profileId || null,bookingId || null,String(reason).slice(0,200),String(details).slice(0,2000)]);
+  res.status(201).json({ report: result.rows[0] });
+}));
+app.get('/api/admin/users', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,email,full_name,role,status,email_verified_at,age_verified_at,identity_verified_at,created_at FROM users ORDER BY created_at DESC LIMIT 300');
+  res.json({ users: result.rows });
+}));
+app.patch('/api/admin/users/:id/verification', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { ageVerified, identityVerified } = req.body || {};
+  if (typeof ageVerified !== 'boolean' || typeof identityVerified !== 'boolean') return res.status(400).json({ error: 'Both verification decisions must be explicit booleans.' });
+  const result = await pool.query("UPDATE users SET age_verified_at=CASE WHEN $1 THEN COALESCE(age_verified_at,NOW()) ELSE NULL END,identity_verified_at=CASE WHEN $2 THEN COALESCE(identity_verified_at,NOW()) ELSE NULL END,status=CASE WHEN email_verified_at IS NOT NULL AND $1 AND $2 THEN 'active' WHEN email_verified_at IS NOT NULL THEN 'pending_verification' ELSE 'pending_email' END,updated_at=NOW() WHERE id=$3 RETURNING id,email,role,status,age_verified_at,identity_verified_at", [ageVerified,identityVerified,req.params.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'User not found.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'user.verification_reviewed','user',$2,$3)", [req.user.id,req.params.id,JSON.stringify({ageVerified,identityVerified})]);
+  res.json({ user: result.rows[0] });
+}));
+
+app.get('/api/admin/reports', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT id,reporter_id,profile_id,booking_id,reason,details,status,created_at,resolved_at FROM safety_reports ORDER BY created_at DESC LIMIT 300');
+  res.json({ reports: result.rows });
+}));
+
+app.get('/api/admin/overview', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const [users,profiles,bookings,reports] = await Promise.all([
+    pool.query('SELECT role,status,COUNT(*)::int AS count FROM users GROUP BY role,status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM profiles GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM booking_requests GROUP BY status'),
+    pool.query('SELECT status,COUNT(*)::int AS count FROM safety_reports GROUP BY status')
+  ]);
+  res.json({ users:users.rows,profiles:profiles.rows,bookings:bookings.rows,reports:reports.rows });
+}));
+app.get('/api/admin/profiles', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const result = await pool.query('SELECT p.*,u.email,u.full_name,u.age_verified_at,u.identity_verified_at FROM profiles p JOIN users u ON u.id=p.user_id ORDER BY p.created_at DESC LIMIT 200');
+  res.json({ profiles:result.rows });
+}));
+app.patch('/api/admin/profiles/:id', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  const { status, moderationNotes='' } = req.body || {};
+  if (!['pending_verification','pending_review','published','rejected','suspended'].includes(status)) return res.status(400).json({ error: 'Invalid moderation status.' });
+  const result = await pool.query("UPDATE profiles p SET status=$1,moderation_notes=$2,approved_by=$3,approved_at=CASE WHEN $1='published' THEN NOW() ELSE NULL END,updated_at=NOW() FROM users u WHERE p.id=$4 AND p.user_id=u.id AND ($1<>'published' OR (u.age_verified_at IS NOT NULL AND u.identity_verified_at IS NOT NULL)) RETURNING p.*", [status,String(moderationNotes).slice(0,2000),req.user.id,req.params.id]);
+  if (!result.rowCount) return res.status(409).json({ error: 'Profile cannot be published before independent age and identity checks are complete.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'profile.moderated','profile',$2)", [req.user.id,req.params.id]);
+  res.json({ profile:result.rows[0] });
+}));
+
+app.use((err,req,res,next) => {
+  console.error(err);
+  const status = err.status || (err.message === 'Origin not allowed' ? 403 : 500);
+  res.status(status).json({ error: status === 500 ? 'Unexpected server error.' : err.message });
+});
+app.use((req,res) => res.status(404).json({ error: 'Route not found.' }));
+
+async function start() {
+  if (process.env.DATABASE_URL) await migrate();
+  if (production && process.env.DATABASE_URL && !SESSION_SECRET) throw new Error('SESSION_SECRET must be configured in production when the database is enabled.');
+  app.listen(PORT, () => console.log('SexyPoint API listening on ' + PORT));
+}
+start().catch(error => { console.error('Startup failed:',error); process.exit(1); });
+ + (values.length + 2),
+    resultValues
+  );
+  res.set('Cache-Control','public, max-age=30, stale-while-revalidate=60');
+  res.json({ profiles:result.rows,total,page,limit,totalPages:Math.ceil(total/limit) });
 }));
 app.post('/api/profiles', authenticate, requireRole('professional'), asyncRoute(async (req,res) => {
   const { displayName, category, countryCode, city, description='' } = req.body || {};
