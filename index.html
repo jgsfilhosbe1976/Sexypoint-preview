@@ -1349,6 +1349,51 @@ main{background:#050504!important}
   }
 }
 </style>
+
+<style id="mobile-header-two-row-uniform">
+/* Mobile only: two clean rows; Sign in above EN and Create account. */
+@media screen and (max-width:650px){
+  body>header>.actions{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:44px 44px!important;
+    grid-auto-rows:44px!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    align-items:stretch!important;
+  }
+  body>header>.actions>button[onclick*="signin"]{
+    grid-column:1/-1!important;
+    grid-row:1!important;
+  }
+  body>header>.actions>#language{
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  body>header>.actions>button[onclick*="register"]{
+    grid-column:2!important;
+    grid-row:2!important;
+  }
+  body>header>.actions>button[onclick*="signin"],
+  body>header>.actions>#language,
+  body>header>.actions>button[onclick*="register"]{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:44px!important;
+    min-height:44px!important;
+    max-height:44px!important;
+    margin:0!important;
+    padding:0 12px!important;
+    line-height:1!important;
+  }
+}
+</style>
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
