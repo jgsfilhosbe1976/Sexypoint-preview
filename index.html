@@ -2261,4 +2261,18 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
   }
 }
 </style>
+
+<style id="android-mobile-hero-content-lower">
+/* Android mobile only: lower the complete hero copy and profile-search controls.
+   Keep the content inside the background photograph; desktop is untouched. */
+@media screen and (max-width:700px){
+  html.android-device body .hero > .hero-copy{
+    transform:translateY(60px)!important;
+  }
+  html.android-device body .search-shell{
+    transform:translateY(60px)!important;
+  }
+}
+</style>
+
 </body></html>
