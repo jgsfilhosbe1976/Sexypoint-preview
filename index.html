@@ -1853,20 +1853,6 @@ function applySupplementaryTranslations(lang){
   put('.search-eyebrow',ui.eyebrow);put('.profile-directory-label',ui.directory);
   document.querySelectorAll('.profile:not(.ad-slot) .verified').forEach(el=>el.textContent=ui.verified);
 
- // Profile cards follow only the site's global language selector.
- const profileAgeLabels={en:'Age',nl:'Leeftijd',fr:'Âge',pt:'Idade',es:'Edad',de:'Alter'};
- document.querySelectorAll('.profile:not(.ad-slot) .profile-age').forEach(el=>{
-  const value=el.querySelector('strong');
-  if(value)el.firstChild.textContent=profileAgeLabels[lang]+': ';
- });
- const profileCategoryLabels={en:{women:'Women',men:'Men',trans:'Trans'},nl:{women:'Vrouwen',men:'Mannen',trans:'Trans'},fr:{women:'Femmes',men:'Hommes',trans:'Trans'},pt:{women:'Mulheres',men:'Homens',trans:'Trans'},es:{women:'Mujeres',men:'Hombres',trans:'Trans'},de:{women:'Frauen',men:'Männer',trans:'Trans'}};
- document.querySelectorAll('.profile:not(.ad-slot) .category').forEach(el=>{
-  const raw=String(el.dataset.sourceCategory||el.textContent||'').trim().toLowerCase();
-  if(!el.dataset.sourceCategory)el.dataset.sourceCategory=raw;
-  const key=raw.replace(/[^a-z]/g,'');
-  const category=key==='women'||key==='woman'||key==='vrouw'||key==='vrouwen'||key==='femme'||key==='femmes'||key==='mulher'||key==='mulheres'||key==='mujer'||key==='mujeres'||key==='frau'||key==='frauen'?'women':key==='men'||key==='man'||key==='mann'||key==='mannen'||key==='homme'||key==='hommes'||key==='homem'||key==='homens'||key==='hombre'||key==='hombres'?'men':key==='trans'?'trans':null;
-  if(category)el.textContent=profileCategoryLabels[lang][category];
- });
   document.querySelectorAll('.profile:not(.ad-slot) .profile-subtitle,.profile:not(.ad-slot) .profile-description').forEach(el=>{if(/Fictional demo profile/i.test(el.textContent))el.textContent=ui.demo});
   put('#accountIntro',ui.account);put('#accountWelcome',ui.welcome);
   put('#account-panel-overview .box:first-child h3',ui.overview);
