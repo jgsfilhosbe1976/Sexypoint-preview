@@ -1953,7 +1953,7 @@ async function installApp(platform){
 const savedLang=localStorage.getItem('sp_language');if(savedLang&&document.getElementById('language')){document.getElementById('language').value=savedLang;setLanguage(savedLang)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;});
 window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent=(translations[currentLanguage]||translations.en).android;deferredInstallPrompt=null});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=26',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=27',{updateViaCache:'none'}).catch(()=>{}))}
 
 
 
@@ -2099,7 +2099,7 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
     ["applyExtendedTranslations","applySupplementaryTranslations"].forEach(function(fn){
       try{if(typeof window[fn]==="function")window[fn](key)}catch(error){console.error(fn+" failed:",error)}
     });
-    applyQuickLinks(key);applyAppearanceTranslations(key);applySafetyTranslations(key);applyRegistrationModal(key);
+    applyQuickLinks(key);applyAppearance(key);applySafety(key);applyRegistrationModal(key);
     try{localStorage.setItem("sp_language",key)}catch(error){}
     var selector=document.getElementById("language");
     if(selector&&selector.value!==key)selector.value=key;
