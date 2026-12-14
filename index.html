@@ -1290,6 +1290,19 @@ main{background:#050504!important}
   body>header>.actions>button[onclick*="register"]{grid-column:3!important}
 }
 
+
+/* Language selector: override Android's native pill-shaped select styling. */
+#language.language-picker{
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  border-radius:4px!important;
+  background-color:#151515!important;
+  background-image:linear-gradient(45deg,transparent 50%,#ead9ad 50%),linear-gradient(135deg,#ead9ad 50%,transparent 50%)!important;
+  background-position:calc(100% - 13px) 17px,calc(100% - 8px) 17px!important;
+  background-size:5px 5px,5px 5px!important;
+  background-repeat:no-repeat!important;
+  padding-right:23px!important;
+}
 </style>
 
 
