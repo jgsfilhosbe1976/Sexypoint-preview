@@ -1586,7 +1586,8 @@ es:["18+ · LA SEGURIDAD ES LO PRIMERO","Tu seguridad importa","SexyPoint está 
 pt:["18+ · SEGURANÇA EM PRIMEIRO LUGAR","A sua segurança é importante","O SexyPoint destina-se a adultos. Leia estes princípios de segurança antes de utilizar a plataforma.",["Apenas adultos","A plataforma destina-se exclusivamente a pessoas com 18 anos ou mais. Nunca indique uma idade falsa.","Proteja a sua privacidade","Não partilhe palavras-passe, dados financeiros, documentos de identidade ou informações pessoais sensíveis em mensagens públicas.","Encontros com precaução","Tome decisões informadas, combine os limites antecipadamente e escolha um local público e seguro para um primeiro encontro.","Comunique situações preocupantes","Não aceite ameaças, coerção, exploração, falsidade de identidade ou pedidos suspeitos. Interrompa o contacto e procure ajuda adequada."],"Algumas funcionalidades de conta, verificação, denúncias e reservas dependem da configuração final e de fornecedores externos de verificação.","Compreendi"],
 de:["18+ · SICHERHEIT ZUERST","Ihre Sicherheit ist wichtig","SexyPoint richtet sich an Erwachsene. Lesen Sie diese Sicherheitsgrundsätze, bevor Sie die Plattform nutzen.",["Nur für Erwachsene","Die Plattform ist ausschließlich für Personen ab 18 Jahren bestimmt.","Schützen Sie Ihre Privatsphäre","Teilen Sie keine Passwörter, Finanzdaten, Ausweisdokumente oder sensiblen persönlichen Informationen in öffentlichen Nachrichten.","Treffen Sie sich vorsichtig","Treffen Sie informierte Entscheidungen, vereinbaren Sie Grenzen im Voraus und wählen Sie für ein erstes Treffen einen sicheren öffentlichen Ort.","Bedenken melden","Dulden Sie keine Drohungen, Nötigung, Ausbeutung, Identitätstäuschung oder verdächtige Anfragen. Beenden Sie den Kontakt und holen Sie Hilfe."],"Vorschauhinweis: Einige Konto-, Verifizierungs-, Melde- und Buchungsfunktionen sind möglicherweise noch nicht aktiv. Dies ist kein vollständiger Sicherheits- oder Identitätsprüfungsdienst.","Verstanden"]
 };
-function openSafetyModal(){const d=safetyCopy[currentLanguage]||safetyCopy.en;document.getElementById('safetyKicker').textContent=d[0];document.getElementById('safetyTitle').textContent=d[1];document.getElementById('safetyLead').textContent=d[2];for(let i=0;i<4;i++){document.getElementById('safeHead'+(i+1)).textContent=d[3][i*2];document.getElementById('safeText'+(i+1)).textContent=d[3][i*2+1]}document.getElementById('safetyNote').textContent=d[4];document.getElementById('safetyOk').textContent=d[5];document.getElementById('safetyModal').classList.add('show');document.body.style.overflow='hidden'}
+function applySafetyTranslations(lang){const d=safetyCopy[lang]||safetyCopy.en;const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};put('safetyKicker',d[0]);put('safetyTitle',d[1]);put('safetyLead',d[2]);for(let i=0;i<4;i++){put('safeHead'+(i+1),d[3][i*2]);put('safeText'+(i+1),d[3][i*2+1])}put('safetyNote',d[4]);put('safetyOk',d[5]);}
+function openSafetyModal(){applySafetyTranslations(currentLanguage);document.getElementById('safetyModal').classList.add('show');document.body.style.overflow='hidden'}
 function closeSafetyModal(){document.getElementById('safetyModal').classList.remove('show');document.body.style.overflow=''}
 
 let currentProfilePage=1;
@@ -1967,8 +1968,15 @@ function applyAppearanceTranslations(lang){
 }
 function setLanguage(lang){
  const supported=['en','nl','fr','pt','es','de'].includes(lang)?lang:'en';
- setLanguageCore(supported);applyExtendedTranslations(supported);applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
- applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
+ setLanguageCore(supported);
+ applyExtendedTranslations(supported);
+ applySupplementaryTranslations(supported);
+ applyAppearanceTranslations(supported);
+ applySafetyTranslations(supported);
+ const quick=({en:['Home','Safety'],nl:['Home','Veiligheid'],fr:['Accueil','Sécurité'],pt:['Início','Segurança'],es:['Inicio','Seguridad'],de:['Startseite','Sicherheit']})[supported];
+ document.querySelectorAll('header .mobile-quick-link').forEach((el,i)=>{if(quick[i])el.textContent=quick[i]});
+ const homeLink=document.querySelector('header nav a[href="#"]');if(homeLink)homeLink.textContent=quick[0];
+ const safetyLink=document.querySelector('header nav a[href="#safety"]');if(safetyLink)safetyLink.textContent=quick[1];
  try{localStorage.setItem('sp_language',supported)}catch(e){}
  const selector=document.getElementById('language');if(selector)selector.value=supported;
  const dashboardSelector=document.getElementById('dashboardLanguage');if(dashboardSelector)dashboardSelector.value=supported;
