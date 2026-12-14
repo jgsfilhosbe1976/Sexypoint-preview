@@ -1950,6 +1950,11 @@ function applyAppearanceTranslations(lang){
   if(reg){const labels=reg.querySelectorAll(':scope > .form-grid > label');[ui.fullName,ui.birth,ui.email,ui.passwordMin,ui.phone,ui.residence].forEach((v,i)=>{if(labels[i])labels[i].childNodes[0].textContent=v+' '});const country=reg.querySelector('#registrationCountry option[value=""]');if(country)country.textContent=ui.selectCountry;const doc=reg.querySelector('.document-panel b');if(doc)doc.textContent=ui.ageIdentity;const professional=reg.querySelector('#professionalFields .form-grid');if(professional){const labs=professional.querySelectorAll('label');[ui.professionalName,ui.professionalCategory,ui.business,ui.profileCity].forEach((v,i)=>{if(labs[i])labs[i].childNodes[0].textContent=v+' '})}const submit=reg.querySelector('button[type="submit"]');if(submit)submit.textContent=ui.submit}
  }
  document.querySelectorAll('header .mobile-quick-link').forEach((el,i)=>{if(t.quick[i])el.textContent=t.quick[i]});
+ const headerLinks=document.querySelectorAll('header nav a');
+ if(headerLinks[0])headerLinks[0].textContent=t.quick[0];
+ const safetyLink=Array.from(headerLinks).find(el=>/safety|sécurité|segurança|seguridad|veiligheid|sicherheit/i.test(el.textContent)||el.getAttribute('href')==='#safety');
+ if(safetyLink)safetyLink.textContent=t.quick[1];
+ document.querySelectorAll('header .mobile-quick-link').forEach((el,i)=>{if(t.quick[i])el.textContent=t.quick[i]});
  const languageLabel=document.querySelector('.dash-language-label');if(languageLabel&&languageLabel.firstChild)languageLabel.firstChild.textContent=t.language+' ';
  const dash=document.querySelectorAll('.dash-top button');t.dashboard.forEach((v,i)=>{if(dash[i])dash[i].textContent=v});
  const set=(selector,value)=>{const el=document.querySelector(selector);if(el&&value)el.textContent=value};
@@ -1963,6 +1968,7 @@ function applyAppearanceTranslations(lang){
 function setLanguage(lang){
  const supported=['en','nl','fr','pt','es','de'].includes(lang)?lang:'en';
  setLanguageCore(supported);applyExtendedTranslations(supported);applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
+ applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
  try{localStorage.setItem('sp_language',supported)}catch(e){}
  const selector=document.getElementById('language');if(selector)selector.value=supported;
  const dashboardSelector=document.getElementById('dashboardLanguage');if(dashboardSelector)dashboardSelector.value=supported;
