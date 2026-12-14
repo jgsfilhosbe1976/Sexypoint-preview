@@ -2004,6 +2004,55 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+
+<script id="android-mobile-global-translation-guard">
+/* Android-only translation guard: always refresh the two quick links and the
+   Appearance filter after the global language selector changes. */
+(function(){
+  var labels={
+    en:{home:"Home",safety:"Safety",appearance:"APPEARANCE",hint:"Choose an appearance",all:"All appearances",options:["Blonde","Brunette","Redhead","Black","Asian"]},
+    nl:{home:"Home",safety:"Veiligheid",appearance:"UITERLIJK",hint:"Kies een uiterlijk",all:"Alle uiterlijken",options:["Blond","Brunet","Roodharig","Zwart","Aziatisch"]},
+    fr:{home:"Accueil",safety:"Sécurité",appearance:"APPARENCE",hint:"Choisissez une apparence",all:"Toutes les apparences",options:["Blonde","Brune","Rousse","Noire","Asiatique"]},
+    pt:{home:"Início",safety:"Segurança",appearance:"APARÊNCIA",hint:"Escolha uma aparência",all:"Todas as aparências",options:["Loira","Morena","Ruiva","Negra","Asiática"]},
+    es:{home:"Inicio",safety:"Seguridad",appearance:"APARIENCIA",hint:"Elija una apariencia",all:"Todas las apariencias",options:["Rubia","Morena","Pelirroja","Negra","Asiática"]},
+    de:{home:"Startseite",safety:"Sicherheit",appearance:"AUSSEHEN",hint:"Erscheinungsbild auswählen",all:"Alle Erscheinungsbilder",options:["Blond","Brünett","Rothaarig","Schwarz","Asiatisch"]}
+  };
+  function apply(lang){
+    var t=labels[lang]||labels.en;
+    document.querySelectorAll("header .mobile-quick-link").forEach(function(el,i){
+      el.textContent=i===0?t.home:i===1?t.safety:el.textContent;
+    });
+    var title=document.querySelector("[data-appearance-label]");
+    var hint=document.querySelector("[data-appearance-hint]");
+    if(title)title.textContent=t.appearance;
+    if(hint)hint.textContent=t.hint;
+    var select=document.getElementById("appearance");
+    if(select){
+      if(select.options.length&&select.options[0].value==="")select.options[0].textContent=t.all;
+      ["blonde","brunette","redhead","black","asian"].forEach(function(value,i){
+        var option=select.querySelector('option[value="'+value+'"]');
+        if(option)option.textContent=t.options[i];
+      });
+      select.setAttribute("aria-label",t.appearance);
+      select.setAttribute("title",t.hint);
+    }
+  }
+  var original=window.setLanguage;
+  window.setLanguage=function(lang){
+    var supported=["en","nl","fr","pt","es","de"].indexOf(lang)>=0?lang:"en";
+    try{if(typeof original==="function")original(supported)}catch(error){console.error("Global translation fallback:",error)}
+    try{apply(supported)}catch(error){console.error("Mobile translation refresh:",error)}
+  };
+  function initial(){
+    var selector=document.getElementById("language");
+    var lang=selector&&selector.value?selector.value:(localStorage.getItem("sp_language")||"en");
+    apply(lang);
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initial,{once:true});
+  else initial();
+})();
+</script>
+
 </body></html>
 
 /* Android-only corrective overrides: preserve the approved hero composition and all 72 demo slots. */
