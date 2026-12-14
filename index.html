@@ -1202,7 +1202,45 @@ main{background:#050504!important}
   }
 }
 
-.profile-placeholder{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#282219,#090909);color:#c6a45e;font-size:34px;letter-spacing:3px}.account-panel[hidden]{display:none!important}.account-muted{color:#bdb5a8;font-size:12px;line-height:1.6}.form-notice{padding:10px;background:#211b11;border-left:3px solid #c6a45e;color:#e9d8b0;font-size:12px;line-height:1.5}.account-panel .box{margin-bottom:18px}.account-panel input,.account-panel select,.account-panel textarea{width:100%;padding:12px;background:#0d0d0b;border:1px solid #50432e;color:#f5efe2;border-radius:3px;margin-top:6px}@media(max-width:650px){.account-panel .mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style>
+.profile-placeholder{display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#282219,#090909);color:#c6a45e;font-size:34px;letter-spacing:3px}.account-panel[hidden]{display:none!important}.account-muted{color:#bdb5a8;font-size:12px;line-height:1.6}.form-notice{padding:10px;background:#211b11;border-left:3px solid #c6a45e;color:#e9d8b0;font-size:12px;line-height:1.5}.account-panel .box{margin-bottom:18px}.account-panel input,.account-panel select,.account-panel textarea{width:100%;padding:12px;background:#0d0d0b;border:1px solid #50432e;color:#f5efe2;border-radius:3px;margin-top:6px}@media(max-width:650px){.account-panel .mini-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n/* FINAL MOBILE HEADER ALIGNMENT — desktop is not affected. */
+@media(max-width:650px){
+  header{
+    height:auto!important; min-height:0!important;
+    padding:12px 15px 22px!important;
+    display:flex!important; flex-direction:column!important;
+    align-items:stretch!important; justify-content:flex-start!important;
+    gap:9px!important; overflow:visible!important;
+  }
+  header>.logo{align-self:center!important}
+  header>nav{display:flex!important; justify-content:center!important; gap:30px!important}
+  header>.actions{
+    width:100%!important; display:grid!important;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:40px 40px!important;
+    grid-template-areas:"signin signin" "language create"!important;
+    gap:8px!important; align-items:stretch!important;
+  }
+  header>.actions>#language{
+    grid-area:language!important; display:flex!important;
+    box-sizing:border-box!important; width:100%!important;
+    min-width:0!important; max-width:100%!important;
+    height:40px!important; min-height:40px!important; max-height:40px!important;
+    margin:0!important; padding:0 12px!important;
+    justify-self:stretch!important; align-items:center!important;
+  }
+  header>.actions>button:first-of-type{grid-area:signin!important}
+  header>.actions>button:last-of-type{grid-area:create!important}
+  header>.actions>button,
+  header>.actions>.language-picker{
+    box-sizing:border-box!important; display:flex!important;
+    align-items:center!important; justify-content:center!important;
+    width:100%!important; min-width:0!important; max-width:100%!important;
+    height:40px!important; min-height:40px!important; max-height:40px!important;
+    margin:0!important; padding:0 12px!important;
+    line-height:1!important; border-radius:10px!important;
+  }
+}
+</style>
 
 
 
