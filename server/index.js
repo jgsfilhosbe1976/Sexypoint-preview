@@ -19,7 +19,7 @@ app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({
   origin(origin, callback) {
-    const allowed = [APP_ORIGIN, 'http://localhost:3000', 'http://127.0.0.1:5500'].filter(Boolean);
+    const allowed = [APP_ORIGIN, 'https://sexypoint-preview.onrender.com', 'https://sexypoint-android-test.onrender.com', 'http://localhost:3000', 'http://127.0.0.1:5500'].filter(Boolean);
     if (!origin || allowed.includes(origin)) return callback(null, true);
     return callback(new Error('Origin not allowed'));
   },
