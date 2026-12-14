@@ -1835,31 +1835,25 @@ function applyAppearanceTranslations(lang){
 }
 
 function applyProfileCardLabels(lang){
- const labels={en:{name:'Name',age:'Age',city:'City',antwerp:'Antwerp'},nl:{name:'Naam',age:'Leeftijd',city:'Stad',antwerp:'Antwerpen'},fr:{name:'Nom',age:'Âge',city:'Ville',antwerp:'Anvers'},pt:{name:'Nome',age:'Idade',city:'Cidade',antwerp:'Antuérpia'},es:{name:'Nombre',age:'Edad',city:'Ciudad',antwerp:'Amberes'},de:{name:'Name',age:'Alter',city:'Stadt',antwerp:'Antwerpen'}};
- const t=labels[lang]||labels.en;
+ const dictionaries={
+  en:{name:'Name',age:'Age',city:'City',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Antwerp',brussels:'Brussels'},categories:{women:'Women',men:'Men',trans:'Trans'},demo:'Fictional demo profile'},
+  nl:{name:'Naam',age:'Leeftijd',city:'Stad',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Antwerpen',brussels:'Brussel'},categories:{women:'Vrouwen',men:'Mannen',trans:'Trans'},demo:'Fictief demoprofiel'},
+  fr:{name:'Nom',age:'Âge',city:'Ville',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Anvers',brussels:'Bruxelles'},categories:{women:'Femmes',men:'Hommes',trans:'Trans'},demo:'Profil de démonstration fictif'},
+  pt:{name:'Nome',age:'Idade',city:'Cidade',cities:{amsterdam:'Amesterdão',rotterdam:'Roterdão',eindhoven:'Eindhoven',antwerp:'Antuérpia',brussels:'Bruxelas'},categories:{women:'Mulheres',men:'Homens',trans:'Trans'},demo:'Perfil demonstrativo fictício'},
+  es:{name:'Nombre',age:'Edad',city:'Ciudad',cities:{amsterdam:'Ámsterdam',rotterdam:'Róterdam',eindhoven:'Eindhoven',antwerp:'Amberes',brussels:'Bruselas'},categories:{women:'Mujeres',men:'Hombres',trans:'Trans'},demo:'Perfil de demostración ficticio'},
+  de:{name:'Name',age:'Alter',city:'Stadt',cities:{amsterdam:'Amsterdam',rotterdam:'Rotterdam',eindhoven:'Eindhoven',antwerp:'Antwerpen',brussels:'Brüssel'},categories:{women:'Frauen',men:'Männer',trans:'Trans'},demo:'Fiktives Demoprofil'}
+ };
+ const t=dictionaries[lang]||dictionaries.en;
+ const original=(el,key,fallback)=>{if(!el)return '';if(!el.dataset[key])el.dataset[key]=String(fallback??el.textContent??'').trim();return el.dataset[key]};
+ const setField=(el,label,value,boldValue=false)=>{if(!el)return;el.replaceChildren();const l=document.createElement('span');l.className='profile-field-label';l.textContent=label+': ';const v=document.createElement('span');v.className='profile-field-value';v.textContent=value;if(boldValue)v.style.fontWeight='700';el.append(l,v)};
  document.querySelectorAll('#profiles .profile:not(.ad-slot) .profile-info').forEach(info=>{
-  const card=info.closest('.profile'),nameEl=info.querySelector('.profile-name'),cityEl=info.querySelector('.location'),ageEl=info.querySelector('.profile-age');
-  const setField=(el,label,value,boldValue=false)=>{if(!el)return;el.replaceChildren();const l=document.createElement('span');l.className='profile-field-label';l.textContent=label+': ';const v=document.createElement('span');v.className='profile-field-value';v.textContent=value;if(boldValue)v.style.fontWeight='700';el.append(l,v)};
-  if(nameEl){const original=nameEl.dataset.sourceValue||(nameEl.dataset.sourceValue=nameEl.textContent.trim());setField(nameEl,t.name,original)}
-  if(cityEl){const original=cityEl.dataset.sourceValue||(cityEl.dataset.sourceValue=(card?.dataset.city||cityEl.textContent.replace(/^⌖\s*/,'').trim()));const value=String(original).toLowerCase()==='antwerp'?t.antwerp:original;setField(cityEl,t.city,value)}
-  if(ageEl){const original=ageEl.dataset.sourceValue||(ageEl.dataset.sourceValue=(ageEl.getAttribute('data-age')||ageEl.textContent.trim()));if(/^\d{1,2}$/.test(original)&&Number(original)>=18&&Number(original)<=99)setField(ageEl,t.age,original,true)}
+  const card=info.closest('.profile'),nameEl=info.querySelector('.profile-name'),cityEl=info.querySelector('.location'),ageEl=info.querySelector('.profile-age'),categoryEl=info.querySelector('.category');
+  if(nameEl){const value=original(nameEl,'sourceValue',nameEl.textContent.replace(/^(Name|Naam|Nom|Nome|Nombre|Name):\\s*/i,''));setField(nameEl,t.name,value)}
+  if(ageEl){const value=original(ageEl,'sourceValue',ageEl.getAttribute('data-age')||ageEl.textContent.replace(/^(Age|Leeftijd|Âge|Idade|Edad|Alter):\\s*/i,''));if(/^\\d{1,2}$/.test(value)&&Number(value)>=18&&Number(value)<=99)setField(ageEl,t.age,value,true)}
+  if(cityEl){const raw=original(cityEl,'sourceValue',card?.dataset.city||cityEl.textContent.replace(/^(City|Stad|Ville|Cidade|Ciudad|Stadt):\\s*/i,'').replace(/^⌖\\s*/,''));const key=String(raw).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');const cityKey=({amsterdam:'amsterdam',amesterdam:'amsterdam',rotterdam:'rotterdam',roterdao:'rotterdam',rotterdao:'rotterdam',eindhoven:'eindhoven',antwerp:'antwerp',antwerpen:'antwerp',anvers:'antwerp',antuerpia:'antwerp',amberes:'antwerp',brussels:'brussels',brussel:'brussels',bruxelles:'brussels',bruxelas:'brussels'}[key]||key);setField(cityEl,t.city,t.cities[cityKey]||raw)}
+  if(categoryEl){const raw=original(categoryEl,'sourceValue',categoryEl.textContent.trim());const key=raw.toLowerCase();const catKey=key.includes('women')||key.includes('vrouw')||key.includes('femme')||key.includes('mulher')||key.includes('mujer')||key.includes('frau')?'women':key.includes('men')||key.includes('mann')||key.includes('homme')||key.includes('homem')||key.includes('hombre')?'men':key.includes('trans')?'trans':null;categoryEl.textContent=raw.toLowerCase().includes('fictional')||raw.toLowerCase().includes('fictief')||raw.toLowerCase().includes('fictif')||raw.toLowerCase().includes('fictício')||raw.toLowerCase().includes('ficción')||raw.toLowerCase().includes('fiktiv')?t.demo:(catKey?t.categories[catKey]:raw)}
  });
 }
-
-// Keep profile-card labels synchronized when demo or published cards are inserted later.
-let profileCardTranslationObserver=null;
-function observeProfileCardTranslations(){
- const grid=document.getElementById('profiles');
- if(!grid||profileCardTranslationObserver)return;
- profileCardTranslationObserver=new MutationObserver(records=>{
-  const addedProfile=records.some(record=>Array.from(record.addedNodes||[]).some(node=>node.nodeType===1&&(node.matches?.('#profiles .profile')||node.querySelector?.('.profile'))));
-  if(addedProfile)applyProfileCardLabels(currentLanguage||'en');
- });
- profileCardTranslationObserver.observe(grid,{childList:true,subtree:true});
- applyProfileCardLabels(currentLanguage||'en');
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observeProfileCardTranslations);
-else observeProfileCardTranslations();
 
 function applySupplementaryTranslations(lang){
  const copy={
