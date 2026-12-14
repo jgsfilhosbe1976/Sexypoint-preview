@@ -1456,6 +1456,92 @@ main{background:#050504!important}
 }
 </style>
 
+<style id="final-mobile-header-one-row">
+/* MOBILE ONLY: keep globe, language, Sign in and Create account on one right-aligned row. */
+@media screen and (max-width:650px){
+  body>header{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:10px!important;
+    padding:10px 12px 12px!important;
+  }
+  body>header>.logo{align-self:center!important}
+  body>header>nav{display:none!important}
+  body>header>.actions{
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:6px!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  body>header>.actions>.language-globe{
+    display:inline-flex!important;
+    flex:0 0 18px!important;
+    width:18px!important;
+    height:18px!important;
+    margin:0!important;
+    order:1!important;
+  }
+  body>header>.actions>#language{
+    display:block!important;
+    flex:0 1 58px!important;
+    width:58px!important;
+    min-width:48px!important;
+    max-width:58px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    margin:0!important;
+    padding:0 15px 0 6px!important;
+    line-height:normal!important;
+    text-align:center!important;
+    text-align-last:center!important;
+    border-radius:5px!important;
+    order:2!important;
+  }
+  body>header>.actions>button[onclick*="signin"]{
+    display:flex!important;
+    flex:0 1 92px!important;
+    width:92px!important;
+    min-width:70px!important;
+    max-width:92px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    margin:0!important;
+    padding:0 7px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+    font-size:clamp(9px,2.7vw,11px)!important;
+    border-radius:5px!important;
+    order:3!important;
+  }
+  body>header>.actions>button[onclick*="register"]{
+    display:flex!important;
+    flex:0 1 112px!important;
+    width:112px!important;
+    min-width:88px!important;
+    max-width:112px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    margin:0!important;
+    padding:0 7px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    white-space:nowrap!important;
+    font-size:clamp(9px,2.7vw,11px)!important;
+    border-radius:5px!important;
+    order:4!important;
+  }
+}
+</style>
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
