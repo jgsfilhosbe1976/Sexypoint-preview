@@ -2082,24 +2082,35 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
 <!-- Mobile homepage showcase recovery: keep six fictional demo cards visible without changing desktop or advertising slots. -->
 <style id="mobile-demo-profile-recovery">
 @media screen and (max-width:650px){
-  #profiles .demo-profile.mobile-demo-visible{display:block!important}
-  #profiles .demo-profile.mobile-demo-hidden{display:none!important}
+  #featuredProfiles #profiles>.profile.demo-profile.mobile-demo-visible{display:block!important;visibility:visible!important;opacity:1!important}
+  #featuredProfiles #profiles>.profile.demo-profile.mobile-demo-hidden{display:none!important}
+  #featuredProfiles #profiles>.profile.demo-profile.mobile-demo-visible .portrait{display:block!important;visibility:visible!important;opacity:1!important}
 }
 </style>
 <script id="mobile-demo-profile-recovery-script">
 (function(){
-  function markMobileShowcase(){
-    var cards=document.querySelectorAll('#profiles .demo-profile');
-    cards.forEach(function(card,index){
-      card.classList.toggle('mobile-demo-visible',index<6);
-      card.classList.toggle('mobile-demo-hidden',index>=6);
+  function restoreMobileDemoProfiles(){
+    if(!window.matchMedia || !window.matchMedia('(max-width:650px)').matches)return;
+    var grid=document.getElementById('profiles');
+    if(!grid)return;
+    var cards=Array.from(grid.querySelectorAll('.demo-profile'));
+    cards.slice(0,6).forEach(function(card){
+      card.classList.add('mobile-demo-visible');
+      card.classList.remove('mobile-demo-hidden');
+      card.style.setProperty('display','block','important');
+      card.style.setProperty('visibility','visible','important');
+      card.style.setProperty('opacity','1','important');
+      if(card.parentElement!==grid)grid.appendChild(card);
+    });
+    cards.slice(6).forEach(function(card){
+      card.classList.remove('mobile-demo-visible');
+      card.classList.add('mobile-demo-hidden');
     });
   }
-  if(document.readyState==='loading'){
-    document.addEventListener('DOMContentLoaded',markMobileShowcase,{once:true});
-  }else{
-    markMobileShowcase();
-  }
+  window.restoreMobileDemoProfiles=restoreMobileDemoProfiles;
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreMobileDemoProfiles);
+  else restoreMobileDemoProfiles();
+  window.addEventListener('resize',restoreMobileDemoProfiles);
 })();
 </script>
 
