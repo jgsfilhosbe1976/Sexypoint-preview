@@ -2032,4 +2032,17 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
   }
 }
 </style>
+
+<style id="android-language-label-vertical-centering">
+/* Android mobile only: move the EN/NL/FR label slightly upward to the visual center. */
+@media screen and (max-width:700px){
+  html.android-device body>header>.actions>#language{
+    line-height:49px!important;
+    padding-top:0!important;
+    padding-bottom:4px!important;
+    text-align:center!important;
+    text-align-last:center!important;
+  }
+}
+</style>
 </body></html>
