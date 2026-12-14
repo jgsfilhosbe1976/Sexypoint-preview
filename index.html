@@ -1605,7 +1605,7 @@ function openSafetyModal(){const d=safetyCopy[currentLanguage]||safetyCopy.en;do
 function closeSafetyModal(){document.getElementById('safetyModal').classList.remove('show');document.body.style.overflow=''}
 
 let currentProfilePage=1;
-const PROFILE_PAGE_SIZE=36;
+const PROFILE_PAGE_SIZE=72;
 const PROFILE_GENDERS=["Women","Men","Trans"];
 function getProfileCards(){return Array.from(document.querySelectorAll("#profiles .profile"))}
 function buildProfilePages(cards){
@@ -1645,22 +1645,30 @@ function filterProfiles(resetPage=true){
  const city=document.getElementById("city")?.value||"All cities";
  const category=document.getElementById("category")?.value||"All categories";
  const all=getProfileCards();
- const filtered=all.filter(p=>(city==="All cities"||p.dataset.city===city)&&(category==="All categories"||p.dataset.cat===category));
+ const realOrShowcase=all.filter(p=>!p.classList.contains("ad-slot"));
+ const filtered=realOrShowcase.filter(p=>(city==="All cities"||p.dataset.city===city)&&(category==="All categories"||p.dataset.cat===category));
  const pages=buildProfilePages(filtered);
  if(resetPage)currentProfilePage=1;
  currentProfilePage=Math.max(1,Math.min(currentProfilePage,Math.max(1,pages.length)));
  all.forEach(p=>p.style.display="none");
  const grid=document.getElementById("profiles");
  if(grid){
-  grid.querySelectorAll(".gender-group-label").forEach(el=>el.remove());
+  grid.querySelectorAll(".gender-group-label,.profile-empty-state").forEach(el=>el.remove());
   const page=pages[currentProfilePage-1]||[];
   page.forEach(group=>{
    const heading=document.createElement("h3");
    heading.className="gender-group-label";
-   heading.textContent=group.gender==="Women"?"Women":group.gender==="Men"?"Men":"Trans";
+   heading.textContent=group.gender;
    grid.appendChild(heading);
    group.cards.forEach(card=>{card.style.display="";grid.appendChild(card)});
   });
+  if(!filtered.length){
+   const empty=document.createElement("p");
+   empty.className="profile-empty-state";
+   empty.textContent="Perfil indisponível no momento";
+   empty.setAttribute("role","status");
+   grid.appendChild(empty);
+  }
  }
  renderProfilePagination(pages);
 }
@@ -1690,7 +1698,7 @@ function switchAccountTab(tab){document.querySelectorAll(".account-panel").forEa
 async function accountApi(path,options={}){const response=await fetch(API_BASE+path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"The requested service is currently unavailable.");return data}
 function escapeAccountText(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 async function fetchPublishedProfiles(){const [nl,be]=await Promise.all([accountApi("/api/profiles?country=NL"),accountApi("/api/profiles?country=BE")]);return [...(nl.profiles||[]),...(be.profiles||[])]}
-function profileCardMarkup(p){const name=escapeAccountText(p.display_name),city=escapeAccountText(p.city),cat=escapeAccountText(p.category);return '<article class="profile" data-city="'+city+'" data-cat="'+cat+'"><div class="portrait profile-placeholder"><span>SP</span></div><div class="profile-info"><span class="verified">18+ · Verified listing</span><div class="profile-name">'+name+'</div><div class="location">⌖ '+city+'</div><div class="category">'+cat+'</div></div></article>'}
+function profileCardMarkup(p){const name=escapeAccountText(p.display_name),city=escapeAccountText(p.city),raw=String(p.category||"").toLowerCase(),cat=({women:"Women",men:"Men",trans:"Trans"}[raw]||"");return '<article class="profile" data-city="'+city+'" data-cat="'+cat+'"><div class="portrait profile-placeholder"><span>SP</span></div><div class="profile-info"><span class="verified">18+ · Verified listing</span><div class="profile-name">'+name+'</div><div class="location">⌖ '+city+'</div><div class="category">'+cat+'</div></div></article>'}
 async function loadPublicProfiles(){const grid=document.getElementById("profiles");if(!grid)return;const showcaseCards=Array.from(grid.querySelectorAll(".demo-profile")),adSlots=Array.from(grid.querySelectorAll(".ad-slot"));try{const profiles=await fetchPublishedProfiles();if(profiles.length){const city=document.getElementById("city")?.value||"All cities",category=document.getElementById("category")?.value||"All categories",filtered=profiles.filter(p=>(city==="All cities"||p.city===city)&&(category==="All categories"||String(p.category).toLowerCase()===category.toLowerCase()));if(filtered.length){grid.innerHTML=filtered.map(profileCardMarkup).join("");showcaseCards.forEach(card=>grid.appendChild(card));adSlots.forEach(slot=>grid.appendChild(slot));}}}catch(error){console.warn("Published profiles unavailable; keeping the homepage showcase and advertising slots.",error)}refreshProfilePagination()}
 async function loadDashboardData(){try{const data=await accountApi("/api/auth/me");currentAccountUser=data.user;window.currentAccountRole=data.user.role;const w=document.getElementById("accountWelcome");if(w)w.textContent="Welcome, "+(data.user.full_name||"member");const st=document.getElementById("accountStatus");if(st)st.textContent=data.user.status==="active"?"Active account":"Verification pending";const intro=document.getElementById("accountIntro");if(intro)intro.textContent=data.user.role==="professional"?"Manage your listing and booking requests.":"Browse published profiles and manage your booking requests.";const activity=document.getElementById("accountActivity");if(activity)activity.textContent=data.user.email_verified_at?"Your email address is verified.":"Please verify your email address to activate account access.";const overview=document.getElementById("accountOverview");if(overview)overview.textContent="Account type: "+data.user.role+". Account status: "+data.user.status+".";const pro=document.getElementById("professionalProfileBox");if(pro)pro.hidden=data.user.role!=="professional";const client=document.getElementById("clientBookingBox");if(client)client.hidden=data.user.role!=="client";await Promise.all([loadAccountProfiles(),loadAccountBookings()]);renderAccountDetails()}catch(error){const box=document.getElementById("accountOverview");if(box)box.textContent=error.message}}
 async function loadAccountProfiles(){const target=document.getElementById("accountProfiles");if(!target)return;target.textContent="Loading profiles…";try{accountProfiles=await fetchPublishedProfiles();target.innerHTML=accountProfiles.length?accountProfiles.map(profileCardMarkup).join(""):'<p class="account-muted">No published profiles are currently available.</p>';const select=document.getElementById("bookingProfileSelect");if(select)select.innerHTML='<option value="">Select a profile</option>'+accountProfiles.map(p=>'<option value="'+escapeAccountText(p.id)+'">'+escapeAccountText(p.display_name)+' · '+escapeAccountText(p.city)+'</option>').join("")}catch(error){target.textContent=error.message}}
