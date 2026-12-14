@@ -1257,6 +1257,78 @@ main{background:#050504!important}
 }
 
 </style>
+
+<style id="desktop-header-final-alignment">
+/* DESKTOP ONLY: keep globe + language + access controls on one aligned row. */
+@media screen and (min-width:1051px){
+  body>header{
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+  }
+  body>header>.actions{
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:10px!important;
+    width:auto!important;
+    margin:0 0 0 auto!important;
+    padding:0!important;
+    transform:none!important;
+    white-space:nowrap!important;
+  }
+  body>header>.actions>.language-globe{
+    display:inline-flex!important;
+    flex:0 0 20px!important;
+    width:20px!important;
+    height:42px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    margin:0!important;
+  }
+  body>header>.actions>.language-globe svg{
+    display:block!important;
+    width:20px!important;
+    height:20px!important;
+  }
+  body>header>.actions>#language{
+    display:block!important;
+    flex:0 0 112px!important;
+    width:112px!important;
+    min-width:112px!important;
+    max-width:112px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    margin:0!important;
+    padding:0 24px 0 12px!important;
+    box-sizing:border-box!important;
+    border-radius:4px!important;
+    line-height:42px!important;
+  }
+  body>header>.actions>button[onclick*="signin"],
+  body>header>.actions>button[onclick*="register"]{
+    display:inline-flex!important;
+    flex:0 0 138px!important;
+    width:138px!important;
+    min-width:138px!important;
+    max-width:138px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    margin:0!important;
+    padding:0 10px!important;
+    box-sizing:border-box!important;
+    align-items:center!important;
+    justify-content:center!important;
+    border-radius:4px!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
