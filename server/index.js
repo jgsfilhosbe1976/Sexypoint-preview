@@ -221,6 +221,10 @@ app.post('/api/auth/login', asyncRoute(async (req,res) => {
 }));
 app.post('/api/auth/logout', (req,res) => { res.clearCookie('sp_session', { ...cookieOptions, maxAge: undefined }); res.json({ ok:true }); });
 app.get('/api/auth/me', authenticate, (req,res) => res.json({ user: req.user }));
+app.get('/api/professional/app-access', authenticate, requireRole('professional'), (req,res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ allowed:true, role:'professional', appType:'pwa', platforms:['android','ios'], nativePackagesAvailable:false, message:'Professional PWA access confirmed.' });
+});
 
 app.get('/api/profiles', asyncRoute(async (req,res) => {
   if (!requireConfig(res)) return;
