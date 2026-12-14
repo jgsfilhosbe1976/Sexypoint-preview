@@ -1236,6 +1236,18 @@ header{box-sizing:border-box}
   }
 }
 
+
+/* FINAL SIZE ADJUSTMENT — Android mobile only: halve the two account buttons. */
+@media screen and (max-width: 900px) {
+  body > header > .actions > #headerSignIn,
+  body > header > .actions > #headerCreateAccount {
+    flex: 0 0 90px !important;
+    width: 90px !important;
+    min-width: 90px !important;
+    max-width: 90px !important;
+  }
+}
+
 </style>
 
 </head>
