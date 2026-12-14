@@ -2067,6 +2067,59 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 })();
 </script>
 
+
+<style id="android-account-buttons-click-fix">
+@media screen and (max-width:700px){
+  html.android-device body>header,
+  html.android-device body>header>.actions{
+    position:relative!important;
+    z-index:100!important;
+    isolation:isolate!important;
+    pointer-events:auto!important;
+  }
+  html.android-device body>header>.actions>#headerSignIn,
+  html.android-device body>header>.actions>#headerCreateAccount{
+    position:relative!important;
+    z-index:101!important;
+    display:flex!important;
+    pointer-events:auto!important;
+    touch-action:manipulation!important;
+    cursor:pointer!important;
+  }
+  html.android-device body>#modal{
+    z-index:10000!important;
+    pointer-events:auto!important;
+  }
+  html.android-device body>#modal .modal-card{
+    pointer-events:auto!important;
+  }
+}
+</style>
+<script id="android-account-buttons-click-fix-js">
+(function(){
+  function bindAccountButtons(){
+    var sign=document.getElementById("headerSignIn");
+    var create=document.getElementById("headerCreateAccount");
+    function bind(button,type){
+      if(!button||button.dataset.androidClickBound==="yes")return;
+      button.dataset.androidClickBound="yes";
+      button.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        try{
+          if(typeof window.openModal==="function")window.openModal(type);
+          else console.error("SexyPoint account modal function is unavailable.");
+        }catch(error){console.error("Could not open "+type+" modal:",error)}
+      },true);
+    }
+    bind(sign,"signin");
+    bind(create,"register");
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindAccountButtons,{once:true});
+  else bindAccountButtons();
+})();
+</script>
+
 </body></html>
 
 /* Android-only corrective overrides: preserve the approved hero composition and all 72 demo slots. */
