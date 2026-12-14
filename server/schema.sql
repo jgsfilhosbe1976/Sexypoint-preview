@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   user_id BIGINT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   display_name TEXT NOT NULL,
   category TEXT NOT NULL CHECK (category IN ('women','men','trans','other')),
+  appearance TEXT,
   country_code CHAR(2) NOT NULL,
   city TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
@@ -98,3 +99,12 @@ CREATE TABLE IF NOT EXISTS admin_login_codes (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS admin_login_codes_user_idx ON admin_login_codes(user_id, expires_at);
+
+
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS appearance TEXT;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='profiles_appearance_check' AND conrelid='profiles'::regclass) THEN
+    ALTER TABLE profiles ADD CONSTRAINT profiles_appearance_check CHECK (appearance IS NULL OR appearance IN ('blonde','brunette','black'));
+  END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS profiles_appearance_idx ON profiles(appearance);
