@@ -2,7 +2,7 @@
   "name": "SexyPoint.eu",
   "short_name": "SexyPoint",
   "description": "Private adult profile discovery for the Netherlands and Belgium.",
-  "start_url": "/",
+  "start_url": "/?professional-app=1",
   "scope": "/",
   "display": "standalone",
   "background_color": "#080807",
