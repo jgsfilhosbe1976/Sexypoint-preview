@@ -1677,7 +1677,7 @@ function openModal(type){
  if(!register&&!signin)return false;
  if(signin)resetSignInChallenge();
  registerPanel.hidden=!register;signinPanel.hidden=!signin;if(adminPanel)adminPanel.hidden=true;if(feedback)feedback.textContent='';
- if(register){const title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');if(title)title.textContent='Create your SexyPoint account';if(copy)copy.textContent='Choose Client or Professional. Email verification and age checks are required.';if(typeof selectRegistrationRole==='function')selectRegistrationRole('client');if(window.matchMedia('(max-width: 650px)').matches&&typeof applyExtendedTranslations==='function')applyExtendedTranslations(currentLanguage||'en')}
+ if(register){const title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');if(title)title.textContent='Create your SexyPoint account';if(copy)copy.textContent='Choose Client or Professional. Email verification and age checks are required.';if(typeof selectRegistrationRole==='function')selectRegistrationRole('client');if(typeof applyExtendedTranslations==='function')applyExtendedTranslations(currentLanguage||'en')}
  else if(typeof updateModalCopy==='function')updateModalCopy('signin');
  modal.classList.add('show');modal.style.display='grid';document.body.style.overflow='hidden';return true;
 }
@@ -1690,7 +1690,7 @@ document.addEventListener('click',function(event){
  event.preventDefault();event.stopPropagation();
  openModal(button.getAttribute('onclick').includes('register')?'register':'signin');
 },true);
-function selectRegistrationRole(role){document.querySelectorAll('.role-choice').forEach(b=>b.classList.toggle('active',b.dataset.role===role));document.getElementById('professionalFields').hidden=role!=='professional';const appearance=document.getElementById('professionalAppearance');if(appearance)appearance.required=role==='professional';document.getElementById('modalTitle').textContent=role==='professional'?'Professional registration':'Client registration';if(window.matchMedia('(max-width: 650px)').matches&&typeof applyExtendedTranslations==='function')applyExtendedTranslations(currentLanguage||'en');}
+function selectRegistrationRole(role){document.querySelectorAll('.role-choice').forEach(b=>b.classList.toggle('active',b.dataset.role===role));document.getElementById('professionalFields').hidden=role!=='professional';const appearance=document.getElementById('professionalAppearance');if(appearance)appearance.required=role==='professional';document.getElementById('modalTitle').textContent=role==='professional'?'Professional registration':'Client registration';if(typeof applyExtendedTranslations==='function')applyExtendedTranslations(currentLanguage||'en');}
 function showSelectedFile(input){const el=document.getElementById('fileName');if(el)el.textContent=input.files&&input.files[0]?input.files[0].name:'Choose a file (JPG, PNG or PDF)'}
 async function submitRegistration(event){event.preventDefault();const f=event.currentTarget,fd=new FormData(f),country=String(fd.get('country')||'');const payload={email:fd.get('email'),password:fd.get('password'),fullName:fd.get('fullName'),dateOfBirth:fd.get('birthDate'),phone:fd.get('phone'),countryCode:country==='Belgium'?'BE':country==='Netherlands'?'NL':'',city:fd.get('city'),role:document.querySelector('.role-choice.active')?.dataset.role||'client',professionalDetails:{displayName:fd.get('displayName')||'',category:fd.get('professionalCategory')||'',appearance:fd.get('professionalAppearance')||'',businessNumber:fd.get('businessNumber')||'',profileCity:fd.get('profileCity')||''},consents:Array.from(f.querySelectorAll('input[name="consents"]:checked')).map(x=>x.value)};const box=document.getElementById('formFeedback');box.textContent='Submitting securely…';try{const r=await fetch(API_BASE+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(payload)});const data=await r.json();box.textContent=data.message||data.error||'Registration could not be completed.';if(r.ok)f.reset()}catch(e){box.textContent='The account service is not reachable yet. Please try again later.'}}
 function showPublic(){document.getElementById('public').style.display='block';document.getElementById('dashboard').style.display='none';window.currentAccountRole=null;updateHowNav();window.scrollTo(0,0)}
@@ -1877,7 +1877,7 @@ function setLanguageCore(lang){
   const title=document.querySelector('#modalTitle');if(title&&document.querySelector('#registerPanel')&&!document.querySelector('#registerPanel').hidden)title.textContent=document.querySelector('[data-role="professional"].active')?reg.proTitle:reg.clientTitle;
   const close=document.querySelector('#modal > .modal-card > .btn');if(close)close.textContent=reg.close;
  }
- if(window.matchMedia('(max-width: 650px)').matches)applyExtendedTranslations(lang);
+ if(window.matchMedia('(min-width: 651px)').matches)applyExtendedTranslations(lang);
 
 }
 function applyExtendedTranslations(lang){
@@ -1890,6 +1890,21 @@ function applyExtendedTranslations(lang){
   es:{consents:['Acepto las Condiciones de uso.','Confirmo que he leído el Aviso de privacidad.','Acepto las normas de seguridad y conducta y confirmo que tengo al menos 18 años.'],account:'Mi cuenta',signin:'Iniciar sesión',create:'Crear cuenta',close:'Cerrar',client:'Cliente',professional:'Profesional',submit:'Enviar solicitud de registro',registrationNotice:'Los datos de registro se envían al servicio de la plataforma. Los documentos de identidad se procesan por separado mediante el proveedor de verificación aprobado.'}
  };
  const t=words[lang]||words.en;
+ if(window.matchMedia('(min-width: 651px)').matches){
+  const copy={
+   en:{clientTitle:'Client registration',proTitle:'Professional registration',description:'Choose Client or Professional. Email verification and age checks are required.'},
+   nl:{clientTitle:'Klantregistratie',proTitle:'Registratie professional',description:'Kies Klant of Professional. E-mailverificatie en leeftijdscontrole zijn verplicht.'},
+   fr:{clientTitle:'Inscription client',proTitle:'Inscription professionnelle',description:'Choisissez Client ou Professionnelle. La vérification de l’e-mail et de l’âge est obligatoire.'},
+   pt:{clientTitle:'Registo de cliente',proTitle:'Registo profissional',description:'Escolha Cliente ou Profissional. A verificação do e-mail e da idade é obrigatória.'},
+   es:{clientTitle:'Registro de cliente',proTitle:'Registro profesional',description:'Elija Cliente o Profesional. Se requieren la verificación del correo electrónico y de la edad.'},
+   de:{clientTitle:'Kundenregistrierung',proTitle:'Registrierung für Anbieter',description:'Wählen Sie Kunde oder Anbieter. E-Mail- und Altersprüfung sind erforderlich.'}
+  }[lang]||{clientTitle:'Client registration',proTitle:'Professional registration',description:'Choose Client or Professional. Email verification and age checks are required.'};
+  const panel=document.getElementById('registerPanel'),title=document.getElementById('modalTitle'),intro=document.getElementById('modalText');
+  if(panel&&!panel.hidden){
+   if(title)title.textContent=document.querySelector('.role-choice[data-role="professional"].active')?copy.proTitle:copy.clientTitle;
+   if(intro)intro.textContent=copy.description;
+  }
+ }
  if(window.matchMedia('(max-width: 650px)').matches){
   const copy={
    en:{clientTitle:'Client registration',proTitle:'Professional registration',description:'Choose Client or Professional. Email verification and age checks are required.'},
