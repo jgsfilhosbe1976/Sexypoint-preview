@@ -1816,4 +1816,83 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
 </style>
 
 
+
+<style id="mobile-header-divider-final">
+/* MOBILE ONLY: keep the lower controls compact and completely above the header divider. */
+@media screen and (max-width:650px){
+  body>header{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:12px 14px 22px!important;
+    margin-bottom:28px!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  body>header>.logo{
+    align-self:center!important;
+    margin:0 auto 2px!important;
+  }
+  body>header>nav{display:none!important}
+  body>header>.actions{
+    display:grid!important;
+    grid-template-columns:76px minmax(0,1fr)!important;
+    grid-template-rows:44px 44px!important;
+    grid-auto-rows:44px!important;
+    gap:8px!important;
+    width:100%!important;
+    min-width:0!important;
+    align-items:stretch!important;
+    margin:0!important;
+  }
+  body>header>.actions>button[onclick*="signin"]{
+    grid-column:1/-1!important;
+    grid-row:1!important;
+  }
+  body>header>.actions>#language{
+    grid-column:1!important;
+    grid-row:2!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:44px!important;
+    min-height:44px!important;
+    max-height:44px!important;
+    margin:0!important;
+    padding:0 17px 0 7px!important;
+    box-sizing:border-box!important;
+    border:1px solid #B99B60!important;
+    border-radius:9px!important;
+    font-size:11px!important;
+    line-height:1!important;
+  }
+  body>header>.actions>button[onclick*="register"]{
+    grid-column:2!important;
+    grid-row:2!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:44px!important;
+    min-height:44px!important;
+    max-height:44px!important;
+    margin:0!important;
+    padding:0 10px!important;
+    box-sizing:border-box!important;
+    border-radius:9px!important;
+    font-size:12px!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+}
+</style>
+
 </body></html>
