@@ -1035,20 +1035,7 @@ main{background:#050504!important}
   }
 }
 
-/* HOTFIX MOBILE HEADER — applied to the LIVE sexypoint-preview Render service.
-   Exactly three equal controls in one row; desktop styles remain unchanged. */
-@media screen and (max-width:650px){
-  body>header{
-    display:flex!important;flex-direction:column!important;
-    align-items:stretch!important;justify-content:flex-start!important;
-    height:auto!important;min-height:0!important;
-    padding:12px 12px 16px!importy-cimpppe-color:#080807!important;color:#ead9ad!important;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23ead9ad' stroke-width='1.5'/%3E%3C/svg%3E")!important;
-    background-repeat:no-repeat!important;background-position:right 5px center!important;
-  }
-  body>header>.actions>button[onclick*="signin"]{grid-column:2!important}
-  body>header>.actions>button[onclick*="register"]{grid-column:3!important}
-}
+/* Removed malformed mobile header hotfix: it injected a detached chevron into the header background. */
 
 
 /* Language selector: override Android's native pill-shaped select styling. */
@@ -1437,22 +1424,6 @@ main{background:#050504!important}
 }
 </style>
 
-
-<style id="android-remove-quick-links-chevron">
-/* Android mobile only: remove the stray downward accent beside the quick links.
-   Keep the Iniciar and Segurança labels and their click actions unchanged. */
-@media screen and (max-width:700px){
-  html.android-device body>header>.mobile-quick-links::before,
-  html.android-device body>header>.mobile-quick-links::after,
-  html.android-device body>header>.mobile-quick-links>.mobile-quick-link::before,
-  html.android-device body>header>.mobile-quick-links>.mobile-quick-link::after{
-    content:none!important;
-    display:none!important;
-    background:none!important;
-    border:0!important;
-  }
-}
-</style>
 
 </head>
 <body>
