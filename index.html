@@ -2013,7 +2013,7 @@ function applyAppearanceTranslations(lang){
   put('#installModal h3',ui.installTitle);put('#installHelp',ui.installIntro);put('#installModal .btn',ui.gotIt);
   if(document.querySelector('#signinPanel')?.hidden!==false){put('#modalTitle',ui.createTitle);put('#modalText',ui.chooseRole)}
   const sign=document.querySelector('#signinForm button[type="submit"]');if(sign)sign.textContent=ui.secureSign;
-  const signNote=document.querySelector('#signinPanel .form-notice');if(signNote)signNote.textContent=ui.signNote;
+  put('#signinNote',ui.signNote);
   const reg=document.querySelector('#registrationForm');
   if(reg){const labels=reg.querySelectorAll(':scope > .form-grid > label');[ui.fullName,ui.birth,ui.email,ui.passwordMin,ui.phone,ui.residence].forEach((v,i)=>{if(labels[i])labels[i].childNodes[0].textContent=v+' '});const country=reg.querySelector('#registrationCountry option[value=""]');if(country)country.textContent=ui.selectCountry;const doc=reg.querySelector('.document-panel b');if(doc)doc.textContent=ui.ageIdentity;const professional=reg.querySelector('#professionalFields .form-grid');if(professional){const labs=professional.querySelectorAll('label');[ui.professionalName,ui.professionalCategory,ui.business,ui.profileCity].forEach((v,i)=>{if(labs[i])labs[i].childNodes[0].textContent=v+' '})}const submit=reg.querySelector('button[type="submit"]');if(submit)submit.textContent=ui.submit}
  }
