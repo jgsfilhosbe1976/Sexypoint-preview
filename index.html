@@ -1624,7 +1624,7 @@ function renderProfilePagination(pages){
  addButton("←",Math.max(1,currentProfilePage-1),false,currentProfilePage===1);
  pages.forEach((_,i)=>addButton(String(i+1),i+1,i+1===currentProfilePage));
  addButton("→",Math.min(pages.length,currentProfilePage+1),false,currentProfilePage===pages.length);
- const summary=document.createElement("span");summary.className="page-summary";summary.textContent="Page "+currentProfilePage+" of "+pages.length;nav.appendChild(summary);
+ const summary=document.createElement("span");summary.className="page-summary";summary.textContent=({en:"Page ",nl:"Pagina ",fr:"Page ",pt:"Página ",es:"Página ",de:"Seite "}[currentLanguage]||"Page ")+currentProfilePage+({en:" of ",nl:" van ",fr:" sur ",pt:" de ",es:" de ",de:" von "}[currentLanguage]||" of ")+pages.length;nav.appendChild(summary);
 }
 function filterProfiles(resetPage=true){
  const city=document.getElementById("city")?.value||"All cities";
@@ -1758,8 +1758,8 @@ function setLanguageCore(lang){
  const headings=document.querySelectorAll('.section-title h2');if(headings[0])headings[0].textContent=t.exploreCat;if(headings[1])headings[1].textContent=t.featured;
  const tiles=document.querySelectorAll('.category-tile');const names=[t.women,t.men,t.trans];tiles.forEach((el,i)=>{const small=el.querySelector('small'),b=el.querySelector('b'),it=el.querySelector('i');if(small){const profileWord={en:"PROFILES",nl:"PROFIELEN",fr:"PROFILS",pt:"PERFIS",es:"PERFILES",de:"PROFILE"}[lang]||"PROFILES";small.textContent="18+ "+profileWord;}if(b)b.textContent=names[i];if(it)it.textContent=t.explore});
  const tabs=document.querySelectorAll('.listing-tabs button');[t.all,t.women,t.men,t.trans].forEach((v,i)=>{if(tabs[i])tabs[i].textContent=v});
- put('.profile-directory-label','PUBLISHED PROFILES · 18+');
- document.querySelectorAll('.profile:not(.ad-slot) .verified').forEach(el=>{el.textContent='18+ · Verified listing'});
+ put('.profile-directory-label',({en:'PUBLISHED PROFILES · 18+',nl:'GEPUBLICEERDE PROFIELEN · 18+',fr:'PROFILS PUBLIÉS · 18+',pt:'PERFIS PUBLICADOS · 18+',es:'PERFILES PUBLICADOS · 18+',de:'VERÖFFENTLICHTE PROFILE · 18+'})[lang]||'PUBLISHED PROFILES · 18+');
+ document.querySelectorAll('.profile:not(.ad-slot) .verified').forEach(el=>{el.textContent=({en:'18+ · Verified listing',nl:'18+ · Geverifieerd profiel',fr:'18+ · Profil vérifié',pt:'18+ · Perfil verificado',es:'18+ · Perfil verificado',de:'18+ · Verifiziertes Profil'})[lang]||'18+ · Verified listing'});
  const adCopy={en:['AVAILABLE SLOT','Available','for advertising','Reserve this space','18+ · ADVERTISING SPACE'],nl:['BESCHIKBARE PLEK','Beschikbaar','voor advertenties','Reserveer deze plek','18+ · ADVERTENTIERUIMTE'],fr:['EMPLACEMENT DISPONIBLE','Disponible','pour publicité','Réservez cet espace','18+ · ESPACE PUBLICITAIRE'],es:['ESPACIO DISPONIBLE','Disponible','para publicidad','Reserve este espacio','18+ · ESPACIO PUBLICITARIO'],pt:['ESPAÇO DISPONÍVEL','Disponível','para divulgação','Reserve este espaço','18+ · ESPAÇO PUBLICITÁRIO'],de:['PLATZ VERFÜGBAR','Verfügbar','für Werbung','Diesen Platz reservieren','18+ · WERBEFLÄCHE']}[lang]||['AVAILABLE SLOT','Available','for advertising','Reserve this space','18+ · ADVERTISING SPACE'];document.querySelectorAll('.profile.ad-slot').forEach(el=>{const v=el.querySelector('.verified'),n=el.querySelector('.profile-name'),l=el.querySelector('.location'),c=el.querySelector('.category'),k=el.querySelector('.ad-slot-kicker');if(v)v.textContent=adCopy[0];if(n)n.textContent=adCopy[1];if(l)l.textContent=adCopy[2];if(c)c.textContent=adCopy[3];if(k)k.textContent=adCopy[4]});
   const note=document.querySelector('.note');if(note)note.innerHTML='<strong>'+t.safetyTitle+'</strong><br>'+t.note;
  const db=document.querySelectorAll('.dash-top button');t.dash.forEach((v,i)=>{if(db[i])db[i].textContent=v});
