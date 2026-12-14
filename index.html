@@ -1848,7 +1848,7 @@ async function installApp(platform){
 const savedLang=localStorage.getItem('sp_language');if(savedLang&&document.getElementById('language')){document.getElementById('language').value=savedLang;setLanguage(savedLang)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;});
 window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent=(translations[currentLanguage]||translations.en).android;deferredInstallPrompt=null});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=20',{updateViaCache:'none'}).catch(()=>{}))}
 
 
 
@@ -2112,4 +2112,107 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
 
 </style>
 
+<style id="mobile-header-single-source">
+/* One mobile header layout. Desktop is intentionally unaffected. */
+@media screen and (max-width:650px){
+  html body>header{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    margin:0 0 16px!important;
+    padding:12px 14px 16px!important;
+    gap:10px!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  html body>header>.logo{align-self:center!important;margin:0 auto!important}
+  html body>header>nav{display:none!important}
+  html body>header>.actions{
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-template-rows:44px!important;
+    grid-auto-flow:row!important;
+    gap:7px!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+    padding:0!important;
+    box-sizing:border-box!important;
+  }
+  html body>header>.actions>#language,
+  html body>header>.actions>button[onclick*="openModal('signin')"],
+  html body>header>.actions>button[onclick*="openModal('register')"]{
+    grid-row:1!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    justify-self:stretch!important;
+    align-self:stretch!important;
+    position:static!important;
+    float:none!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:44px!important;
+    min-height:44px!important;
+    max-height:44px!important;
+    margin:0!important;
+    padding:0 3px!important;
+    border:1px solid #B99B60!important;
+    border-radius:9px!important;
+    font-size:clamp(8px,2.5vw,11px)!important;
+    font-weight:700!important;
+    line-height:1!important;
+    letter-spacing:0!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+    box-shadow:none!important;
+  }
+  html body>header>.actions>#language{
+    grid-column:1!important;
+    display:block!important;
+    -webkit-appearance:none!important;
+    appearance:none!important;
+    padding:0 14px 0 3px!important;
+    background-color:#080807!important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%23ead9ad' stroke-width='1.5'/%3E%3C/svg%3E")!important;
+    background-repeat:no-repeat!important;
+    background-position:right 4px center!important;
+    color:#ead9ad!important;
+    text-align:center!important;
+    text-align-last:center!important;
+  }
+  html body>header>.actions>button[onclick*="openModal('signin')"]{grid-column:2!important}
+  html body>header>.actions>button[onclick*="openModal('register')"]{grid-column:3!important}
+  html body>#public{margin-top:0!important;padding-top:0!important}
+  html body>#public>.hero{
+    width:100vw!important;
+    max-width:100vw!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:0!important;
+    margin-left:calc(50% - 50vw)!important;
+    margin-right:calc(50% - 50vw)!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    padding-bottom:0!important;
+    box-sizing:border-box!important;
+    background-size:100% 100%,100% 100%,cover!important;
+    background-position:center center,center center,center 36%!important;
+    background-repeat:no-repeat!important;
+  }
+  html body>#public>.hero>.hero-copy{margin-bottom:10px!important}
+  html body>#public>.hero>.search-shell{margin:0 auto!important}
+  html body>#public>main{margin:0!important;padding-top:0!important;padding-bottom:40px!important}
+  html body>#public>main>.featured-section{margin-top:30px!important}
+}
+</style>
 </body></html>
