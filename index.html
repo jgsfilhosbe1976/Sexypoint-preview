@@ -1664,8 +1664,25 @@ function refreshProfilePagination(){filterProfiles(true)}
 function showProfilePage(page){currentProfilePage=page;filterProfiles(false);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
 function quickCity(city){const el=document.getElementById("city");if(el)el.value=city;filterProfiles(true);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
 function quickCategory(category){const el=document.getElementById("category");if(el)el.value=category;document.querySelectorAll(".listing-tabs button").forEach(b=>b.classList.toggle("active",b.textContent.trim().toLowerCase()===(category==="All categories"?"all":category.toLowerCase())));filterProfiles(true);document.getElementById("featuredProfiles")?.scrollIntoView({behavior:"smooth",block:"start"})}
-function openModal(type){const register=type==='register',signin=type==='signin';document.getElementById('registerPanel').hidden=!register;document.getElementById('signinPanel').hidden=!signin;document.getElementById('adminPanel').hidden=true;document.getElementById('formFeedback').textContent='';if(register){document.getElementById('modalTitle').textContent='Create your SexyPoint account';document.getElementById('modalText').textContent='Choose Client or Professional. Email verification and age checks are required.';selectRegistrationRole('client')}else{updateModalCopy(type)}document.getElementById('modal').classList.add('show')}
-function closeModal(){document.getElementById('modal').classList.remove('show')}
+function openModal(type){
+ const modal=document.getElementById('modal'),registerPanel=document.getElementById('registerPanel'),signinPanel=document.getElementById('signinPanel'),adminPanel=document.getElementById('adminPanel'),feedback=document.getElementById('formFeedback');
+ if(!modal||!registerPanel||!signinPanel){console.error('Account modal markup is incomplete.');return false}
+ const register=type==='register',signin=type==='signin';
+ if(!register&&!signin)return false;
+ registerPanel.hidden=!register;signinPanel.hidden=!signin;if(adminPanel)adminPanel.hidden=true;if(feedback)feedback.textContent='';
+ if(register){const title=document.getElementById('modalTitle'),copy=document.getElementById('modalText');if(title)title.textContent='Create your SexyPoint account';if(copy)copy.textContent='Choose Client or Professional. Email verification and age checks are required.';if(typeof selectRegistrationRole==='function')selectRegistrationRole('client')}
+ else if(typeof updateModalCopy==='function')updateModalCopy('signin');
+ modal.classList.add('show');modal.style.display='grid';document.body.style.overflow='hidden';return true;
+}
+function closeModal(){const modal=document.getElementById('modal');if(modal){modal.classList.remove('show');modal.style.display='none'}document.body.style.overflow=''}
+window.openModal=openModal;window.closeModal=closeModal;
+// Capture header account clicks consistently on desktop and mobile, independent of inline-handler timing.
+document.addEventListener('click',function(event){
+ const button=event.target&&event.target.closest?event.target.closest('header .actions button[onclick*="signin"],header .actions button[onclick*="register"]'):null;
+ if(!button)return;
+ event.preventDefault();event.stopPropagation();
+ openModal(button.getAttribute('onclick').includes('register')?'register':'signin');
+},true);
 function selectRegistrationRole(role){document.querySelectorAll('.role-choice').forEach(b=>b.classList.toggle('active',b.dataset.role===role));document.getElementById('professionalFields').hidden=role!=='professional';const appearance=document.getElementById('professionalAppearance');if(appearance)appearance.required=role==='professional';document.getElementById('modalTitle').textContent=role==='professional'?'Professional registration':'Client registration';}
 function showSelectedFile(input){const el=document.getElementById('fileName');if(el)el.textContent=input.files&&input.files[0]?input.files[0].name:'Choose a file (JPG, PNG or PDF)'}
 async function submitRegistration(event){event.preventDefault();const f=event.currentTarget,fd=new FormData(f),country=String(fd.get('country')||'');const payload={email:fd.get('email'),password:fd.get('password'),fullName:fd.get('fullName'),dateOfBirth:fd.get('birthDate'),phone:fd.get('phone'),countryCode:country==='Belgium'?'BE':country==='Netherlands'?'NL':'',city:fd.get('city'),role:document.querySelector('.role-choice.active')?.dataset.role||'client',professionalDetails:{displayName:fd.get('displayName')||'',category:fd.get('professionalCategory')||'',appearance:fd.get('professionalAppearance')||'',businessNumber:fd.get('businessNumber')||'',profileCity:fd.get('profileCity')||''},consents:Array.from(f.querySelectorAll('input[name="consents"]:checked')).map(x=>x.value)};const box=document.getElementById('formFeedback');box.textContent='Submitting securely…';try{const r=await fetch(API_BASE+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify(payload)});const data=await r.json();box.textContent=data.message||data.error||'Registration could not be completed.';if(r.ok)f.reset()}catch(e){box.textContent='The account service is not reachable yet. Please try again later.'}}
@@ -1968,11 +1985,10 @@ function applyAppearanceTranslations(lang){
 }
 function setLanguage(lang){
  const supported=['en','nl','fr','pt','es','de'].includes(lang)?lang:'en';
- setLanguageCore(supported);
- applyExtendedTranslations(supported);
- applySupplementaryTranslations(supported);
- applyAppearanceTranslations(supported);
- applySafetyTranslations(supported);
+ // Run each translation layer independently so one missing optional element cannot stop the remaining UI translations.
+ [['setLanguageCore',setLanguageCore],['applyExtendedTranslations',applyExtendedTranslations],['applySupplementaryTranslations',applySupplementaryTranslations],['applyAppearanceTranslations',applyAppearanceTranslations],['applySafetyTranslations',applySafetyTranslations]].forEach(([name,fn])=>{
+  try{if(typeof fn==='function')fn(supported)}catch(error){console.error(name+' failed:',error)}
+ });
  const quick=({en:['Home','Safety'],nl:['Home','Veiligheid'],fr:['Accueil','Sécurité'],pt:['Início','Segurança'],es:['Inicio','Seguridad'],de:['Startseite','Sicherheit']})[supported];
  document.querySelectorAll('header .mobile-quick-link').forEach((el,i)=>{if(quick[i])el.textContent=quick[i]});
  const homeLink=document.querySelector('header nav a[href="#"]');if(homeLink)homeLink.textContent=quick[0];
@@ -1980,7 +1996,10 @@ function setLanguage(lang){
  try{localStorage.setItem('sp_language',supported)}catch(e){}
  const selector=document.getElementById('language');if(selector)selector.value=supported;
  const dashboardSelector=document.getElementById('dashboardLanguage');if(dashboardSelector)dashboardSelector.value=supported;
+ document.documentElement.lang=supported;
+ return supported;
 }
+window.setLanguage=setLanguage;
 // Robust language selector binding for desktop and mobile browsers.
 function bindLanguageSelector(){
  const selector=document.getElementById('language');
