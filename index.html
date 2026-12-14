@@ -1442,7 +1442,8 @@ header{box-sizing:border-box}
 <div class="search-heading"><div><span class="search-eyebrow">PERSONALIZE YOUR DISCOVERY</span><h2>Find the right profile</h2><p>Choose your destination and the category you are interested in.</p></div><span class="search-18">18+ <i>PRIVATE & DISCREET</i></span></div>
 <div class="search-panel">
 <div class="field search-field"><label><span class="field-icon">⌖</span><span><b>DESTINATION</b><small>Select a city</small></span></label><select id="city"><option>All cities</option><option>Amsterdam</option><option>Rotterdam</option><option>Eindhoven</option><option>Antwerp</option><option>Brussels</option></select></div>
-<div class="field search-field"><label><span class="field-icon">♙</span><span><b>PROFILE CATEGORY</b><small>Choose a category</small></span></label><select id="category"><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div>
+<div class="field search-field"><label><span class="field-icon">♙</span><span><b>PROFILE CATEGORY</b><small>Choose a category</small></span></label><select id="category" onchange="applyAppearanceTranslations(currentLanguage)"><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div>
+<div class="field search-field appearance-field"><label><span class="field-icon">✧</span><span><b data-appearance-label>APPEARANCE</b><small data-appearance-hint>Choose an appearance</small></span></label><select id="appearance" aria-label="Appearance" onchange="filterProfiles()"><option value="">All appearances</option><option value="blonde">Blonde</option><option value="brunette">Brunette</option><option value="redhead">Redhead</option><option value="black">Black</option><option value="asian">Asian</option></select></div>
 <button class="btn gold search-submit" onclick="filterProfiles()"><span>⌕</span><b>EXPLORE PROFILES</b><small>View published profiles</small></button>
 </div>
 </div>
@@ -1624,8 +1625,9 @@ function renderProfilePagination(pages){
 function filterProfiles(resetPage=true){
  const city=document.getElementById("city")?.value||"All cities";
  const category=document.getElementById("category")?.value||"All categories";
+ const appearance=document.getElementById("appearance")?.value||"";
  const all=getProfileCards();
- const filtered=all.filter(p=>(city==="All cities"||p.dataset.city===city)&&(category==="All categories"||p.dataset.cat===category));
+ const filtered=all.filter(p=>(city==="All cities"||p.dataset.city===city)&&(category==="All categories"||p.dataset.cat===category)&&(!appearance||p.dataset.appearance===appearance));
  const pages=buildProfilePages(filtered);
  if(resetPage)currentProfilePage=1;
  currentProfilePage=Math.max(1,Math.min(currentProfilePage,Math.max(1,pages.length)));
@@ -1896,6 +1898,11 @@ function applyAppearanceTranslations(lang){
   if(reg){const labels=reg.querySelectorAll(':scope > .form-grid > label');[ui.fullName,ui.birth,ui.email,ui.passwordMin,ui.phone,ui.residence].forEach((v,i)=>{if(labels[i])labels[i].childNodes[0].textContent=v+' '});const country=reg.querySelector('#registrationCountry option[value=""]');if(country)country.textContent=ui.selectCountry;const doc=reg.querySelector('.document-panel b');if(doc)doc.textContent=ui.ageIdentity;const professional=reg.querySelector('#professionalFields .form-grid');if(professional){const labs=professional.querySelectorAll('label');[ui.professionalName,ui.professionalCategory,ui.business,ui.profileCity].forEach((v,i)=>{if(labs[i])labs[i].childNodes[0].textContent=v+' '})}const submit=reg.querySelector('button[type="submit"]');if(submit)submit.textContent=ui.submit}
  }
  document.querySelectorAll('header .mobile-quick-link').forEach((el,i)=>{if(t.quick[i])el.textContent=t.quick[i]});
+ const headerLinks=document.querySelectorAll('header nav a');
+ if(headerLinks[0])headerLinks[0].textContent=t.quick[0];
+ const safetyLink=Array.from(headerLinks).find(el=>/safety|sécurité|segurança|seguridad|veiligheid|sicherheit/i.test(el.textContent)||el.getAttribute('href')==='#safety');
+ if(safetyLink)safetyLink.textContent=t.quick[1];
+ document.querySelectorAll('header .mobile-quick-link').forEach((el,i)=>{if(t.quick[i])el.textContent=t.quick[i]});
  const languageLabel=document.querySelector('.dash-language-label');if(languageLabel&&languageLabel.firstChild)languageLabel.firstChild.textContent=t.language+' ';
  const dash=document.querySelectorAll('.dash-top button');t.dashboard.forEach((v,i)=>{if(dash[i])dash[i].textContent=v});
  const set=(selector,value)=>{const el=document.querySelector(selector);if(el&&value)el.textContent=value};
@@ -1910,6 +1917,7 @@ function applyAppearanceTranslations(lang){
 function setLanguage(lang){
  const supported=['en','nl','fr','pt','es','de'].includes(lang)?lang:'en';
  setLanguageCore(supported);applyExtendedTranslations(supported);applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
+ applyAppearanceTranslations(supported);applySupplementaryTranslations(supported);
  try{localStorage.setItem('sp_language',supported)}catch(e){}
  const selector=document.getElementById('language');if(selector)selector.value=supported;
  const dashboardSelector=document.getElementById('dashboardLanguage');if(dashboardSelector)dashboardSelector.value=supported;
