@@ -2281,6 +2281,48 @@ document.addEventListener("DOMContentLoaded",()=>loadPublicProfiles());
   #featuredProfiles #profiles>.profile.demo-profile.mobile-demo-hidden{display:none!important}
   #featuredProfiles #profiles>.profile.demo-profile.mobile-demo-visible .portrait{display:block!important;visibility:visible!important;opacity:1!important}
 }
+
+/* LAST-WORD MOBILE BUTTON WIDTH OVERRIDE — deliberately last in cascade. */
+@media screen and (max-width:650px){
+  html body>header>.actions{
+    display:grid!important;
+    grid-template-columns:22px 56px 68px 68px!important;
+    grid-template-rows:42px!important;
+    grid-auto-flow:row!important;
+    gap:5px!important;
+    width:auto!important;
+    max-width:100%!important;
+    min-width:0!important;
+    margin:0 0 0 auto!important;
+    padding:0!important;
+    justify-content:end!important;
+    align-items:stretch!important;
+  }
+  html body>header>.actions>.language-globe{
+    display:flex!important;grid-column:1!important;grid-row:1!important;
+    width:22px!important;height:42px!important;margin:0!important;
+    align-items:center!important;justify-content:center!important;
+  }
+  html body>header>.actions>#language{
+    display:block!important;grid-column:2!important;grid-row:1!important;
+    width:56px!important;min-width:56px!important;max-width:56px!important;
+    height:42px!important;min-height:42px!important;max-height:42px!important;
+    margin:0!important;box-sizing:border-box!important;padding:0 12px 0 3px!important;
+  }
+  html body>header>.actions>button[onclick*="signin"],
+  html body>header>.actions>button[onclick*="register"]{
+    display:flex!important;grid-row:1!important;
+    width:68px!important;min-width:68px!important;max-width:68px!important;
+    height:42px!important;min-height:42px!important;max-height:42px!important;
+    margin:0!important;padding:0 2px!important;box-sizing:border-box!important;
+    align-items:center!important;justify-content:center!important;
+    font-size:8px!important;line-height:1!important;letter-spacing:0!important;
+    white-space:nowrap!important;overflow:hidden!important;
+  }
+  html body>header>.actions>button[onclick*="signin"]{grid-column:3!important}
+  html body>header>.actions>button[onclick*="register"]{grid-column:4!important}
+}
+
 </style>
 <script id="mobile-demo-profile-recovery-script">
 (function(){
