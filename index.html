@@ -2009,4 +2009,27 @@ html body>header>.actions>button[onclick*="signin"]{
 
 <script>/* Apply Android-only header rules without affecting desktop or other mobile platforms. */
 if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add('android-device');</script>
+
+<style id="android-header-controls-49px-final">
+/* Android phone only: final requested 49px control height. Desktop remains unchanged. */
+@media screen and (max-width:700px){
+  html.android-device body>header>.actions{
+    grid-template-rows:49px!important;
+  }
+  html.android-device body>header>.actions>#language,
+  html.android-device body>header>.actions>.btn{
+    box-sizing:border-box!important;
+    height:49px!important;
+    min-height:49px!important;
+    max-height:49px!important;
+    align-self:stretch!important;
+    margin-top:0!important;
+    margin-bottom:0!important;
+    transform:none!important;
+  }
+  html.android-device body>header>.actions>.language-globe{
+    height:49px!important;
+  }
+}
+</style>
 </body></html>
