@@ -2045,4 +2045,40 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
   }
 }
 </style>
+
+<style id="android-button-width-final-118">
+/* Android only: compact the two account buttons without changing their height. */
+html.android-device body>header>.actions{
+  display:grid!important;
+  grid-template-columns:22px 54px 118px 118px!important;
+  grid-template-rows:49px!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  justify-content:center!important;
+  gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+}
+html.android-device body>header>.actions>.language-globe{grid-column:1!important;grid-row:1!important}
+html.android-device body>header>.actions>#language{
+  grid-column:2!important;grid-row:1!important;
+  width:54px!important;min-width:54px!important;max-width:54px!important;
+}
+html.android-device body>header>.actions>button[onclick*="signin"],
+html.android-device body>header>.actions>button[onclick*="register"]{
+  display:flex!important;
+  width:118px!important;min-width:118px!important;max-width:118px!important;
+  flex:0 0 118px!important;
+  height:49px!important;min-height:49px!important;max-height:49px!important;
+  box-sizing:border-box!important;
+  padding:0 5px!important;
+  margin:0!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;
+}
+html.android-device body>header>.actions>button[onclick*="signin"]{grid-column:3!important;grid-row:1!important}
+html.android-device body>header>.actions>button[onclick*="register"]{grid-column:4!important;grid-row:1!important}
+</style>
 </body></html>
