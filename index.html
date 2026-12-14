@@ -1329,6 +1329,11 @@ main{background:#050504!important}
 }
 </style>
 
+<style id="search-submit-below-filters">
+/* Keep the search action below the filters and aligned with their inner edges. */
+.search-shell>.search-submit{display:flex!important;width:calc(100% - 50px)!important;margin:12px 25px 0!important;min-height:52px!important;height:52px!important;max-height:52px!important;box-sizing:border-box!important;align-self:stretch!important;justify-self:stretch!important}
+@media(max-width:700px){.search-shell>.search-submit{width:calc(100% - 26px)!important;margin:10px 13px 0!important;height:43px!important;min-height:43px!important;max-height:43px!important}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
@@ -1342,8 +1347,8 @@ main{background:#050504!important}
 <div class="field search-field"><label><span class="field-icon">⌖</span><span><b>DESTINATION</b><small>Select a city</small></span></label><select id="city"><option>All cities</option><option>Amsterdam</option><option>Rotterdam</option><option>Eindhoven</option><option>Antwerp</option><option>Brussels</option></select></div>
 <div class="field search-field"><label><span class="field-icon">♙</span><span><b>PROFILE CATEGORY</b><small>Choose a category</small></span></label><select id="category" onchange="applyAppearanceTranslations(currentLanguage)"><option>All categories</option><option>Women</option><option>Men</option><option>Trans</option></select></div>
 <div class="field search-field appearance-field"><label><span class="field-icon">✧</span><span><b data-appearance-label>APPEARANCE</b><small data-appearance-hint>Choose an appearance</small></span></label><select id="appearance" aria-label="Appearance" onchange="filterProfiles()"><option value="">All appearances</option><option value="blonde">Blonde</option><option value="brunette">Brunette</option><option value="redhead">Redhead</option><option value="black">Black</option><option value="asian">Asian</option></select></div>
-<button class="btn gold search-submit" onclick="filterProfiles()"><span>⌕</span><b>EXPLORE PROFILES</b><small>View published profiles</small></button>
 </div>
+<button class="btn gold search-submit" onclick="filterProfiles()"><span>⌕</span><b>EXPLORE PROFILES</b><small>View published profiles</small></button>
 </div>
 <div class="hero-copy"><h1><span class="headline-line">EXPLORE PRIVATE PROFILES</span><span class="headline-line">TAILORED TO YOUR PLEASURE.</span></h1><p>EXCLUSIVE PROFILES FOR ADULTS AGED 18 AND OVER.</p></div>
 </div>
