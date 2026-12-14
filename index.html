@@ -1425,6 +1425,11 @@ main{background:#050504!important}
 </style>
 
 
+
+<style id="desktop-hide-mobile-quick-links">
+/* Desktop only: remove the temporary Iniciar/Segurança buttons; keep Home/Safety navigation. */
+@media screen and (min-width:651px){header .mobile-quick-links{display:none!important}}
+</style>
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
