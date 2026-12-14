@@ -1303,6 +1303,11 @@ main{background:#050504!important}
   background-repeat:no-repeat!important;
   padding-right:23px!important;
 }
+
+/* Desktop language selector globe — hidden on touch layouts. */
+.language-globe{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;color:#d7b45f;margin-right:-5px}
+.language-globe svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){.language-globe{display:none!important}}
 </style>
 
 
@@ -1455,7 +1460,7 @@ main{background:#050504!important}
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
 <svg class="logo-mark" viewBox="0 0 64 76" aria-hidden="true"><path d="M31 5c-10 0-17 8-17 20 0 7 3 12 7 16-2 7-7 11-11 16-4 5-5 10-5 16h54c0-7-2-12-6-17-4-5-9-9-11-15 4-5 6-10 6-17C48 13 41 5 31 5Z" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 29c-4 4-7 10-8 17m37-18c4 5 7 11 8 18M22 39c1 10-2 18-7 25m29-25c-1 10 2 18 7 25M24 13c4-5 11-7 17-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-<span class="logo-word"><span>Sexy</span><b>Point</b><small>.eu</small></span></a><nav><a href="#" onclick="showPublic();return false">Home</a><a class="nav-how" href="#how">How it works</a><a href="#safety" onclick="event.preventDefault();openSafetyModal()">Safety</a></nav><div class="actions"><select id="language" class="language-picker" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option><option value="de">DE</option></select><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
+<span class="logo-word"><span>Sexy</span><b>Point</b><small>.eu</small></span></a><nav><a href="#" onclick="showPublic();return false">Home</a><a class="nav-how" href="#how">How it works</a><a href="#safety" onclick="event.preventDefault();openSafetyModal()">Safety</a></nav><div class="actions"><span class="language-globe" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span><select id="language" class="language-picker" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option><option value="de">DE</option></select><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
 <div class="hero">
 <div class="search-shell">
