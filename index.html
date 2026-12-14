@@ -1787,18 +1787,26 @@ function applyAppearanceTranslations(lang){
   de:{label:"AUSSEHEN",hint:"Erscheinungsbild auswählen",all:"Alle Erscheinungsbilder",choose:"Aussehen auswählen",blonde:"Blond",brunette:"Brünett",redhead:"Rothaarig",black:"Schwarz",asian:"Asiatisch"}
  };
  const t=words[lang]||words.en;
+ const categoryAliases={
+  male:["men","man","mannen","mann","hommes","homme","homens","homem","hombres","hombre","männer"],
+  female:["women","woman","vrouwen","vrouw","femmes","femme","mulheres","mulher","mujeres","mujer","frauen","frau","trans"]
+ };
  document.querySelectorAll("[data-appearance-label]").forEach(el=>el.textContent=t.label);
  document.querySelectorAll("[data-appearance-hint]").forEach(el=>el.textContent=t.hint);
  [{id:"appearance",category:"category",empty:t.all},{id:"professionalAppearance",category:"professionalCategory",empty:t.choose},{id:"professionalProfileAppearance",category:"professionalProfileCategory",empty:t.choose}].forEach(item=>{
   const select=document.getElementById(item.id);if(!select)return;
-  const normalized=String(document.getElementById(item.category)?.value||"").toLowerCase();
-  const gender=normalized==="men"||normalized==="man"?"male":(["women","woman","trans"].includes(normalized)?"female":"neutral");
+  const normalized=String(document.getElementById(item.category)?.value||"").toLowerCase().trim();
+  const gender=categoryAliases.male.includes(normalized)?"male":categoryAliases.female.includes(normalized)?"female":"neutral";
   const labels=(lang==="pt"||lang==="es")?t[gender]:t;
   if(select.options[0])select.options[0].textContent=item.empty;
-  ["blonde","brunette","redhead","black","asian"].forEach(value=>{const option=select.querySelector('option[value="'+value+'"]');if(option)option.textContent=labels[value]});
+  ["blonde","brunette","redhead","black","asian"].forEach(value=>{
+   const option=select.querySelector('option[value="'+value+'"]');
+   if(option)option.textContent=labels[value]||t[value];
+  });
+  const label=select.closest("label");
+  if(label)label.childNodes.forEach(node=>{if(node.nodeType===3&&/appearance/i.test(node.textContent))node.textContent=node.textContent.replace(/appearance/i,t.label.charAt(0)+t.label.slice(1).toLowerCase())});
  });
 }
-
 function applySupplementaryTranslations(lang){
  const copy={
   en:{quick:['Home','Safety'],language:'Language',dashboard:['Overview','Profiles','Requests','Account','Sign out'],profileSelect:'Select a profile',dateTime:'Date and time',duration:'Duration',message:'Message (optional)',published:'Published profiles',bookingRequests:'Booking requests',accountInfo:'Account information',saveProfile:'Save profile for review',sendBooking:'Send booking request'},
@@ -1902,6 +1910,7 @@ function bindLanguageSelector(){
  };
  selector.addEventListener('change',apply);
  selector.addEventListener('input',apply);
+ try{setLanguage(selector.value||currentLanguage)}catch(error){console.error('Initial language application error:',error)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindLanguageSelector);
 else bindLanguageSelector();
