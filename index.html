@@ -2081,7 +2081,7 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
     ["applyExtendedTranslations","applySupplementaryTranslations"].forEach(function(fn){
       try{if(typeof window[fn]==="function")window[fn](key)}catch(error){console.error(fn+" failed:",error)}
     });
-    applyQuickLinks(key);applyAppearance(key);applySafety(key);
+    applyQuickLinks(key);applyAppearanceTranslations(key);applySafetyTranslations(key);
     try{localStorage.setItem("sp_language",key)}catch(error){}
     var selector=document.getElementById("language");
     if(selector&&selector.value!==key)selector.value=key;
