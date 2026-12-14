@@ -2082,6 +2082,7 @@ async function installApp(platform){
  document.getElementById('installModal').classList.add('show');
 }
 const savedLang=localStorage.getItem('sp_language');if(savedLang&&document.getElementById('language')){document.getElementById('language').value=savedLang;setLanguage(savedLang)}
+if(new URLSearchParams(location.search).get('login')==='1'){openModal('signin');history.replaceState({},'',location.pathname)}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;});
 window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent=(translations[currentLanguage]||translations.en).android;deferredInstallPrompt=null});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js?v=25',{updateViaCache:'none'}).catch(()=>{}))}
