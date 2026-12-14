@@ -1054,13 +1054,64 @@ header{box-sizing:border-box}
   }
 }
 
+
+/* ANDROID HEADER CONTROLS — explicit IDs, equal three-column layout */
+@media screen and (max-width: 900px) {
+  body > header > .actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: 46px !important;
+    grid-auto-flow: row !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+  }
+  body > header > .actions > #language,
+  body > header > .actions > #headerSignIn,
+  body > header > .actions > #headerCreateAccount {
+    grid-column: auto !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    max-height: 46px !important;
+    margin: 0 !important;
+    padding: 0 3px !important;
+    border-radius: 8px !important;
+    font-size: clamp(8px, 2.5vw, 11px) !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+  }
+  body > header > .actions > #language {
+    display: block !important;
+    appearance: auto !important;
+    -webkit-appearance: menulist !important;
+    padding: 0 4px !important;
+    text-align: center !important;
+    text-align-last: center !important;
+  }
+}
+
 </style>
 
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
 <svg class="logo-mark" viewBox="0 0 64 76" aria-hidden="true"><path d="M31 5c-10 0-17 8-17 20 0 7 3 12 7 16-2 7-7 11-11 16-4 5-5 10-5 16h54c0-7-2-12-6-17-4-5-9-9-11-15 4-5 6-10 6-17C48 13 41 5 31 5Z" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 29c-4 4-7 10-8 17m37-18c4 5 7 11 8 18M22 39c1 10-2 18-7 25m29-25c-1 10 2 18 7 25M24 13c4-5 11-7 17-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-<span class="logo-word"><span>Sexy</span><b>Point</b><small>.eu</small></span></a><nav><a href="#" onclick="showPublic();return false">Home</a><a class="nav-how" href="#how">How it works</a><a href="#safety" onclick="event.preventDefault();openSafetyModal()">Safety</a></nav><div class="actions"><select id="language" class="language-picker" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option><option value="de">DE</option></select><button class="btn" onclick="openModal('signin')">Sign in</button><button class="btn gold" onclick="openModal('register')">Create account</button></div></header>
+<span class="logo-word"><span>Sexy</span><b>Point</b><small>.eu</small></span></a><nav><a href="#" onclick="showPublic();return false">Home</a><a class="nav-how" href="#how">How it works</a><a href="#safety" onclick="event.preventDefault();openSafetyModal()">Safety</a></nav><div class="actions"><select id="language" class="language-picker" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">EN</option><option value="nl">NL</option><option value="fr">FR</option><option value="pt">PT</option><option value="es">ES</option><option value="de">DE</option></select><button id="headerSignIn" class="btn" onclick="openModal('signin')">Sign in</button><button id="headerCreateAccount" class="btn gold" onclick="openModal('register')">Create account</button></div></header>
 <section id="public">
 <div class="hero">
 <div class="search-shell">
