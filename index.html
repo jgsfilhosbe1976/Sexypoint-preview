@@ -1124,7 +1124,7 @@ main{background:#050504!important}
   }
   html.android-device body > header > nav { display:none !important; }
   html.android-device body > header > .actions {
-    display:grid !important; grid-template-columns:22px 64px minmax(0,1fr) minmax(0,1fr) !important;
+    display:grid !important; grid-template-columns:22px 64px clamp(100px,32vw,132px) clamp(100px,32vw,132px) !important;
     grid-template-rows:44px !important; grid-template-areas:"globe language signin create" !important;
     align-items:stretch !important; justify-content:stretch !important; align-self:stretch !important;
     flex:0 0 auto !important; width:100% !important; min-width:0 !important; max-width:100% !important;
