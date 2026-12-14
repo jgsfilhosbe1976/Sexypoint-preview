@@ -1436,6 +1436,24 @@ main{background:#050504!important}
   }
 }
 </style>
+
+
+<style id="android-remove-quick-links-chevron">
+/* Android mobile only: remove the stray downward accent beside the quick links.
+   Keep the Iniciar and Segurança labels and their click actions unchanged. */
+@media screen and (max-width:700px){
+  html.android-device body>header>.mobile-quick-links::before,
+  html.android-device body>header>.mobile-quick-links::after,
+  html.android-device body>header>.mobile-quick-links>.mobile-quick-link::before,
+  html.android-device body>header>.mobile-quick-links>.mobile-quick-link::after{
+    content:none!important;
+    display:none!important;
+    background:none!important;
+    border:0!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header><a class="logo" href="#" onclick="showPublic();return false" aria-label="SexyPoint.eu">
