@@ -1,7 +1,22 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080808"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SexyPoint"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Desktop mode on a touchscreen phone: use the same wide CSS canvas as the notebook.
+   Normal mobile browsing remains unchanged. */
+(function(){
+  try{
+    var phoneScreen = Math.min(screen.width, screen.height) <= 600;
+    var desktopRequested = window.innerWidth > 700;
+    var touchDevice = (navigator.maxTouchPoints || 0) > 0;
+    if(phoneScreen && desktopRequested && touchDevice){
+      var viewport = document.querySelector('meta[name="viewport"]');
+      if(viewport) viewport.setAttribute('content','width=1200,initial-scale=1');
+    }
+  }catch(e){}
+})();
+</script><meta name="theme-color" content="#080808"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SexyPoint"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml">
 <title>SexyPoint.eu — Private profiles</title>
 <style>
 :root{--bg:#080807;--panel:#12110f;--gold:#F5D27A;--gold2:#F5D27A;--muted:#b7ad9a;--line:#A98D55}
