@@ -2375,3 +2375,14 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 </style>
 
 </body></html>
+
+<style id="desktop-hero-background-height-only">
+/* Desktop only: increase the hero's vertical canvas while preserving
+   the current headline and profile-search positions. Mobile is untouched. */
+@media screen and (min-width:1051px){
+  body .hero{
+    height:640px!important;
+    min-height:640px!important;
+  }
+}
+</style>
