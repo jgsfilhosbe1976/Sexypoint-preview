@@ -2454,4 +2454,15 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+
+
+<style id="android-mobile-quick-links-uppercase">
+/* Mobile-Android only: display the Home/Inicio and Safety/Segurança labels in uppercase. */
+@media screen and (max-width:700px){
+  html.android-device body>header .mobile-quick-links .mobile-quick-link{
+    text-transform:uppercase!important;
+  }
+}
+</style>
+
 </body></html>
