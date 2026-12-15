@@ -1651,13 +1651,6 @@ function filterProfiles(resetPage=true){
    grid.appendChild(heading);
    group.cards.forEach(card=>{card.style.display="";grid.appendChild(card)});
   });
-  if(!filtered.length){
-   const empty=document.createElement("p");
-   empty.className="profile-empty-state";
-   empty.textContent="Perfil indisponível no momento";
-   empty.setAttribute("role","status");
-   grid.appendChild(empty);
-  }
  }
  renderProfilePagination(pages);
 }
@@ -2467,13 +2460,5 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 
 
 
-<style id="android-hide-profile-unavailable-message">
-/* Mobile-Android only: remove the loose empty-state sentence after profile cards. */
-@media screen and (max-width:700px){
-  html.android-device #featuredProfiles #profiles > .profile-empty-state{
-    display:none!important;
-  }
-}
-</style>
 
 </body></html>
