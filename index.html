@@ -2412,4 +2412,19 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+
+<style id="desktop-nav-home-safety-position">
+/* Authorized Desktop-only adjustment: move Home/Safety right and lower them
+   to align visually with the SexyPoint.eu wordmark. Android/mobile untouched. */
+@media screen and (min-width:1051px){
+  body>header>nav{
+    margin-left:clamp(28px,3.2vw,52px)!important;
+    transform:translateY(8px)!important;
+    text-transform:uppercase!important;
+    flex:0 1 auto!important;
+  }
+  body>header>nav>a{text-transform:uppercase!important}
+}
+</style>
+
 </body></html>
