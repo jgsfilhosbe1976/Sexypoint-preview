@@ -2571,4 +2571,48 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
   }
 }
 </style>
+
+<style id="registration-consent-three-paragraph-layout">
+/* Registration consent: three separate paragraph rows with each checkbox
+   directly before its sentence. Shared across desktop, tablet and phones. */
+html body #registrationForm .consent-list{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  width:100%!important;
+  margin:16px 0!important;
+}
+html body #registrationForm .consent-list > .consent{
+  display:grid!important;
+  grid-template-columns:18px minmax(0,1fr)!important;
+  align-items:start!important;
+  column-gap:10px!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+  line-height:1.5!important;
+}
+html body #registrationForm .consent-list > .consent > input[type="checkbox"]{
+  display:block!important;
+  width:16px!important;
+  height:16px!important;
+  margin:3px 0 0!important;
+  padding:0!important;
+  justify-self:start!important;
+  flex:none!important;
+}
+html body #registrationForm .consent-list > .consent > span{
+  display:block!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+  text-align-last:auto!important;
+  line-height:1.5!important;
+  overflow-wrap:anywhere;
+}
+</style>
+
 </body></html>
