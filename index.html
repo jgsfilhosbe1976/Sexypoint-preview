@@ -2465,4 +2465,15 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+
+
+<style id="android-hide-profile-unavailable-message">
+/* Mobile-Android only: remove the loose empty-state sentence after profile cards. */
+@media screen and (max-width:700px){
+  html.android-device #featuredProfiles #profiles > .profile-empty-state{
+    display:none!important;
+  }
+}
+</style>
+
 </body></html>
