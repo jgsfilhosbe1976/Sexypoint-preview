@@ -2503,34 +2503,47 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 </style>
 
 
-<style id="desktop-final-visual-corrections">
-/* Desktop mode corrections: keep Android's normal narrow mobile layout untouched. */
+<style id="desktop-final-visual-corrections-v2">
+/* Desktop mode: force all visible controls, including the Global language selector,
+   to the same restrained square-corner treatment. Keep narrow Android mobile intact. */
 @media screen and (min-width:701px){
   html body>header>nav,
-  html body>header>nav>a{
-    text-transform:uppercase!important;
+  html body>header>nav>a{ text-transform:uppercase!important; }
+
+  html body footer.site-footer,
+  html body>footer.site-footer{
+    text-align:left!important;
   }
-  html body>.site-footer .footer-brand{
+  html body>footer.site-footer>.footer-brand,
+  html body footer.site-footer>.footer-brand{
     display:flex!important;
+    box-sizing:border-box!important;
     justify-content:flex-start!important;
     align-items:center!important;
     width:100%!important;
+    max-width:none!important;
+    margin:0 0 22px 0!important;
+    padding:0!important;
     text-align:left!important;
-    margin-left:0!important;
-    margin-right:0!important;
   }
-  html body>.site-footer .footer-brand>strong{
+  html body>footer.site-footer>.footer-brand>strong,
+  html body footer.site-footer>.footer-brand>strong{
     display:block!important;
+    width:auto!important;
+    margin:0 auto 0 0!important;
     text-align:left!important;
-    margin-left:0!important;
   }
-  html body>.site-footer .footer-legal{
-    justify-content:flex-start!important;
-    text-align:left!important;
+  html body>footer.site-footer>.footer-legal,
+  html body footer.site-footer>.footer-legal{
+    display:block!important;
     width:100%!important;
+    margin:0!important;
+    text-align:left!important;
   }
-  /* Restore the square-corner visual language across Desktop controls. */
+
   html body button,
+  html body input,
+  html body select,
   html body .btn,
   html body .chip,
   html body .search-submit,
@@ -2539,14 +2552,20 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
   html body .search-panel,
   html body .actions select,
   html body .actions>.language-picker,
+  html body>header>.actions>select#language.language-picker,
   html body .listing-tabs,
   html body .listing-tabs button,
   html body .profile-pagination button,
   html body .category-tile,
   html body .footer-install,
   html body .footer-install-actions .btn{
-    border-radius:4px!important;
-    -webkit-border-radius:4px!important;
+    border-radius:3px!important;
+    -webkit-border-radius:3px!important;
+  }
+  html body>header>.actions>select#language.language-picker{
+    border-radius:3px!important;
+    -webkit-border-radius:3px!important;
+    appearance:none!important;
   }
 }
 </style>
