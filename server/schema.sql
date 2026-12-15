@@ -110,3 +110,19 @@ CREATE INDEX IF NOT EXISTS profiles_appearance_idx ON profiles(appearance);
 -- Expand the account model to four independent account categories.
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
 ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('client','professional','moderator','admin'));
+
+
+-- Owner-issued, single-use moderator invitations (24-hour validity).
+CREATE TABLE IF NOT EXISTS moderator_invitations (
+  id BIGSERIAL PRIMARY KEY,
+  email TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  invited_by BIGINT NOT NULL REFERENCES users(id),
+  expires_at TIMESTAMPTZ NOT NULL,
+  consumed_at TIMESTAMPTZ,
+  revoked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS moderator_invitations_active_idx
+  ON moderator_invitations(email, expires_at)
+  WHERE consumed_at IS NULL AND revoked_at IS NULL;
