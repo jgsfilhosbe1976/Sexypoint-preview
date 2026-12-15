@@ -2427,4 +2427,20 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+<style id="desktop-global-signin-button-adjustment">
+/* Authorized Desktop-only adjustment: match Global selector corners to the
+   access buttons and slightly widen Sign in. Mobile-Android remains untouched. */
+@media screen and (min-width:1051px){
+  html body>header>.actions>#language{
+    border-radius:4px!important;
+  }
+  html body>header>.actions>button[onclick*="signin"]{
+    width:94px!important;
+    min-width:94px!important;
+    max-width:94px!important;
+    flex:0 0 94px!important;
+  }
+}
+</style>
+
 </body></html>
