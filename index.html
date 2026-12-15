@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-/* Desktop mode on a touchscreen phone: use the same wide CSS canvas as the notebook.
-   Normal mobile browsing remains unchanged. */
+/* Detect Android Chrome's explicit Request Desktop Site mode.
+   Normal Android mobile mode keeps the device-width viewport unchanged. */
 (function(){
   try{
     var phoneScreen = Math.min(screen.width, screen.height) <= 600;
-    var desktopRequested = window.innerWidth > 700;
     var touchDevice = (navigator.maxTouchPoints || 0) > 0;
-    if(phoneScreen && desktopRequested && touchDevice){
+    var desktopUserAgent = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if(phoneScreen && touchDevice && desktopUserAgent){
       var viewport = document.querySelector('meta[name="viewport"]');
       if(viewport) viewport.setAttribute('content','width=1200,initial-scale=1');
     }
