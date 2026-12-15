@@ -98,7 +98,8 @@ async function sendModeratorInvitation(email, token) {
     error.status = 503;
     throw error;
   }
-  const inviteUrl = APP_ORIGIN.replace(/\\/$/, '') + '/control/?moderator-invite=' + encodeURIComponent(token);
+  const baseOrigin = APP_ORIGIN.endsWith('/') ? APP_ORIGIN.slice(0, -1) : APP_ORIGIN;
+  const inviteUrl = baseOrigin + '/control/?moderator-invite=' + encodeURIComponent(token);
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
@@ -215,7 +216,7 @@ app.get('/api/admin/moderator-invitations', authenticate, requireRole('admin'), 
 app.post('/api/admin/moderator-invitations', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
   if (req.user.email !== 'jgsfilhos.be1976@gmail.com') return res.status(403).json({ error: 'Only the platform owner can issue moderator invitations.' });
   const email = String(req.body?.email || '').trim().toLowerCase();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  if (!email || email.includes(' ') || email.indexOf('@') <= 0 || email.lastIndexOf('.') < email.indexOf('@') + 2) return res.status(400).json({ error: 'Enter a valid email address.' });
   const existing = await pool.query('SELECT id FROM users WHERE email=$1', [email]);
   if (existing.rowCount) return res.status(409).json({ error: 'An account already exists for this email address.' });
   const token = crypto.randomBytes(32).toString('hex');
