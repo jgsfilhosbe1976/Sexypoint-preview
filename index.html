@@ -2502,4 +2502,52 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+
+<style id="desktop-final-visual-corrections">
+/* Desktop mode corrections: keep Android's normal narrow mobile layout untouched. */
+@media screen and (min-width:701px){
+  html body>header>nav,
+  html body>header>nav>a{
+    text-transform:uppercase!important;
+  }
+  html body>.site-footer .footer-brand{
+    display:flex!important;
+    justify-content:flex-start!important;
+    align-items:center!important;
+    width:100%!important;
+    text-align:left!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  html body>.site-footer .footer-brand>strong{
+    display:block!important;
+    text-align:left!important;
+    margin-left:0!important;
+  }
+  html body>.site-footer .footer-legal{
+    justify-content:flex-start!important;
+    text-align:left!important;
+    width:100%!important;
+  }
+  /* Restore the square-corner visual language across Desktop controls. */
+  html body button,
+  html body .btn,
+  html body .chip,
+  html body .search-submit,
+  html body .search-field,
+  html body .search-field select,
+  html body .search-panel,
+  html body .actions select,
+  html body .actions>.language-picker,
+  html body .listing-tabs,
+  html body .listing-tabs button,
+  html body .profile-pagination button,
+  html body .category-tile,
+  html body .footer-install,
+  html body .footer-install-actions .btn{
+    border-radius:4px!important;
+    -webkit-border-radius:4px!important;
+  }
+}
+</style>
 </body></html>
