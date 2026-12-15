@@ -2386,4 +2386,19 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+
+<style id="desktop-footer-brand-left-alignment">
+/* Desktop only: align the gold SEXYPOINT.EU footer wordmark with the white 18+ legal line. */
+@media screen and (min-width:1051px){
+  body .site-footer .footer-brand{
+    justify-content:flex-start!important;
+    text-align:left!important;
+  }
+  body .site-footer .footer-legal{
+    text-align:left!important;
+    color:#fff!important;
+  }
+}
+</style>
+
 </body></html>
