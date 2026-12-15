@@ -2443,4 +2443,15 @@ if (/Android/i.test(navigator.userAgent)) document.documentElement.classList.add
 }
 </style>
 
+<style id="desktop-global-corner-specificity-fix">
+/* Desktop only: override the legacy #language radius rule with higher specificity.
+   Match the two adjacent access buttons' 4px corner radius. */
+@media screen and (min-width:1051px){
+  html body>header>.actions>select#language.language-picker{
+    border-radius:4px!important;
+    -webkit-border-radius:4px!important;
+  }
+}
+</style>
+
 </body></html>
