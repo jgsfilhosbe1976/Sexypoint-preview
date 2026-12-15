@@ -147,8 +147,10 @@ footer{border-top:1px solid #A98D55;text-align:center;padding:34px 20px;color:#9
 .upload-label{display:block;padding:13px;border:1px dashed #82683b;background:#100f0d}
 .upload-label input[type=file]{display:block;width:100%;margin-top:9px;color:#F5D27A}
 .upload-label span{display:block;color:#b9ad94;font-size:11px;margin-top:6px}
-.consent{display:flex!important;gap:9px;align-items:flex-start;color:#c9c1b4!important;line-height:1.5}
-.consent input{margin-top:3px}
+.consent-list{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;margin:0}
+.consent{display:flex!important;flex-direction:row;align-items:flex-start;gap:9px;width:100%;box-sizing:border-box;color:#c9c1b4!important;line-height:1.5;text-align:justify}
+.consent input{flex:0 0 auto;margin:3px 0 0}
+.consent span{display:block;flex:1;min-width:0;text-align:justify;text-align-last:left}
 .form-notice{padding:11px;background:#241b10;border-left:3px solid #E8C879;color:#F5D27A;font-size:11px;line-height:1.5}
 #formFeedback{color:#F5D27A;font-size:12px;margin:12px 0}
 .role-choice:disabled,.role-choice-restricted{opacity:.55;cursor:not-allowed;border-style:dashed}
@@ -1569,7 +1571,7 @@ main{background:#050504!important}
 <div class="form-grid"><label>Full legal name<input name="fullName" autocomplete="name" required placeholder="As shown on your ID"></label><label>Date of birth<input name="birthDate" type="date" required></label><label>Email address<input name="email" type="email" autocomplete="email" required></label><label>Password (minimum 12 characters)<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" required></label><label>Country of residence<select name="country" id="registrationCountry" required onchange="applyCountryLanguage(this.value)"><option value="">Select country</option></select></label><label>City<input name="city" required placeholder="Your city"></label></div>
 <div class="document-panel"><b>Age and identity verification</b><p id="identityProviderNotice">After email confirmation, eligible accounts will be directed to an independent verification provider. Do not upload identity documents through this website until that secure integration is enabled.</p></div>
 <div id="professionalFields" hidden><div class="form-grid"><label>Professional display name<input name="displayName" placeholder="Public profile name"></label><label>Professional category<select name="professionalCategory" id="professionalCategory" onchange="applyAppearanceTranslations(currentLanguage)"><option value="">Select category</option><option>Women</option><option>Men</option><option>Trans</option></select></label><label>Appearance<select name="professionalAppearance" id="professionalAppearance"><option value="">Select appearance</option><option value="blonde">Blonde</option><option value="brunette">Brunette</option><option value="redhead">Redhead</option><option value="black">Black</option><option value="asian">Asian</option></select></label><label>Business / registration number<input name="businessNumber" placeholder="If applicable"></label><label>Profile city<input name="profileCity" placeholder="City where you operate"></label></div><p class="form-notice" id="professionalVerificationNotice">Professional verification and document submission will be handled through a secure verification provider after account creation.</p></div>
-<label class="consent"><input type="checkbox" name="consents" value="terms-v1" required> I accept the Terms of Use.</label><label class="consent"><input type="checkbox" name="consents" value="privacy-v1" required> I acknowledge the Privacy Notice.</label><label class="consent"><input type="checkbox" name="consents" value="safety-v1" required> I accept the Safety and Conduct Rules and confirm that I am at least 18 years old.</label>
+<div class="consent-list"><label class="consent"><input type="checkbox" name="consents" value="terms-v1" required><span>I accept the Terms of Use.</span></label><label class="consent"><input type="checkbox" name="consents" value="privacy-v1" required><span>I acknowledge the Privacy Notice.</span></label><label class="consent"><input type="checkbox" name="consents" value="safety-v1" required><span>I accept the Safety and Conduct Rules and confirm that I am at least 18 years old.</span></label></div>
 <p class="form-notice" id="registrationServiceNotice">Registration is sent securely to the platform API when the service is enabled. Identity documents are not collected on this form.</p>
 <button class="btn gold wide" type="submit">Submit registration request</button></form>
 </div>
@@ -1926,7 +1928,7 @@ function applyExtendedTranslations(lang){
   if(title&&!document.getElementById('registerPanel')?.hidden)title.textContent=document.querySelector('.role-choice[data-role="professional"].active')?copy.proTitle:copy.clientTitle;
   const intro=document.getElementById('modalText');if(intro&&!document.getElementById('registerPanel')?.hidden)intro.textContent=copy.description;
  }
- document.querySelectorAll('#registrationForm .consent').forEach((el,i)=>{const input=el.querySelector('input');el.textContent='';if(input)el.append(input);el.append(document.createTextNode(' '+(t.consents[i]||'')))});
+ document.querySelectorAll('#registrationForm .consent').forEach((el,i)=>{const text=el.querySelector('span');if(text)text.textContent=t.consents[i]||'';});
  // Header action labels are translated by setLanguageCore; do not overwrite them here.
  const close=document.querySelector('#modal .modal-close');if(close)close.setAttribute('aria-label',t.close);
  const roleButtons=document.querySelectorAll('.role-choice');if(roleButtons[0])roleButtons[0].textContent=t.client;if(roleButtons[1])roleButtons[1].textContent=t.professional;
