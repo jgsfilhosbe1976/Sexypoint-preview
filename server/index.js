@@ -92,6 +92,27 @@ async function sendVerificationEmail(email, token) {
 }
 
 
+async function sendModeratorInvitation(email, token) {
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM || !APP_ORIGIN) {
+    const error = new Error('Email invitations are not configured yet.');
+    error.status = 503;
+    throw error;
+  }
+  const baseOrigin = APP_ORIGIN.endsWith('/') ? APP_ORIGIN.slice(0, -1) : APP_ORIGIN;
+  const inviteUrl = baseOrigin + '/control/?moderator-invite=' + encodeURIComponent(token);
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: process.env.EMAIL_FROM,
+      to: [email],
+      subject: 'Your SexyPoint moderator invitation',
+      html: '<p>You have been invited to join SexyPoint as a moderator.</p><p><a href="' + inviteUrl + '">Accept invitation and create your password</a></p><p>This single-use link expires in 24 hours. If you did not expect it, ignore this email.</p>'
+    })
+  });
+  if (!response.ok) throw new Error('Email provider rejected the moderator invitation.');
+}
+
 async function sendAdminLoginCode(email, code) {
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
     const error = new Error('Master email verification is not configured.');
@@ -156,6 +177,65 @@ app.post('/api/auth/admin/verify-code', asyncRoute(async (req,res) => {
   res.cookie('sp_session', signSession(user), cookieOptions);
   res.set('Cache-Control', 'no-store');
   res.json({ user: { id:user.id,email:user.email,fullName:user.full_name,role:user.role } });
+}));
+
+
+app.post('/api/moderator-invitations/accept', asyncRoute(async (req,res) => {
+  if (!requireConfig(res)) return;
+  const token = String(req.body?.token || '');
+  const fullName = String(req.body?.fullName || '').trim().slice(0,160);
+  const password = String(req.body?.password || '');
+  if (token.length < 48 || !fullName) return res.status(400).json({ error: 'Invitation link and full name are required.' });
+  if (password.length < 12 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) return res.status(400).json({ error: 'Password must be at least 12 characters and include letters and numbers.' });
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query('SELECT id,email FROM moderator_invitations WHERE token_hash=$1 AND consumed_at IS NULL AND revoked_at IS NULL AND expires_at>NOW() FOR UPDATE', [hash(token)]);
+    if (!found.rowCount) { await client.query('ROLLBACK'); return res.status(400).json({ error: 'This invitation is invalid, expired or already used.' }); }
+    const invite = found.rows[0];
+    const existing = await client.query('SELECT id FROM users WHERE email=$1', [invite.email]);
+    if (existing.rowCount) { await client.query('ROLLBACK'); return res.status(409).json({ error: 'An account already exists for this email address.' }); }
+    const created = await client.query("INSERT INTO users(email,password_hash,full_name,country_code,city,role,status,email_verified_at) VALUES($1,$2,$3,'NL','Platform','moderator','active',NOW()) RETURNING id,email,full_name,role", [invite.email, await bcrypt.hash(password, 12), fullName]);
+    await client.query('UPDATE moderator_invitations SET consumed_at=NOW() WHERE id=$1', [invite.id]);
+    await client.query("INSERT INTO audit_events(event_type,entity_type,entity_id,metadata) VALUES('moderator.invitation_accepted','user',$1,$2)", [created.rows[0].id, JSON.stringify({ invitationId: invite.id })]);
+    await client.query('COMMIT');
+    res.status(201).json({ message: 'Moderator account created. Sign in with your email and password; email verification will be required.', user: { email: created.rows[0].email, fullName: created.rows[0].full_name, role: created.rows[0].role } });
+  } catch (error) {
+    await client.query('ROLLBACK');
+    if (error.code === '23505') return res.status(409).json({ error: 'This invitation has already been used or the account already exists.' });
+    throw error;
+  } finally { client.release(); }
+}));
+
+app.get('/api/admin/moderator-invitations', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  if (req.user.email !== 'jgsfilhos.be1976@gmail.com') return res.status(403).json({ error: 'Only the platform owner can manage moderator invitations.' });
+  const result = await pool.query('SELECT id,email,expires_at,consumed_at,revoked_at,created_at FROM moderator_invitations ORDER BY created_at DESC LIMIT 100');
+  res.json({ invitations: result.rows });
+}));
+
+app.post('/api/admin/moderator-invitations', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  if (req.user.email !== 'jgsfilhos.be1976@gmail.com') return res.status(403).json({ error: 'Only the platform owner can issue moderator invitations.' });
+  const email = String(req.body?.email || '').trim().toLowerCase();
+  if (!email || email.includes(' ') || email.indexOf('@') <= 0 || email.lastIndexOf('.') < email.indexOf('@') + 2) return res.status(400).json({ error: 'Enter a valid email address.' });
+  const existing = await pool.query('SELECT id FROM users WHERE email=$1', [email]);
+  if (existing.rowCount) return res.status(409).json({ error: 'An account already exists for this email address.' });
+  const token = crypto.randomBytes(32).toString('hex');
+  const inserted = await pool.query("INSERT INTO moderator_invitations(email,token_hash,invited_by,expires_at) VALUES($1,$2,$3,NOW()+INTERVAL '24 hours') RETURNING id,email,expires_at", [email, hash(token), req.user.id]);
+  try { await sendModeratorInvitation(email, token); }
+  catch (error) {
+    await pool.query('DELETE FROM moderator_invitations WHERE id=$1', [inserted.rows[0].id]);
+    return res.status(error.status || 502).json({ error: error.message || 'Could not send invitation email.' });
+  }
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id,metadata) VALUES($1,'moderator.invitation_sent','moderator_invitation',$2,$3)", [req.user.id, inserted.rows[0].id, JSON.stringify({ email })]);
+  res.status(201).json({ invitation: inserted.rows[0], message: 'Invitation sent. The link expires in 24 hours and can be used once.' });
+}));
+
+app.delete('/api/admin/moderator-invitations/:id', authenticate, requireRole('admin'), asyncRoute(async (req,res) => {
+  if (req.user.email !== 'jgsfilhos.be1976@gmail.com') return res.status(403).json({ error: 'Only the platform owner can revoke moderator invitations.' });
+  const result = await pool.query('UPDATE moderator_invitations SET revoked_at=NOW() WHERE id=$1 AND consumed_at IS NULL AND revoked_at IS NULL RETURNING id', [req.params.id]);
+  if (!result.rowCount) return res.status(404).json({ error: 'Invitation not found or no longer active.' });
+  await pool.query("INSERT INTO audit_events(actor_id,event_type,entity_type,entity_id) VALUES($1,'moderator.invitation_revoked','moderator_invitation',$2)", [req.user.id, req.params.id]);
+  res.json({ ok: true });
 }));
 
 app.post('/api/auth/register', asyncRoute(async (req,res) => {
