@@ -2912,7 +2912,101 @@ html body #registrationForm .consent-list > .consent > span{
 </style>
 
 
-<style id="ios-tablet-hero-search-final-fix">
+
+<script id="ios-tablet-detection-reinforced">
+(function(){
+  try{
+    var ua=navigator.userAgent||"";
+    var isIPad=/iPad/i.test(ua) ||
+      (/Macintosh/i.test(ua) && (navigator.maxTouchPoints>1 || ("ontouchstart" in window)));
+    if(isIPad){ document.documentElement.classList.add("ios-tablet"); }
+  }catch(e){}
+})();
+</script>
+<style id="ios-tablet-hero-search-verified-override">
+@media screen and (min-width:701px) and (max-width:1100px){
+ html.ios-tablet body #public .hero{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;box-sizing:border-box!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;padding:24px 24px 36px!important;
+  overflow:visible!important;
+ }
+ html.ios-tablet body #public .hero>.hero-copy{
+  order:1!important;display:block!important;position:relative!important;
+  flex:0 0 auto!important;box-sizing:border-box!important;
+  width:100%!important;max-width:900px!important;min-width:0!important;
+  margin:48px auto 22px!important;padding:0!important;
+  text-align:center!important;
+ }
+ html.ios-tablet body #public .hero>.hero-copy h1{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;
+  margin:0 auto 13px!important;padding:0!important;
+  font-size:clamp(20px,3.15vw,30px)!important;
+  line-height:1.12!important;letter-spacing:0!important;
+  text-align:center!important;text-align-last:center!important;
+  white-space:normal!important;overflow:visible!important;
+ }
+ html.ios-tablet body #public .hero>.hero-copy h1 .headline-line{
+  display:block!important;width:100%!important;max-width:100%!important;
+  white-space:nowrap!important;overflow:visible!important;
+  text-align:center!important;
+ }
+ html.ios-tablet body #public .hero>.hero-copy p{
+  display:block!important;width:100%!important;max-width:760px!important;
+  margin:0 auto!important;padding:0!important;border:0!important;
+  font-size:clamp(11px,1.5vw,15px)!important;line-height:1.35!important;
+  text-align:center!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell{
+  order:2!important;display:block!important;position:relative!important;
+  flex:0 0 auto!important;box-sizing:border-box!important;
+  width:100%!important;max-width:760px!important;min-width:0!important;
+  margin:0 auto!important;padding:18px!important;
+  overflow:visible!important;border-radius:12px!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.search-panel{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:end!important;gap:10px!important;
+  width:100%!important;height:auto!important;min-height:0!important;
+  margin:0!important;padding:0!important;box-sizing:border-box!important;
+  overflow:visible!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.search-panel>.field{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;margin:0!important;padding:9px!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.search-panel>.field label{
+  display:flex!important;align-items:center!important;gap:6px!important;
+  min-width:0!important;margin:0 0 7px!important;white-space:nowrap!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.search-panel>.field label b{
+  font-size:clamp(8px,1.15vw,11px)!important;letter-spacing:.5px!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.search-panel>.field select{
+  display:block!important;box-sizing:border-box!important;
+  width:100%!important;min-width:0!important;height:46px!important;min-height:46px!important;
+  margin:0!important;padding:7px 8px!important;font-size:12px!important;
+  border-radius:8px!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.search-submit{
+  display:flex!important;box-sizing:border-box!important;
+  width:100%!important;height:52px!important;min-height:52px!important;max-height:52px!important;
+  margin:12px 0 0!important;padding:8px 12px!important;
+  align-items:center!important;justify-content:center!important;flex-direction:row!important;
+  border-radius:9px!important;white-space:nowrap!important;overflow:visible!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.search-submit b{
+  font-size:clamp(11px,1.4vw,14px)!important;letter-spacing:1px!important;
+ }
+ html.ios-tablet body #public .hero>.search-shell>.popular{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  margin:14px 0 0!important;padding:0!important;
+ }
+}
+</style>
+
 /* iPadOS Tablet only: exactly two headline rows and a fully visible,
    internally aligned profile-search panel. Other device modes are untouched. */
 @media screen and (min-width:701px) and (max-width:1050px){
