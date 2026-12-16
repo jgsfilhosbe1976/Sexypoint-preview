@@ -7,10 +7,16 @@
    Normal Android mobile mode keeps the device-width viewport unchanged. */
 (function(){
   try{
+    var ua = navigator.userAgent || '';
+    var touchPoints = navigator.maxTouchPoints || 0;
     var phoneScreen = Math.min(screen.width, screen.height) <= 600;
-    var touchDevice = (navigator.maxTouchPoints || 0) > 0;
-    var desktopUserAgent = !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if(phoneScreen && touchDevice && desktopUserAgent){
+    var touchDevice = touchPoints > 0;
+    /* Never force a 1200px viewport on iPhone/iPad Safari Desktop mode.
+       iOS reports a Mac desktop user-agent while retaining a small touch screen. */
+    var appleTouchDevice = /iPhone|iPad|iPod/i.test(ua) ||
+      ((/Macintosh|MacIntel/i.test(ua + ' ' + (navigator.platform || ''))) && touchPoints > 1);
+    var desktopUserAgent = !/Android|iPhone|iPad|iPod/i.test(ua);
+    if(!appleTouchDevice && phoneScreen && touchDevice && desktopUserAgent){
       var viewport = document.querySelector('meta[name="viewport"]');
       if(viewport) viewport.setAttribute('content','width=1200,initial-scale=1');
     }
