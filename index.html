@@ -3049,4 +3049,128 @@ html body #registrationForm .consent-list > .consent > span{
  }
 }
 </style>
+
+<!-- iPadOS TABLET ONLY — final layout repair v3 -->
+<style id="ios-tablet-profile-search-final-v3">
+@media screen and (min-width:701px) and (max-width:1100px){
+  html.ios-tablet body #public>.hero{
+    display:flex!important; flex-direction:column!important;
+    align-items:center!important; justify-content:flex-start!important;
+    box-sizing:border-box!important; width:100%!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    padding:28px 32px 42px!important; gap:0!important;
+    overflow:visible!important;
+  }
+
+  /* Two deliberate headline rows; prevent the translated Dutch copy wrapping again. */
+  html.ios-tablet body #public>.hero>.hero-copy{
+    order:1!important; display:block!important; flex:0 0 auto!important;
+    box-sizing:border-box!important; width:100%!important; max-width:1000px!important;
+    min-width:0!important; margin:18px auto 28px!important; padding:0!important;
+    text-align:center!important;
+  }
+  html.ios-tablet body #public>.hero>.hero-copy h1{
+    display:flex!important; flex-direction:column!important; align-items:center!important;
+    justify-content:center!important; box-sizing:border-box!important;
+    width:100%!important; max-width:100%!important; margin:0 auto 14px!important;
+    padding:0!important; font-family:Georgia,"Times New Roman",serif!important;
+    font-size:clamp(23px,3vw,34px)!important; font-weight:700!important;
+    line-height:1.16!important; letter-spacing:0!important;
+    text-align:center!important; text-align-last:center!important;
+    white-space:normal!important; overflow:visible!important;
+  }
+  html.ios-tablet body #public>.hero>.hero-copy h1>.headline-line{
+    display:block!important; flex:0 0 auto!important;
+    width:max-content!important; max-width:100%!important;
+    margin:0 auto!important; padding:0!important;
+    white-space:nowrap!important; word-break:keep-all!important;
+    overflow-wrap:normal!important; line-height:1.16!important;
+  }
+  html.ios-tablet body #public>.hero>.hero-copy p{
+    display:block!important; width:100%!important; max-width:900px!important;
+    margin:0 auto!important; padding:0!important; border:0!important;
+    font-size:clamp(13px,1.55vw,17px)!important; line-height:1.4!important;
+    text-align:center!important; white-space:normal!important;
+  }
+
+  /* Search card: use the available tablet width, not the old 760/820px cap. */
+  html.ios-tablet body #public>.hero>.search-shell{
+    order:2!important; display:block!important; position:relative!important;
+    flex:0 0 auto!important; align-self:center!important;
+    box-sizing:border-box!important; width:100%!important;
+    max-width:1100px!important; min-width:0!important;
+    height:auto!important; min-height:0!important; max-height:none!important;
+    margin:0 auto!important; padding:24px 26px 22px!important;
+    overflow:visible!important; border:1px solid #b99654!important;
+    border-radius:18px!important;
+    background:linear-gradient(145deg,rgba(8,16,34,.97),rgba(7,10,19,.97))!important;
+    box-shadow:0 12px 30px rgba(0,0,0,.32)!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel{
+    display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    grid-auto-flow:row!important; align-items:stretch!important;
+    justify-content:stretch!important; gap:18px!important;
+    box-sizing:border-box!important; width:100%!important; max-width:none!important;
+    height:auto!important; min-height:0!important; margin:0!important; padding:0!important;
+    overflow:visible!important; background:transparent!important;
+    border:0!important; box-shadow:none!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel>.field.search-field{
+    display:flex!important; flex-direction:column!important; align-items:stretch!important;
+    justify-content:flex-start!important; box-sizing:border-box!important;
+    width:100%!important; min-width:0!important; max-width:none!important;
+    min-height:116px!important; height:auto!important; margin:0!important;
+    padding:14px 15px!important; border:1px solid #8a7040!important;
+    border-radius:12px!important; background:rgba(20,19,17,.96)!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel>.field.search-field label{
+    display:flex!important; flex:0 0 auto!important; align-items:center!important;
+    justify-content:flex-start!important; gap:10px!important;
+    width:100%!important; min-width:0!important; margin:0 0 11px!important;
+    padding:0!important; white-space:nowrap!important; line-height:1.2!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel>.field.search-field label .field-icon{
+    display:grid!important; flex:0 0 28px!important; width:28px!important;
+    height:28px!important; place-items:center!important; font-size:17px!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel>.field.search-field label>span:last-child{
+    display:block!important; flex:1 1 auto!important; min-width:0!important;
+    white-space:nowrap!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel>.field.search-field label b{
+    display:block!important; font-size:clamp(11px,1.25vw,14px)!important;
+    line-height:1.2!important; letter-spacing:.45px!important; white-space:nowrap!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel>.field.search-field label small{
+    display:block!important; margin-top:3px!important; font-size:11px!important;
+    line-height:1.2!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-panel>.field.search-field select{
+    display:block!important; flex:0 0 48px!important; box-sizing:border-box!important;
+    width:100%!important; min-width:0!important; max-width:none!important;
+    height:48px!important; min-height:48px!important; max-height:48px!important;
+    margin:0!important; padding:8px 12px!important;
+    border:1px solid #9a7734!important; border-radius:10px!important;
+    background:#101010!important; color:#f5ead1!important;
+    font-size:clamp(13px,1.35vw,16px)!important; line-height:1.2!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-submit{
+    display:flex!important; box-sizing:border-box!important;
+    width:100%!important; min-width:0!important; max-width:none!important;
+    height:62px!important; min-height:62px!important; max-height:62px!important;
+    margin:18px 0 0!important; padding:10px 18px!important;
+    align-items:center!important; justify-content:center!important;
+    flex-direction:row!important; gap:10px!important;
+    border-radius:13px!important; white-space:nowrap!important; overflow:visible!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.search-submit b{
+    font-size:clamp(15px,1.6vw,19px)!important; letter-spacing:.8px!important;
+  }
+  html.ios-tablet body #public>.hero>.search-shell>.popular{
+    box-sizing:border-box!important; width:100%!important; max-width:100%!important;
+    margin:16px 0 0!important; padding:0!important; flex-wrap:wrap!important;
+  }
+}
+</style>
+
 </body></html>
