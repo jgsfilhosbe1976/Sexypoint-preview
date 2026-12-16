@@ -3478,6 +3478,39 @@ html.ios-phone body #public>.hero>.search-shell>.search-submit small{display:non
   html.ios-tablet body>header>.actions>button.btn[onclick*="signin"]{grid-area:signin!important}
   html.ios-tablet body>header>.actions>button.btn[onclick*="register"]{grid-area:create!important}
 }
+
+/* iPhone Safari desktop-mode: borderless centered Home/Safety quick navigation */
+@media screen and (min-width:701px) and (max-width:1050px){
+  html.ios-tablet body>header>.mobile-quick-links{
+    display:flex!important;box-sizing:border-box!important;
+    flex:0 0 auto!important;align-self:stretch!important;
+    justify-content:center!important;align-items:center!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    min-height:36px!important;height:36px!important;
+    gap:30px!important;margin:0 auto!important;padding:0!important;
+    background:transparent!important;border:0!important;
+  }
+  html.ios-tablet body>header>.mobile-quick-links>.mobile-quick-link{
+    display:inline-flex!important;box-sizing:border-box!important;
+    flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+    width:auto!important;min-width:0!important;max-width:none!important;
+    height:36px!important;min-height:36px!important;
+    margin:0!important;padding:4px 2px!important;
+    border:0!important;outline:0!important;box-shadow:none!important;
+    border-radius:0!important;background:transparent!important;
+    color:#fff!important;
+    font-family:Arial,sans-serif!important;font-size:14px!important;
+    font-weight:700!important;line-height:1!important;letter-spacing:.5px!important;
+    text-transform:uppercase!important;white-space:nowrap!important;
+    appearance:none!important;-webkit-appearance:none!important;
+  }
+  html.ios-tablet body>header>.mobile-quick-links>.mobile-quick-link:focus,
+  html.ios-tablet body>header>.mobile-quick-links>.mobile-quick-link:active{
+    border:0!important;outline:0!important;box-shadow:none!important;
+    background:transparent!important;
+  }
+}
+
 </style>
 
 </body></html>
