@@ -2621,9 +2621,16 @@ html body #registrationForm .consent-list > .consent > span{
 <script id="ios-tablet-mode-detection">
 (function(){
   try{
-    var ipad = /iPad/i.test(navigator.userAgent) ||
-      (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
-    if(ipad) document.documentElement.classList.add('ios-tablet');
+    var ua = navigator.userAgent || '';
+    var touchPoints = navigator.maxTouchPoints || 0;
+    var ipad = /iPad/i.test(ua) ||
+      (navigator.platform === 'MacIntel' && touchPoints > 1);
+    var iphone = /iPhone|iPod/i.test(ua);
+    if(ipad){
+      document.documentElement.classList.add('ios-tablet');
+    }else if(iphone){
+      document.documentElement.classList.add('ios-phone');
+    }
   }catch(e){}
 })();
 </script>
@@ -2673,7 +2680,7 @@ html body #registrationForm .consent-list > .consent > span{
     min-width:0!important;
     padding:14px 15px 13px!important;
   }
-  html.ios-tablet body .hero>.search-shell>.search-panel>.search-submit{
+  html.ios-tablet body .hero>.search-shell>.search-submit{
     grid-column:1/-1!important;
     display:flex!important;
     flex-direction:row!important;
@@ -2692,8 +2699,6 @@ html body #registrationForm .consent-list > .consent > span{
   }
 }
 </style>
-
-</body></html>
 
 <!-- iPadOS TABLET ONLY — align the global selector and account actions to the Android header standard. -->
 <style id="ios-tablet-header-controls-android-parity">
@@ -2836,3 +2841,74 @@ html body #registrationForm .consent-list > .consent > span{
   html.ios-tablet body>header>.actions>button.btn[onclick*="register"]{grid-area:create!important}
 }
 </style>
+
+
+<style id="ios-phone-header-and-controls">
+/* iPhone only: compact header isolated from Android, iPad and desktop. */
+@media screen and (max-width:700px){
+  html.ios-phone body>header{
+    box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+    flex-wrap:nowrap!important;align-items:stretch!important;justify-content:center!important;
+    width:100%!important;height:auto!important;min-height:0!important;
+    padding:10px 10px 12px!important;gap:8px!important;overflow:visible!important;
+  }
+  html.ios-phone body>header>.logo{
+    display:flex!important;flex:0 0 auto!important;align-self:center!important;
+    justify-content:center!important;max-width:100%!important;margin:0 auto!important;
+  }
+  html.ios-phone body>header>nav{display:none!important}
+  html.ios-phone body>header>.mobile-quick-links{
+    display:flex!important;box-sizing:border-box!important;flex:0 0 auto!important;
+    width:100%!important;min-height:32px!important;align-items:center!important;
+    justify-content:center!important;gap:clamp(22px,8vw,42px)!important;
+    margin:0!important;padding:0 6px!important;
+  }
+  html.ios-phone body>header>.mobile-quick-links>.mobile-quick-link{
+    display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;
+    justify-content:center!important;min-height:32px!important;margin:0!important;
+    padding:4px 8px!important;border:0!important;border-radius:0!important;
+    background:transparent!important;color:#fff!important;font:600 11px/1.2 Arial,sans-serif!important;
+    letter-spacing:.4px!important;text-transform:uppercase!important;white-space:nowrap!important;
+    box-shadow:none!important;cursor:pointer!important;touch-action:manipulation!important;
+  }
+  html.ios-phone body>header>.actions{
+    box-sizing:border-box!important;display:grid!important;
+    grid-template-columns:20px 56px minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:46px!important;grid-template-areas:"globe language signin create"!important;
+    align-items:stretch!important;justify-content:center!important;justify-items:stretch!important;
+    align-self:stretch!important;flex:0 0 auto!important;width:100%!important;
+    min-width:0!important;max-width:100%!important;gap:5px!important;
+    margin:0!important;padding:0!important;overflow:visible!important;
+  }
+  html.ios-phone body>header>.actions>.language-globe{
+    grid-area:globe!important;display:flex!important;box-sizing:border-box!important;
+    width:20px!important;min-width:20px!important;max-width:20px!important;height:46px!important;
+    margin:0!important;align-items:center!important;justify-content:center!important;
+  }
+  html.ios-phone body>header>.actions>#language{
+    grid-area:language!important;display:block!important;box-sizing:border-box!important;
+    width:56px!important;min-width:56px!important;max-width:56px!important;
+    height:46px!important;min-height:46px!important;max-height:46px!important;
+    margin:0!important;padding:0 14px 0 5px!important;border:1px solid #82683b!important;
+    border-radius:4px!important;background-color:#151515!important;color:#ead9ad!important;
+    font-size:10px!important;font-weight:700!important;line-height:normal!important;
+    text-align:center!important;text-align-last:center!important;
+    appearance:none!important;-webkit-appearance:none!important;touch-action:manipulation!important;
+  }
+  html.ios-phone body>header>.actions>button.btn[onclick*="signin"],
+  html.ios-phone body>header>.actions>button.btn[onclick*="register"]{
+    display:flex!important;box-sizing:border-box!important;width:100%!important;
+    min-width:0!important;max-width:100%!important;height:46px!important;
+    min-height:46px!important;max-height:46px!important;flex:none!important;
+    align-items:center!important;justify-content:center!important;margin:0!important;
+    padding:0 4px!important;border-radius:4px!important;
+    font-size:clamp(8px,2.4vw,10px)!important;line-height:1.1!important;
+    letter-spacing:.15px!important;text-align:center!important;white-space:normal!important;
+    overflow:hidden!important;touch-action:manipulation!important;
+  }
+  html.ios-phone body>header>.actions>button.btn[onclick*="signin"]{grid-area:signin!important}
+  html.ios-phone body>header>.actions>button.btn[onclick*="register"]{grid-area:create!important}
+}
+</style>
+
+</body></html>
