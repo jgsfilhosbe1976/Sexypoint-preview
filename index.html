@@ -3,22 +3,25 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
-/* Detect Android Chrome's explicit Request Desktop Site mode.
-   Normal Android mobile mode keeps the device-width viewport unchanged. */
+/* Distinguish iPhone Safari's explicit Request Desktop Site from normal mobile mode.
+   Safari uses a Mac user-agent on iPhone Desktop Site, but still exposes touch points
+   and the physical phone screen size. Set a real desktop layout viewport and scale
+   it to fit the phone, rather than letting mobile breakpoints take over. */
 (function(){
   try{
     var ua = navigator.userAgent || '';
+    var platform = navigator.platform || '';
     var touchPoints = navigator.maxTouchPoints || 0;
     var phoneScreen = Math.min(screen.width, screen.height) <= 600;
-    var touchDevice = touchPoints > 0;
-    /* Never force a 1200px viewport on iPhone/iPad Safari Desktop mode.
-       iOS reports a Mac desktop user-agent while retaining a small touch screen. */
-    var appleTouchDevice = /iPhone|iPad|iPod/i.test(ua) ||
-      ((/Macintosh|MacIntel/i.test(ua + ' ' + (navigator.platform || ''))) && touchPoints > 1);
-    var desktopUserAgent = !/Android|iPhone|iPad|iPod/i.test(ua);
-    if(!appleTouchDevice && phoneScreen && touchDevice && desktopUserAgent){
-      var viewport = document.querySelector('meta[name="viewport"]');
-      if(viewport) viewport.setAttribute('content','width=1200,initial-scale=1');
+    var appleDesktopUA = /Macintosh|MacIntel/i.test(ua + ' ' + platform);
+    var iphoneSafariDesktop = phoneScreen && touchPoints > 1 && appleDesktopUA;
+    var viewport = document.querySelector('meta[name="viewport"]');
+    if(iphoneSafariDesktop && viewport){
+      var fitScale = Math.min(1, Math.max(0.25, Math.min(screen.width, screen.height) / 1200));
+      viewport.setAttribute('content',
+        'width=1200,initial-scale=' + fitScale.toFixed(3) +
+        ',minimum-scale=0.25,maximum-scale=3,user-scalable=yes');
+      document.documentElement.classList.add('ios-desktop-expanded');
     }
   }catch(e){}
 })();
