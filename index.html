@@ -2694,3 +2694,145 @@ html body #registrationForm .consent-list > .consent > span{
 </style>
 
 </body></html>
+
+<!-- iPadOS TABLET ONLY — align the global selector and account actions to the Android header standard. -->
+<style id="ios-tablet-header-controls-android-parity">
+@media screen and (min-width:701px) and (max-width:1050px){
+  html.ios-tablet body>header{
+    box-sizing:border-box!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:16px 24px 18px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    justify-content:center!important;
+    gap:12px!important;
+    overflow:visible!important;
+  }
+  html.ios-tablet body>header>.logo{
+    display:flex!important;
+    flex:0 0 auto!important;
+    align-self:center!important;
+    justify-content:center!important;
+    max-width:100%!important;
+    margin:0 auto!important;
+  }
+  html.ios-tablet body>header>nav{display:none!important}
+  html.ios-tablet body>header>.mobile-quick-links{
+    display:flex!important;
+    box-sizing:border-box!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-height:34px!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:clamp(34px,8vw,72px)!important;
+    margin:0!important;
+    padding:0 8px!important;
+  }
+  html.ios-tablet body>header>.mobile-quick-links>.mobile-quick-link{
+    display:inline-flex!important;
+    flex:0 0 auto!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:32px!important;
+    margin:0!important;
+    padding:4px 8px!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    color:#fff!important;
+    font:600 13px/1.2 Arial,sans-serif!important;
+    letter-spacing:.45px!important;
+    text-transform:uppercase!important;
+    white-space:nowrap!important;
+    box-shadow:none!important;
+    cursor:pointer!important;
+  }
+  html.ios-tablet body>header>.actions{
+    box-sizing:border-box!important;
+    display:grid!important;
+    grid-template-columns:22px 82px 104px 104px!important;
+    grid-template-rows:49px!important;
+    grid-template-areas:"globe language signin create"!important;
+    grid-auto-flow:row!important;
+    align-items:stretch!important;
+    justify-content:center!important;
+    justify-items:stretch!important;
+    align-self:stretch!important;
+    flex:0 0 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    gap:7px!important;
+    margin:0!important;
+    padding:0!important;
+    transform:none!important;
+    overflow:visible!important;
+  }
+  html.ios-tablet body>header>.actions>.language-globe{
+    grid-area:globe!important;
+    display:flex!important;
+    box-sizing:border-box!important;
+    width:22px!important;
+    min-width:22px!important;
+    max-width:22px!important;
+    height:49px!important;
+    margin:0!important;
+    align-items:center!important;
+    justify-content:center!important;
+  }
+  html.ios-tablet body>header>.actions>#language{
+    grid-area:language!important;
+    display:flex!important;
+    box-sizing:border-box!important;
+    width:82px!important;
+    min-width:82px!important;
+    max-width:82px!important;
+    height:49px!important;
+    min-height:49px!important;
+    max-height:49px!important;
+    flex:none!important;
+    align-items:center!important;
+    justify-content:center!important;
+    margin:0!important;
+    padding:0 20px 0 8px!important;
+    line-height:49px!important;
+    text-align:center!important;
+    text-align-last:center!important;
+    border:1px solid #82683b!important;
+    border-radius:4px!important;
+    background-color:#151515!important;
+    color:#ead9ad!important;
+  }
+  html.ios-tablet body>header>.actions>button.btn[onclick*="signin"],
+  html.ios-tablet body>header>.actions>button.btn[onclick*="register"]{
+    display:flex!important;
+    box-sizing:border-box!important;
+    width:104px!important;
+    min-width:104px!important;
+    max-width:104px!important;
+    min-inline-size:104px!important;
+    max-inline-size:104px!important;
+    height:49px!important;
+    min-height:49px!important;
+    max-height:49px!important;
+    flex:none!important;
+    align-items:center!important;
+    justify-content:center!important;
+    margin:0!important;
+    padding:0 6px!important;
+    border-radius:4px!important;
+    font-size:10px!important;
+    line-height:1.15!important;
+    letter-spacing:.35px!important;
+    text-align:center!important;
+    white-space:normal!important;
+    overflow:hidden!important;
+  }
+  html.ios-tablet body>header>.actions>button.btn[onclick*="signin"]{grid-area:signin!important}
+  html.ios-tablet body>header>.actions>button.btn[onclick*="register"]{grid-area:create!important}
+}
+</style>
