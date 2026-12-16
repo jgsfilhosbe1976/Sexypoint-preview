@@ -3516,4 +3516,14 @@ html.ios-phone body #public>.hero>.search-shell>.search-submit small{display:non
 
 </style>
 
-</body></html>
+
+<!-- MOBILE-DESKTOP ANDROID: move Home/Safety navigation closer to the brand without changing desktop, tablet or standard mobile layouts. -->
+<style id="android-mobile-desktop-nav-position">
+@media screen and (min-width:1051px){
+  html.android-device body>header>nav{
+    margin-left:clamp(28px,5vw,72px)!important;
+    margin-right:auto!important;
+  }
+}
+</style>
+\n</body></html>
