@@ -2615,4 +2615,82 @@ html body #registrationForm .consent-list > .consent > span{
 }
 </style>
 
+
+
+<!-- iPadOS TABLET ONLY — restore full-size profile search layout; all other modes remain untouched. -->
+<script id="ios-tablet-mode-detection">
+(function(){
+  try{
+    var ipad = /iPad/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+    if(ipad) document.documentElement.classList.add('ios-tablet');
+  }catch(e){}
+})();
+</script>
+<style id="ios-tablet-hero-search-correction">
+@media screen and (min-width:701px) and (max-width:1050px){
+  html.ios-tablet body .hero>.hero-copy{
+    width:min(82vw,920px)!important;
+    max-width:920px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  html.ios-tablet body .hero>.hero-copy h1{
+    width:100%!important;
+    max-width:100%!important;
+    font-size:clamp(27px,3.8vw,36px)!important;
+    line-height:1.12!important;
+    text-align:center!important;
+    text-align-last:center!important;
+  }
+  html.ios-tablet body .hero>.hero-copy h1 .headline-line{
+    display:block!important;
+    white-space:nowrap!important;
+  }
+  html.ios-tablet body .hero>.search-shell{
+    box-sizing:border-box!important;
+    width:min(760px,calc(100vw - 64px))!important;
+    max-width:760px!important;
+    min-width:0!important;
+    margin:0 auto!important;
+    padding:22px 24px 20px!important;
+    background:linear-gradient(145deg,rgba(23,21,17,.99),rgba(10,10,9,.99))!important;
+    border:1px solid #8a7040!important;
+    border-radius:5px!important;
+    box-shadow:0 20px 55px #000b,inset 0 1px 0 #f4d99b18!important;
+  }
+  html.ios-tablet body .hero>.search-shell>.search-panel{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:14px!important;
+    width:100%!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  html.ios-tablet body .hero>.search-shell>.search-panel>.search-field{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    padding:14px 15px 13px!important;
+  }
+  html.ios-tablet body .hero>.search-shell>.search-panel>.search-submit{
+    grid-column:1/-1!important;
+    display:flex!important;
+    flex-direction:row!important;
+    justify-content:center!important;
+    align-items:center!important;
+    gap:10px!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:56px!important;
+    height:56px!important;
+    margin:2px 0 0!important;
+  }
+  html.ios-tablet body .hero>.search-shell>.popular{
+    margin:17px 0 0!important;
+    width:100%!important;
+  }
+}
+</style>
+
 </body></html>
