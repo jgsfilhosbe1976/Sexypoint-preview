@@ -3519,11 +3519,14 @@ html.ios-phone body #public>.hero>.search-shell>.search-submit small{display:non
 
 <!-- MOBILE-DESKTOP ANDROID: move Home/Safety navigation closer to the brand without changing desktop, tablet or standard mobile layouts. -->
 <style id="android-mobile-desktop-nav-position">
-@media screen and (min-width:1051px){
+/* Android phone using Request Desktop Site: shift navigation toward the logo. */
+@media screen and (min-width:701px){
   html.android-device body>header>nav{
-    margin-left:clamp(28px,5vw,72px)!important;
+    margin-left:0!important;
     margin-right:auto!important;
+    position:relative!important;
+    left:clamp(-112px,-7vw,-64px)!important;
   }
 }
 </style>
-\n</body></html>
+</body></html>
